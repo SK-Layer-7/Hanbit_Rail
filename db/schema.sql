@@ -43,7 +43,8 @@ CREATE TABLE hb_members (
     status         VARCHAR(10)  NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','WITHDRAWN')),
     withdrawn_at   TIMESTAMPTZ,
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
-    updated_at     TIMESTAMPTZ  NOT NULL DEFAULT now()
+    updated_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    role           VARCHAR(10)  NOT NULL DEFAULT 'MEMBER' CHECK (role IN ('MEMBER','STAFF'))
 );
 
 CREATE TABLE hb_coupons (
@@ -148,7 +149,10 @@ CREATE TABLE hb_form_submissions (
     member_id     VARCHAR(16)  REFERENCES hb_members(member_id),
     session_key   VARCHAR(64),
     status        VARCHAR(10)  NOT NULL DEFAULT '접수 완료',
-    created_at    TIMESTAMPTZ  NOT NULL DEFAULT now()
+    created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    reply         TEXT,                                   -- 직원 답변 (migrations/001)
+    replied_at    TIMESTAMPTZ,
+    replied_by    VARCHAR(16)  REFERENCES hb_members(member_id)
 );
 CREATE INDEX hb_form_member_idx ON hb_form_submissions (member_id, form_id);
 

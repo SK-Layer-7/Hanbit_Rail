@@ -1331,21 +1331,36 @@ def api_forms_mine():
         return fail("VALIDATION_ERROR", "알 수 없는 신청 양식이에요.", "formId")
     clause, params = cart_owner_clause()  # 동일한 소유자 판별(member 또는 session)
     rows = execute_query(
-        "SELECT submission_no,summary,created_at,status FROM hb_form_submissions WHERE form_id=%s AND " + clause +
+        "SELECT submission_no,summary,created_at,status,reply,replied_at FROM hb_form_submissions "
+        "WHERE form_id=%s AND " + clause +
         " ORDER BY created_at DESC", tuple([form_id] + params), fetch=True)
     return ok({"items": [{"no": r["submission_no"], "summary": r["summary"],
-                          "at": r["created_at"].astimezone().isoformat(), "status": r["status"]} for r in rows]})
+                          "at": r["created_at"].astimezone().isoformat(), "status": r["status"],
+                          "reply": r["reply"], "repliedAt": iso_or_none(r["replied_at"])} for r in rows]})
 
 
 @app.route("/api/forms/<no>", methods=["GET"])
 def api_form_lookup(no):
     r = execute_query(
-        "SELECT submission_no,summary,created_at,status FROM hb_form_submissions WHERE submission_no=%s",
+        "SELECT submission_no,summary,created_at,status,reply,replied_at,member_id,session_key "
+        "FROM hb_form_submissions WHERE submission_no=%s",
         (no.upper(),), fetch=True, one=True)
     if not r:
         return fail("NOT_FOUND", "해당 접수번호를 찾을 수 없어요.", status=404)
-    return ok({"no": r["submission_no"], "summary": r["summary"],
-               "at": r["created_at"].astimezone().isoformat(), "status": r["status"]})
+    out = {"no": r["submission_no"], "summary": r["summary"],
+           "at": r["created_at"].astimezone().isoformat(), "status": r["status"]}
+    # 답변 본문은 접수한 본인에게만 준다. 접수번호만 아는 제3자에게는 상태까지만.
+    mid, sid = current_member(), session.get("sid")
+    mine = bool((mid and r["member_id"] == mid) or
+                (not r["member_id"] and sid and r["session_key"] == sid))
+    if mine and r["reply"]:
+        out["reply"] = r["reply"]
+        out["repliedAt"] = iso_or_none(r["replied_at"])
+    return ok(out)
+
+
+def iso_or_none(dt):
+    return dt.astimezone().isoformat() if dt else None
 
 
 # ==========================================================================
@@ -1357,7 +1372,8 @@ def api_staff_voc():
     if err:
         return err
     rows = execute_query(
-        "SELECT submission_no, summary, data, member_id, status, created_at "
+        "SELECT submission_no, summary, data, member_id, status, created_at, "
+        "reply, replied_at, replied_by "
         "FROM hb_form_submissions WHERE form_id='voc' ORDER BY created_at DESC LIMIT 200",
         fetch=True)
     items = []
@@ -1371,9 +1387,43 @@ def api_staff_voc():
         items.append({"no": r["submission_no"], "summary": r["summary"],
                       "data": data if isinstance(data, dict) else {},
                       "member": r["member_id"], "status": r["status"],
-                      "at": r["created_at"].astimezone().isoformat()})
+                      "at": r["created_at"].astimezone().isoformat(),
+                      "reply": r["reply"], "repliedAt": iso_or_none(r["replied_at"]),
+                      "repliedBy": r["replied_by"]})
     access_note(staff=u["member_id"])
     return ok({"items": items})
+
+
+VOC_REPLY_MAX = 2000
+RE_VOC_NO = re.compile(r"^V-[0-9]{5}$")
+
+
+@app.route("/api/staff/voc/<no>/reply", methods=["POST"])
+def api_staff_voc_reply(no):
+    """직원이 고객의 소리에 답변을 남긴다(다시 보내면 답변을 고친다).
+    권한은 require_staff 가 DB 의 role 로 확인한다. 답변은 일반 텍스트로만 저장·표시한다."""
+    u, err = require_staff()
+    if err:
+        return err
+    no = (no or "").upper()
+    if not RE_VOC_NO.match(no):
+        return fail("VALIDATION_ERROR", "접수번호 형식을 확인해 주세요.", "no")
+    reply = body().get("reply")
+    if not isinstance(reply, str) or not reply.strip():
+        return fail("VALIDATION_ERROR", "답변 내용을 입력해 주세요.", "reply")
+    reply = reply.strip()
+    if len(reply) > VOC_REPLY_MAX:
+        return fail("VALIDATION_ERROR", "답변은 %d자까지 쓸 수 있어요." % VOC_REPLY_MAX, "reply")
+    r = execute_query(
+        "UPDATE hb_form_submissions SET reply=%s, replied_at=now(), replied_by=%s, status='답변 완료' "
+        "WHERE submission_no=%s AND form_id='voc' "
+        "RETURNING submission_no, status, reply, replied_at, replied_by",
+        (reply, u["member_id"], no), fetch=True, one=True)
+    if not r:
+        return fail("NOT_FOUND", "해당 접수번호를 찾을 수 없어요.", status=404)
+    access_note(staff=u["member_id"], voc_reply=no)
+    return ok({"no": r["submission_no"], "status": r["status"], "reply": r["reply"],
+               "repliedAt": iso_or_none(r["replied_at"]), "repliedBy": r["replied_by"]})
 
 
 @app.route("/api/view", methods=["POST"])
