@@ -69,6 +69,7 @@ label.f{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:14
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}.chip[aria-pressed=true]{border-color:var(--hi);color:var(--hi);background:var(--sel)}
+.rowlink{cursor:pointer}.rowlink:hover td{background:var(--soft)}
 .tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--sel);color:var(--hi);white-space:nowrap}.tag.ev{background:#fde8e9;color:var(--red)}
 .badge{display:inline-block;font-size:13px;font-weight:700;color:#fff;padding:2px 8px;border-radius:6px;margin-right:6px;white-space:nowrap}
 .empty{text-align:center;padding:36px 16px}
@@ -330,6 +331,7 @@ let ME=null,RES=[],GRES=[],CART=[],MIL={earned:0,used:0,bal:0,coupons:[]},MINE={
 const getMe=()=>ME;
 /* 직원(STAFF)에게만 보이는 마이페이지 메뉴. 화면 표시용일 뿐이고, 권한은 서버가 /api/staff/* 에서 확인한다. */
 const isStaff=()=>!!(ME&&ME.role==='STAFF');
+const SV=()=>S.sv||(S.sv={st:'wait',kind:'',q:'',page:1});
 const myItems=()=>isStaff()?[...MY,{t:'고객의 소리 관리',id:'staff-voc'}]:MY;
 const allRes=()=>RES;
 const findRes=id=>RES.find(r=>r.id===id)||GRES.find(r=>r.id===id)||(LAST&&LAST.id===id?LAST:null);
@@ -346,7 +348,7 @@ async function hydrate(v){
  if(['myticket','reserved','history','refund'].includes(v)){await loadRes('all');return}
  if(v==='mypage'){await Promise.all([loadMe(),loadRes('all'),loadMileage(),loadCart()]);return}
  if(v==='cart'){await loadCart();return}
- if(v==='staff-voc'){await loadMe();const j=await api('staff/voc');STAFFVOC=j.ok?j.data.items:null;return}
+ if(v==='staff-voc'){await loadMe();const f=SV(),j=await api(ARG?'staff/voc/'+encodeURIComponent(ARG):'staff/voc?status='+f.st+'&kind='+encodeURIComponent(f.kind)+'&q='+encodeURIComponent(f.q)+'&page='+f.page);STAFFVOC={ok:j.ok,d:j.ok?j.data:null,code:j.error?j.error.code:''};return}
  if(v==='mileage'||v==='donate'){await loadMileage();return}
  if(v==='pay'){if(getMe())await loadMileage();return}
  if(typeof FORMS!=='undefined'&&FORMS[v]){await loadMine(v);return}
@@ -508,6 +510,8 @@ V.home=()=>`<section class="hero"><div class="wrap hwrap">
 const discCard=p=>`<article>${art(p.k,p.c[0],p.c[1])}<div class="bd"><small class="mute">${p.s}</small><h3>${p.t}</h3><p>${p.d}</p><a class="btn ghost sm" href="#book">예매하러 가기</a></div></article>`;
 
 V.book=()=>`<div class="box" style="background:linear-gradient(90deg,#0b6fae,#078eb9);border:0;padding:20px">${bookForm('card')}</div>`+sec2('빠른 이용 안내',`<div class="cards">${[['reserved','예약승차권 조회·취소','예약만 해 둔 승차권을 결제하거나 취소해요.'],['myticket','승차권 확인','발권한 승차권을 확인해요.'],['refund','승차권 반환','발권한 승차권을 반환해요.'],['guest-ticket','비회원 승차권 확인','예약번호와 비밀번호로 확인해요.']].map(([h,t,d])=>`<a class="box" href="#${h}"><b>${t}</b><p class="mute" style="margin:6px 0 0">${d}</p></a>`).join('')}</div>`);
+const replyBox=(t,at,by)=>`<div class="note" style="white-space:pre-wrap"><b>한빛철도 답변</b>${at?` <span class="mute">· ${fmtDT(at)}${by?' · '+esc(by):''}</span>`:''}
+${esc(t)}</div>`;
 const sec2=(h,b)=>`<div class="doc"><h3>${h}</h3>${b}</div>`;
 
 V['discount-items']=()=>`<p>철도회원이라면 누구나 쓸 수 있는 한빛철도 할인상품이에요. 예매할 때 조건에 맞으면 자동으로 적용돼요.</p><div class="dc" style="margin-top:16px">${DISC.map(discCard).join('')}</div>${note('할인상품은 실습용 예시이며, 이 사이트의 결제 금액에는 적용되지 않아요.')}`;
@@ -657,9 +661,19 @@ V.travel=()=>{if(ARG){const idx=/^\d+$/.test(ARG)?+ARG:-1,p=PKG[idx];if(!p)retur
  return `<p>한빛열차로 떠나는 기차여행 패키지예요. 승차권과 숙박·관광을 한 번에 예약할 수 있어요.</p><div class="dc" style="margin-top:16px">${PKG.map((p,i)=>`<article>${art(p.k,p.c[0],p.c[1])}<div class="bd"><small class="mute">${p.p} · ${p.d}</small><h3><a href="#travel/${i}">${p.t}</a></h3><b style="font-size:19px">${won(p.pr)}~</b><a class="btn ghost sm" href="#travel/${i}">상품 자세히 보기</a></div></article>`).join('')}</div>${note('상품과 가격은 실습용 예시예요.')}`};
 V.cart=()=>{const c=CART;return `<p class="mute">장바구니는 좌석을 확보하지 않아요. 결제할 때 이미 예약된 좌석이면 다시 골라야 해요.</p>${c.length?c.map(it=>`<div class="box"><div class="resh"><b>${it.legs.map(l=>`${esc(l.tr.dep)} → ${esc(l.tr.arr)}`).join(' / ')}</b><span class="mute">${fmtDT(it.at)} 담음</span></div>${it.legs.map(l=>`<div class="leg">${badge(l.tr.k)}${esc(l.tr.no)} · ${fmtD(l.tr.date)} ${hm(l.tr.t)} · ${l.cls==='특실'?'특실':'일반실'} · ${esc(seatTxt(l.seats))}</div>`).join('')}<div class="row" style="justify-content:space-between;margin-top:10px"><b>${won(it.legs.reduce((s,l)=>s+legFare(l.fare,it.q),0))} · ${paxTxt(it.q)}</b><div class="row"><button class="btn sm" data-act="cartPay" data-v="${it.id}">결제하기</button><button class="btn ghost sm" data-act="cartDel" data-v="${it.id}">삭제</button></div></div></div>`).join(''):`<div class="box empty"><h3>장바구니가 비어 있어요</h3><p class="mute">좌석 선택 화면에서 "장바구니 담기"를 눌러 보세요.</p>${btnTo('book','승차권 예매하기')}</div>`}`};
 
-V['staff-voc']=()=>{const me=getMe();if(!me)return needLogin('staff-voc');
- if(!STAFFVOC)return `<div class="box empty"><h3>직원만 이용할 수 있어요</h3><p class="mute">이 메뉴는 직원 계정으로 로그인했을 때만 볼 수 있어요.</p></div>`;
- return sec2(`고객의 소리 접수 내역 (${STAFFVOC.length}건)`,STAFFVOC.length?tbl(['접수번호','유형','제목 · 내용','작성자','접수일시','상태'],STAFFVOC.map(x=>{const d=x.data||{};return [esc(x.no),esc(d.kind||'-'),`<b>${esc(d.title||x.summary)}</b><div class="mute" style="white-space:pre-wrap">${esc(d.body||'')}</div>`,`${esc(d.name||'-')}<div class="mute">${esc(x.member||'비회원')}</div>`,fmtDT(x.at),esc(x.status)]})):'<p class="mute">접수된 고객의 소리가 없어요.</p>')};
+V['staff-voc']=()=>{const me=getMe();if(!me)return needLogin('staff-voc');const R=STAFFVOC;
+ if(!R||(!R.ok&&R.code!=='NOT_FOUND'))return `<div class="box empty"><h3>직원만 이용할 수 있어요</h3><p class="mute">이 메뉴는 직원 계정으로 로그인했을 때만 볼 수 있어요.</p></div>`;
+ if(ARG){const x=R.d;if(!x||!x.no)return notFound('staff-voc','접수 건');const d=x.data||{};
+  return `<div class="box" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;align-items:center"><span><span class="tag">${esc(d.kind||'-')}</span> <b>${esc(x.no)}</b></span><span class="stt">${esc(x.status)}</span></div>
+  <h3 style="margin:12px 0 6px">${esc(d.title||x.summary)}</h3><p class="mute">작성자 ${esc(d.name||'-')} (${esc(x.member||'비회원')})${d.email?' · '+esc(d.email):''} · 접수 ${fmtDT(x.at)}</p>
+  <div style="white-space:pre-wrap;margin-top:14px">${esc(d.body||'')}</div></div>
+  <div class="box">${x.reply?replyBox(x.reply,x.repliedAt,x.repliedBy):''}<label class="f" for="vr-${esc(x.no)}"${x.reply?' style="margin-top:14px"':''}>${x.reply?'답변 수정':'답변 작성'}</label><textarea class="in" id="vr-${esc(x.no)}" maxlength="2000" style="min-height:160px" placeholder="고객에게 전달할 답변을 입력하세요.">${esc(x.reply||'')}</textarea>
+  <div class="row" style="margin-top:10px"><button class="btn sm" data-act="vreply" data-v="${esc(x.no)}">${x.reply?'답변 수정':'답변 등록'}</button><a class="btn ghost sm" href="#staff-voc">목록으로</a></div></div>`}
+ const D=R.d;if(!D||!D.items)return '';const f=SV(),c=D.counts;
+ return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div class="chips" style="margin:0" role="group" aria-label="처리 상태">${[['wait','답변 대기'],['done','답변 완료'],['all','전체']].map(([k,t])=>`<button class="chip" data-act="svf" data-v="${k}" aria-pressed="${f.st===k}">${t} ${c[k]}</button>`).join('')}</div><div class="row"><select class="in" id="svk" style="width:auto;min-width:150px;flex:none" aria-label="유형">${['','칭찬','불편','건의','문의'].map(k=>`<option value="${k}"${f.kind===k?' selected':''}>${k||'전체 유형'}</option>`).join('')}</select><input class="in" id="svq" placeholder="접수번호·제목·내용·작성자" value="${esc(f.q)}" style="width:220px" aria-label="고객의 소리 검색"><button class="btn sm" data-act="svq">검색</button></div></div>
+ <p class="mute" style="margin-bottom:8px"><small>${D.total}건 중 ${D.items.length?(D.page-1)*D.size+1:0}–${(D.page-1)*D.size+D.items.length}</small></p>
+ ${D.items.length?`<div class="scroll"><table class="board"><thead><tr><th class="c">접수번호</th><th class="c">유형</th><th>제목</th><th class="c hm">작성자</th><th class="c">접수일시</th><th class="c">상태</th></tr></thead><tbody>${D.items.map(x=>`<tr class="rowlink" data-act="svo" data-v="${esc(x.no)}"><td class="c">${esc(x.no)}</td><td class="c"><span class="tag">${esc(x.kind||'-')}</span></td><td><a href="#staff-voc/${encodeURIComponent(x.no)}">${esc(x.title)}</a></td><td class="c hm">${esc(x.name||'-')}<div class="mute"><small>${esc(x.member||'비회원')}</small></div></td><td class="c">${fmtDT(x.at)}</td><td class="c"><span class="stt">${esc(x.status)}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="box empty">해당하는 고객의 소리가 없어요.</div>'}
+ ${D.pages>1?`<div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost sm" data-act="svp" data-v="${D.page-1}"${D.page<=1?' disabled':''}>이전</button><span class="mute">${D.page} / ${D.pages}</span><button class="btn ghost sm" data-act="svp" data-v="${D.page+1}"${D.page>=D.pages?' disabled':''}>다음</button></div>`:''}`};
 V.mypage=()=>{const me=getMe();if(!me)return needLogin('mypage');const all=allRes().filter(r=>r.owner===me.id),m=mileageOf();
  return `<div class="box" style="background:var(--navy);color:#fff;border:0"><h2>${esc(me.name)} 님, 반가워요</h2><p style="color:#c9dbef;margin-top:6px">${esc(me.id)} · ${esc(fmtP(me.phone))} · ${esc(me.email)}</p></div>
  <div class="cards">${[['myticket','발권 승차권',all.filter(r=>r.status==='발권완료').length+'건'],['reserved','결제 대기',all.filter(r=>r.status==='결제대기').length+'건'],['cart','장바구니',CART.length+'건'],['mileage','HX 마일리지',m.bal.toLocaleString()+'점']].map(([h,t,v])=>`<a class="box" href="#${h}"><small class="mute">${t}</small><div style="font-size:26px;font-weight:900">${v}</div></a>`).join('')}</div>
@@ -687,7 +701,7 @@ function formView(id){const F0=FORMS[id],mine=MINE[id]||[];
  return `<p>${F0.intro}</p>${F0.pre||''}<form class="box" data-form="gen" data-id="${id}" novalidate style="margin-top:16px"><div class="two">${F0.f.map(f=>f.type==='textarea'?fld(f):`<div>${fld(f)}</div>`).join('')}</div>
  <label class="chk" style="margin-top:16px"><input type="checkbox" name="agree"><span>개인정보 수집·이용에 동의합니다. (필수)</span></label><div class="err" id="gerr" role="alert"></div><button class="btn">${F0.btn}</button><p class="demo">실습용 데모 양식이에요. 실제 개인정보나 계좌번호는 입력하지 마세요.</p></form>
  ${F0.lookup?`<div class="box"><h3>접수 내역 조회</h3><div class="row"><input class="in" id="vq" placeholder="접수번호 (예: V-12345)" style="max-width:260px" aria-label="접수번호"><button class="btn sm" data-act="vlook">조회</button></div><div id="vout" style="margin-top:12px"></div></div>`:''}
- ${mine.length?sec2('내 접수 내역',tbl(['접수번호','내용','접수일시','상태'],mine.map(x=>[esc(x.no),esc(x.summary),fmtDT(x.at),esc(x.status)]))):''}`}
+ ${mine.length?sec2('내 접수 내역',tbl(['접수번호','내용','접수일시','상태'],mine.map(x=>[esc(x.no),esc(x.summary)+(x.reply?replyBox(x.reply,x.repliedAt):''),fmtDT(x.at),esc(x.status)]))):''}`}
 
 /* ---------- 레이아웃 & 라우팅 ---------- */
 function page(id){const p=PG[id];const body=V[id]?V[id]():C[id]?`<div class="doc">${C[id]}</div>`:FORMS[id]?formView(id):'';
@@ -701,14 +715,14 @@ const GUARD={search:()=>S.q,seat:()=>S.cur&&S.q,pay:()=>S.q&&S.legs.length>=need
 let slideIdx=0;
 function draw(){$('#app').innerHTML=CUR==='home'?V.home():page(CUR);document.title=(CUR==='home'?'':(ARG?'상세 보기 - ':'')+PG[CUR].t+' | ')+'한빛철도 승차권예매';
  if(CUR==='home'){const s=$('#slides');if(s)s.addEventListener('scroll',()=>{const i=Math.round(s.scrollLeft/s.clientWidth);const e=$('#sidx');if(e)e.textContent=`${i+1} / 3`},{passive:true})}}
-const DETAIL=['notice','faq','stations','lost','travel'];
+const DETAIL=['notice','faq','stations','lost','travel','staff-voc'];
 async function route(){const raw=location.hash.slice(1)||'home',cut=raw.indexOf('/');let v=cut<0?raw:raw.slice(0,cut),arg='';if(cut>=0){try{arg=decodeURIComponent(raw.slice(cut+1))}catch(e){arg=raw.slice(cut+1)}}
  if(!DETAIL.includes(v))arg='';ARG=arg;if(v!=='home'&&!PG[v]){v='home';ARG=''}
  if(v==='login'&&getMe()){location.hash='mypage';return}
  if(v!=='guest-ticket'){S.glist=null}if(v!=='guest-history')S.ghist=null;
  if(GUARD[v]&&!GUARD[v]()){location.hash='home';return}
  try{await hydrate(v)}catch(e){}
- if(ARG)api('view',{type:v,id:ARG});
+ if(ARG&&v!=='staff-voc')api('view',{type:v,id:ARG});
  CUR=v;draw();util();$('#smap').hidden=true;closeM();window.scrollTo(0,0);
  if(S.focus&&(v==='home'||v==='book')){S.focus=0;setTimeout(()=>{const b=$('#book');if(b){b.scrollIntoView({block:'center'});$('#dep').focus()}},30)}}
 const go=v=>{save();if(location.hash==='#'+v)route();else location.hash=v};
@@ -769,7 +783,12 @@ document.addEventListener('click',e=>{
  case 'smk':S.sm={cls:(S.sm&&S.sm.cls)||'일반',k:v};draw();break;
  case 'smcar':{const T=TT[(S.sm&&S.sm.k)||'HX'],c=T.cars.find(x=>x[0]===+v);if(c){S.sm={k:(S.sm&&S.sm.k)||'HX',car:c[0],cls:c[1]};draw()}break}
  case 'smc':{const k=(S.sm&&S.sm.k)||'HX';S.sm={k,cls:v,car:(TT[k].cars.find(c=>c[1]===v)||[])[0]};draw();break}
- case 'vlook':{(async()=>{const q=$('#vq').value.trim().toUpperCase(),j=await api('forms/'+encodeURIComponent(q));$('#vout').innerHTML=j.ok?`<div class="kv"><span>접수번호</span><b>${esc(j.data.no)}</b></div><div class="kv"><span>제목</span><span>${esc(j.data.summary)}</span></div><div class="kv"><span>접수일시</span><span>${fmtDT(j.data.at)}</span></div><div class="kv"><span>처리 상태</span><span class="stt">${esc(j.data.status)}</span></div>`:'<p class="mute">해당 접수번호를 찾을 수 없어요.</p>'})();break}
+ case 'svo':{location.hash='staff-voc/'+encodeURIComponent(v);break}
+ case 'svf':{const f=SV();f.st=v;f.page=1;route();break}
+ case 'svq':{const f=SV();f.q=$('#svq').value.trim();f.kind=$('#svk').value;f.page=1;route();break}
+ case 'svp':{SV().page=+v||1;route();break}
+ case 'vreply':{(async()=>{const t=document.getElementById('vr-'+v);if(!t)return;const reply=t.value.trim();if(!reply){toast('답변 내용을 입력해 주세요.');t.focus();return}b.disabled=true;const j=await api('staff/voc/'+encodeURIComponent(v)+'/reply',{reply});if(j.ok){toast('답변을 등록했어요.');route()}else{b.disabled=false;toast(j.error?j.error.message:'답변을 등록하지 못했어요.')}})();break}
+ case 'vlook':{(async()=>{const q=$('#vq').value.trim().toUpperCase(),j=await api('forms/'+encodeURIComponent(q));$('#vout').innerHTML=j.ok?`<div class="kv"><span>접수번호</span><b>${esc(j.data.no)}</b></div><div class="kv"><span>제목</span><span>${esc(j.data.summary)}</span></div><div class="kv"><span>접수일시</span><span>${fmtDT(j.data.at)}</span></div><div class="kv"><span>처리 상태</span><span class="stt">${esc(j.data.status)}</span></div>${j.data.reply?replyBox(j.data.reply,j.data.repliedAt):''}`:'<p class="mute">해당 접수번호를 찾을 수 없어요.</p>'})();break}
  case 'busbook':modal('공항버스 예매','<p>공항버스 예매는 연계 운송사 시스템에서 진행돼요.</p><p class="mute">실습 환경에서는 외부 연계가 준비되지 않았어요.</p>');break;
  case 'mb':{const f=MB[+v]&&MB[+v].fn;closeM();if(f)f();break}}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});

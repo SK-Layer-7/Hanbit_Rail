@@ -23,8 +23,9 @@ Hanbit_Rail/
 │  └─ deploy/               systemd 유닛(hanbit.service), 컷오버 런북
 ├─ db/         PostgreSQL 스키마·시드 (적용 기준 파일)
 │  ├─ schema.sql            테이블 16 / 인덱스 / 기초 데이터
+│  ├─ migrations/           적용 순서대로 번호를 붙인 변경 SQL
 │  └─ seed/                 유실물 등 시드 데이터
-├─ docs/       명세서·인계 문서·로그 예시 (원본 docx 포함)
+├─ docs/       인계·세션 문서·로그 예시, 명세서 원본(docx)
 ├─ waf/         ModSecurity(Apache) 설정·룰   ← 담당자 작성 예정
 ├─ ids/         Snort/Suricata·Security Onion ← 담당자 작성 예정
 ├─ network/     pfSense 방화벽·라우팅 설정     ← 담당자 작성 예정
