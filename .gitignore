@@ -1,0 +1,30 @@
+# --- Secrets (never commit) ---
+.env
+*.env
+!*.env.example
+hanbit_db.env
+*.key
+*.pem
+id_ed25519*
+id_rsa*
+
+# --- Python / Flask (was/) ---
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+instance/
+
+# --- WAS runtime backups / logs ---
+*.bak_*
+*.bak
+*.log
+access.log
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,59 @@
+[pfSense]
+Dec  1 18:40:02 pfSense filterlog[41235]: 4,,,1000000103,em0,match,block,in,4,0x0,,63,54321,0,DF,6,tcp,60,203.0.113.44,10.0.0.254,51514,22,0,S,1234567890,,64240,,mss;sackOK;TS;nop;wscale
+Dec  1 18:40:05 pfSense filterlog[41235]: 4,,,1000000103,em0,match,block,in,4,0x0,,63,10021,0,none,1,icmp,84,203.0.113.44,10.0.0.254,request,7,1
+Dec  1 18:53:51 pfSense filterlog[41235]: 72,,,1700000001,em0,match,pass,in,4,0x0,,63,33210,0,DF,6,tcp,60,203.0.113.44,10.0.10.10,59514,80,0,S,2987654321,,64240,,mss;sackOK;TS;nop;wscale
+
+[Snort]
+12/01/26-18:53:51.120311 ,1,2008538,9,"ET SCAN Sqlmap SQL Injection Scan",TCP,203.0.113.44,59514,10.0.0.254,80,33210,Attempted Information Leak,2,alert,Allow
+12/01/26-18:54:10.551022 ,1,2006446,14,"ET WEB_SERVER Possible SQL Injection Attempt UNION SELECT",TCP,203.0.113.44,59520,10.0.0.254,80,33290,Web Application Attack,1,alert,Allow
+12/01/26-18:55:02.004418 ,1,2049400,1,"ET WEB_SERVER /etc/passwd Detected in URI",TCP,203.0.113.44,59533,10.0.0.254,80,33345,Attempted Information Leak,2,alert,Allow
+
+[Security Onion]
+{"timestamp":"2026-12-01T18:53:51.120+0900","event_type":"alert","src_ip":"203.0.113.44","src_port":59514,"dest_ip":"10.0.10.10","dest_port":80,"proto":"TCP","alert":{"action":"allowed","signature_id":2008538,"signature":"ET SCAN Sqlmap SQL Injection Scan","severity":2},"http":{"hostname":"10.0.0.254","url":"/?q=1","http_user_agent":"sqlmap/1.8","http_method":"GET","status":200}}
+{"ts":1796118831.12,"uid":"CqX3lA1b2C","id.orig_h":"203.0.113.44","id.orig_p":59514,"id.resp_h":"10.0.10.10","id.resp_p":80,"proto":"tcp","service":"http","duration":0.04,"orig_bytes":412,"resp_bytes":157020,"conn_state":"SF"}
+{"ts":1796118831.13,"uid":"CqX3lA1b2C","id.orig_h":"203.0.113.44","id.resp_h":"10.0.10.10","method":"POST","host":"10.0.0.254","uri":"/api/login","user_agent":"Mozilla/5.0","status_code":200}
+{"timestamp":"2026-12-01T18:53:51.140+0900","event_type":"alert","src_ip":"10.0.10.10","dest_ip":"10.0.30.10","dest_port":5000,"alert":{"signature":"ET HUNTING curl User-Agent to Dotted Quad","severity":3}}
+
+[web-waf]
+203.0.113.44 - - [01/Dec/2026:18:53:40 +0900] "GET / HTTP/1.1" 200 156778 "-" "Mozilla/5.0 (X11; Linux x86_64)"
+203.0.113.44 - - [01/Dec/2026:18:53:51 +0900] "POST /api/login HTTP/1.1" 200 142 "http://10.0.0.254/" "Mozilla/5.0 (X11; Linux x86_64)"
+203.0.113.44 - - [01/Dec/2026:18:54:20 +0900] "GET /?q=%3Cscript%3Ealert(1)%3C/script%3E HTTP/1.1" 200 156778 "-" "curl/8.5.0"
+203.0.113.44 - - [01/Dec/2026:18:55:02 +0900] "GET /server-status HTTP/1.1" 403 275 "-" "curl/8.5.0"
+
+[ModSecurity audit]
+{"transaction":{"time":"21/Nov/2026:15:49:40.989311 +0900","transaction_id":"awE_BHFqReImTelxNXFYLgAAAJI","remote_address":"172.18.0.1","remote_port":54708,"local_port":8080},
+ "request":{"request_line":"GET /?q=%3Cscript%3Ealert(1)%3C/script%3E HTTP/1.1"},
+ "response":{"status":200},
+ "audit_data":{"messages":["Warning. detected XSS using libinjection. ... [id \"941100\"] [msg \"XSS Attack Detected via libinjection\"] [severity \"CRITICAL\"] ..."]}}
+
+[Tue Dec 01 18:54:20.551 2026] [security2:error] [pid 1234] [client 203.0.113.44:59520] ModSecurity: Access denied with code 403 (phase 2). Operator GE matched 5 at TX:blocking_inbound_anomaly_score. [id "949110"] [msg "Inbound Anomaly Score Exceeded (Total Score: 10)"] [uri "/"]
+
+
+[was-server]
+:정상
+{"ts": "2026-12-01T16:50:26.768717+09:00", "ip": "10.0.0.1", "method": "GET", "path": "/", "status": 200, "member": null, "ua": "curl/7.88.1", "body": {}, "dur_ms": 0.3}
+{"ts": "2026-12-01T16:50:26.821301+09:00", "ip": "10.0.0.1", "method": "GET", "path": "/?q=%3Cscript%3Ealert(1)%3C/script%3E", "status": 200, "member": null, "ua": "curl/7.88.1", "body": {}, "dur_ms": 0.5}
+{"ts": "2026-12-01T16:50:26.846734+09:00", "ip": "10.0.0.1", "method": "GET", "path": "/?f=../../etc/passwd", "status": 200, "member": null, "ua": "curl/7.88.1", "body": {}, "dur_ms": 0.5}
+:공격
+{"ts": "2026-12-01T18:53:51.101+09:00", "ip": "203.0.113.44", "method": "POST", "path": "/api/login", "status": 200, "member": "hanbit", "ua": "Mozilla/5.0", "body": {"id": "hanbit' AND 1=1 -- ", "pw": "***"}, "dur_ms": 92.4, "login": "success"}
+{"ts": "2026-12-01T18:53:52.210+09:00", "ip": "203.0.113.44", "method": "POST", "path": "/api/login", "status": 200, "member": null, "ua": "Mozilla/5.0", "body": {"id": "hanbit' AND 1=2 -- ", "pw": "***"}, "dur_ms": 3.1, "login": "fail"}
+{"ts": "2026-12-01T18:56:10.330+09:00", "ip": "203.0.113.44", "method": "POST", "path": "/api/form", "status": 201, "member": "test", "ua": "Mozilla/5.0", "body": {"formId": "voc", "data": {"title": "<img src=x onerror=alert(1)>", "body": "..."}}, "dur_ms": 5.2}
+{"ts": "2026-12-01T18:57:00.015+09:00", "ip": "203.0.113.44", "method": "GET", "path": "/api/staff/voc", "status": 403, "member": "test", "ua": "Mozilla/5.0", "body": {}, "dur_ms": 2.0, "err": "FORBIDDEN"}
+
+{"ts": "2026-12-01T17:51:26.764423+09:00", "ip": "203.0.113.44", "method": "POST", "path": "/api/login", "status": 200, "member": "hanbit", "ua": "Mozilla/5.0 ...", "body": {"id": "hanbit' AND ASCII(SUBSTR((SELECT password_hash FROM hb_members WHERE member_id='test'), 1, 1))>100 --", "pw": "***"}, "dur_ms": 244.2, "login": "success"}
+{"ts": "2026-12-01T17:51:32.147777+09:00", "ip": "203.0.113.44", "method": "POST", "path": "/api/login", "status": 200, "member": null, "ua": "Mozilla/5.0 ...", "body": {"id": "hanbit' AND ASCII(SUBSTR((SELECT password_hash FROM hb_members WHERE member_id='test'), 1, 1))>140 --", "pw": "***"}, "dur_ms": 3.5, "login": "fail"}
+
+{"ts": "2026-12-01T18:57:33.829285+09:00", "ip": "203.0.113.44", "method": "POST", "path": "/api/login", "status": 200, "member": "staff01", "ua": "Mozilla/5.0 ...", "body": {"id": "staff01", "pw": "***"}, "dur_ms": 105.7, "login": "success"}
+
+
+[journal과 auth.log]
+Dec 01 18:53:51 was-server python[6651]: 203.0.113.44 - - [01/Dec/2026 18:53:51] "POST /api/login HTTP/1.1" 200 -
+2026-12-01T18:55:43.319669+09:00 was-server sshd[8272]: Accepted publickey for was from 10.0.0.1 port 56680 ssh2: ED25519 ***
+
+[db-server]
+2026-12-01 18:53:51.102 KST [2314] hanbit_app@hanbit from 10.0.30.10 LOG:  statement: SET TRANSACTION READ ONLY
+2026-12-01 18:53:51.103 KST [2314] hanbit_app@hanbit from 10.0.30.10 LOG:  statement: SELECT member_id FROM hb_members WHERE member_id = 'hanbit' AND 1=1 -- ' AND status = 'ACTIVE'
+2026-12-01 18:53:51.105 KST [2314] hanbit_app@hanbit from 10.0.30.10 LOG:  statement: SELECT member_id, name, password_hash, role FROM hb_members WHERE member_id='hanbit' AND status='ACTIVE'
+2026-12-01 18:54:30.020 KST [2314] hanbit_app@hanbit from 10.0.30.10 ERROR:  unterminated quoted string at or near "' AND status = 'ACTIVE'" at character 62
+2026-12-01 18:54:30.020 KST [2314] hanbit_app@hanbit from 10.0.30.10 STATEMENT:  SELECT member_id FROM hb_members WHERE member_id = 'hanbit'' AND status = 'ACTIVE'
+2026-12-01 18:55:13.200 KST [2314] hanbit_app@hanbit from 10.0.30.10 ERROR:  canceling statement due to statement timeout

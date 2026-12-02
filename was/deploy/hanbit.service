@@ -1,0 +1,16 @@
+[Unit]
+Description=Hanbit Rail (Flask)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=was
+Group=was
+WorkingDirectory=/opt/hanbit
+EnvironmentFile=/opt/hanbit/.env
+ExecStart=/opt/hanbit/venv/bin/python app.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
