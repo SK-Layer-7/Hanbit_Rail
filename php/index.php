@@ -4,6 +4,7 @@
 // 원본 Flask app.py 의 라우팅/정적서빙/세션/접근로그를 이식한다.
 //   - '/'            → SPA(hanbit_index.html) 서빙
 //   - '/static/...'  → 정적파일(css/js/img/font)
+//   - '/admin...'    → 관리자 페이지(admin/bootstrap.php, 직원 전용)
 //   - '/api/...'     → (4단계) 라우팅만 뚫고 501 stub
 //   - 그 외          → 404
 // 서브경로(/hanbit) 배포를 위해 베이스경로를 자동 감지하고, SPA 의 절대경로
@@ -106,6 +107,10 @@ if ($reqPath === '/' || $reqPath === '/index.php') {
     serve_spa($APP_DIR, $base);
 } elseif (str_starts_with($reqPath, '/static/')) {
     serve_static($APP_DIR, $reqPath);
+} elseif ($reqPath === '/admin' || str_starts_with($reqPath, '/admin/')) {
+    // 관리자 페이지(서버가 HTML 을 만들어 내려주는 별도 화면). 권한 확인은 admin/bootstrap.php 가 한다.
+    require_once $APP_DIR . '/admin/bootstrap.php';
+    hb_admin_handle($_SERVER['REQUEST_METHOD'] ?? 'GET', substr($reqPath, strlen('/admin')), $base);
 } elseif (str_starts_with($reqPath, '/api/')) {
     // 실제 엔드포인트로 디스패치. api 그룹 파일이 hb_route 로 라우트를 등록한다.
     require_once $APP_DIR . '/lib/http.php';
@@ -118,6 +123,7 @@ if ($reqPath === '/' || $reqPath === '/index.php') {
     require_once $APP_DIR . '/api/forms.php';
     require_once $APP_DIR . '/api/staff.php';
     require_once $APP_DIR . '/api/mileage.php';
+    require_once $APP_DIR . '/api/content.php';         // 공지·FAQ 공개 조회(뼈대, 501)
     $apiPath = substr($reqPath, strlen('/api'));        // 예: "/login", "/me/password"
     hb_access_note(['api' => ltrim($apiPath, '/')]);
     hb_dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $apiPath);

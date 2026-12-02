@@ -7,7 +7,8 @@
 declare(strict_types=1);
 
 // 비밀번호성 필드(중첩 포함)는 로그에 남기지 않는다(원본 MASK_KEYS 와 동일).
-const HB_MASK_KEYS = ['pw', 'pw2', 'op', 'np', 'np2', 'gw', 'gw2'];
+// '_csrf' 는 관리자 페이지 폼의 CSRF 토큰(로그에 남으면 그 세션의 요청을 위조할 수 있다).
+const HB_MASK_KEYS = ['pw', 'pw2', 'op', 'np', 'np2', 'gw', 'gw2', '_csrf'];
 
 /** 원본 요청 본문을 1회만 읽어 캐시(엔드포인트와 로거가 공유). */
 function hb_raw_body(): string {
@@ -112,6 +113,16 @@ function hb_access_write(int $status): void {
                 $rec['body'] = hb_mask_body($j);
             } elseif ($raw !== '') {
                 $rec['body_raw'] = mb_substr($raw, 0, 1024, 'UTF-8');
+            }
+        } elseif (!empty($GLOBALS['__hb_log_form'])
+            && stripos($ctype, 'application/x-www-form-urlencoded') !== false) {
+            // 관리자 페이지(/admin)의 폼 전송: 원문 그대로 남기면 로그인 비밀번호가
+            // 평문으로 적재된다. 키=값으로 풀어 JSON 본문과 같은 규칙으로 가린다.
+            // (admin/bootstrap.php 가 플래그를 켠 요청에만 적용. /api 쪽 기록 방식은 그대로.)
+            $form = [];
+            parse_str($raw, $form);
+            if ($form) {
+                $rec['body'] = hb_mask_body($form);
             }
         } elseif ($raw !== '') {
             $rec['body_raw'] = mb_substr($raw, 0, 1024, 'UTF-8');

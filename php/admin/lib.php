@@ -1,0 +1,159 @@
+<?php
+// =====================================================================
+// admin/lib.php — 관리자 페이지 공통 도구
+//   URL 만들기, 화면 그리기, 이동, 직원 확인, CSRF, 알림, 작업 기록.
+//   일반 API 의 ok()/fail()/require_staff() 는 JSON 을 내보내므로 여기서는
+//   쓰지 않고, HTML 화면용 함수를 따로 둔다. 이름은 전부 admin_ 로 시작.
+// =====================================================================
+declare(strict_types=1);
+
+/** 왼쪽 메뉴. 키는 각 페이지가 넘기는 'active' 값과 맞춘다. */
+const ADMIN_MENU = [
+    'dashboard' => ['대시보드',   '/'],
+    'voc'       => ['문의 답변',   '/voc'],
+    'members'   => ['회원 관리',   '/members'],
+    'notices'   => ['공지사항',    '/notices'],
+    'content'   => ['페이지 내용', '/content'],
+];
+
+// ---- URL --------------------------------------------------------------
+
+function admin_set_base(string $base): void {
+    $GLOBALS['__admin_base'] = $base;
+}
+
+/** 관리자 내부 경로 → 실제 URL.  admin_url('/voc') → '/admin/voc' (서브경로 배포면 '/hanbit/admin/voc') */
+function admin_url(string $path = '/'): string {
+    return ($GLOBALS['__admin_base'] ?? '') . '/admin/' . ltrim($path, '/');
+}
+
+/** 정적 파일 URL.  admin_asset('admin.css') → '/static/admin.css' */
+function admin_asset(string $file): string {
+    return ($GLOBALS['__admin_base'] ?? '') . '/static/' . ltrim($file, '/');
+}
+
+/** 일반 사이트(SPA) 주소. */
+function admin_site_url(): string {
+    return ($GLOBALS['__admin_base'] ?? '') . '/';
+}
+
+// ---- 출력 --------------------------------------------------------------
+
+/**
+ * HTML 이스케이프. 화면에 값을 찍을 때는 반드시 이걸 거친다.
+ *   예) echo admin_e($row['title']);
+ * (PHP 의 짧은 출력 태그는 Jinja 와 달리 자동 이스케이프를 하지 않는다.)
+ */
+function admin_e(mixed $v): string {
+    return htmlspecialchars((string) ($v ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/**
+ * views/<view>.php 를 공통 틀(views/layout.php) 안에 넣어 출력한다.
+ * $view 는 코드에 적은 고정 이름만 쓴다(사용자 입력을 넣지 말 것).
+ * $vars 의 키가 화면에서 변수가 된다. 공통 키:
+ *   title  브라우저 제목 / 화면 제목
+ *   active 왼쪽 메뉴에서 강조할 항목(ADMIN_MENU 의 키)
+ *   staff  로그인한 직원 행(hb_admin_handle 이 넘겨준 값)
+ *   bare   true 면 메뉴 없는 단독 화면(로그인, 오류)
+ */
+function admin_render(string $view, array $vars = [], int $status = 200): void {
+    http_response_code($status);
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('X-Frame-Options: DENY');
+    header('X-Content-Type-Options: nosniff');
+
+    $vars += ['title' => '관리자', 'active' => '', 'staff' => null, 'bare' => false];
+    $vars['viewFile'] = __DIR__ . '/views/' . $view . '.php';
+
+    (static function (array $__vars): void {
+        extract($__vars, EXTR_SKIP);
+        require __DIR__ . '/views/layout.php';
+    })($vars);
+}
+
+/** 오류 화면(메뉴 없는 단독 화면). */
+function admin_error(int $status, string $message): void {
+    admin_render('error', ['title' => '오류', 'bare' => true, 'status' => $status, 'message' => $message], $status);
+}
+
+/** 관리자 내부 경로로 이동. POST 처리 뒤에는 303 을 쓴다(새로고침 시 재전송 방지). */
+function admin_redirect(string $path, int $status = 302): void {
+    header('Location: ' . admin_url($path), true, $status);
+}
+
+/** 아직 만들지 않은 부분을 화면에 표시하는 상자. 구현이 끝나면 호출을 지운다. */
+function admin_todo(array $items): void {
+    echo '<div class="todo"><strong>아직 구현 전</strong><ul>';
+    foreach ($items as $item) {
+        echo '<li>' . admin_e($item) . '</li>';
+    }
+    echo '</ul></div>';
+}
+
+// ---- 권한 --------------------------------------------------------------
+
+/**
+ * 세션의 회원이 지금도 ACTIVE 이고 role 이 STAFF 면 그 행을, 아니면 null.
+ * 세션 값만 믿지 않고 DB 를 다시 읽는다(권한을 뺏으면 다음 요청부터 막힌다).
+ */
+function admin_current_staff(): ?array {
+    $mid = $_SESSION['member_id'] ?? null;
+    if (!is_string($mid) || $mid === '') {
+        return null;
+    }
+    $u = execute_query(
+        "SELECT member_id, name, role FROM hb_members WHERE member_id=? AND status='ACTIVE'",
+        [$mid], true, true);
+    if (!$u || ($u['role'] ?? '') !== 'STAFF') {
+        return null;
+    }
+    return $u;
+}
+
+// ---- CSRF --------------------------------------------------------------
+
+function admin_csrf_token(): string {
+    if (empty($_SESSION['admin_csrf']) || !is_string($_SESSION['admin_csrf'])) {
+        $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['admin_csrf'];
+}
+
+/** 모든 POST 폼 안에 넣는 숨은 입력칸. 화면에서 admin_csrf_field() 를 그대로 출력한다. */
+function admin_csrf_field(): string {
+    return '<input type="hidden" name="_csrf" value="' . admin_e(admin_csrf_token()) . '">';
+}
+
+function admin_csrf_ok(): bool {
+    $sent = $_POST['_csrf'] ?? '';
+    $want = $_SESSION['admin_csrf'] ?? '';
+    return is_string($sent) && is_string($want) && $want !== '' && hash_equals($want, $sent);
+}
+
+// ---- 알림 --------------------------------------------------------------
+
+/** 다음 화면에 한 번 보여줄 알림을 남긴다. */
+function admin_flash(string $message): void {
+    $_SESSION['admin_flash'] = $message;
+}
+
+/** 남겨둔 알림을 꺼내고 지운다(layout.php 가 호출). */
+function admin_flash_take(): ?string {
+    $m = $_SESSION['admin_flash'] ?? null;
+    unset($_SESSION['admin_flash']);
+    return is_string($m) && $m !== '' ? $m : null;
+}
+
+// ---- 작업 기록 ---------------------------------------------------------
+
+/**
+ * 관리자가 무엇을 바꿨는지 남긴다. 값을 바꾸는 모든 POST 처리에서 호출한다.
+ *   admin_audit('member.status', 'member', $id, ['to' => 'SUSPENDED']);
+ * 지금은 접근 로그(JSON 라인 → Splunk)에 필드로만 남는다.
+ * TODO: db/migrations/002_admin_draft.sql 적용 후 hb_admin_audit 에도 INSERT.
+ */
+function admin_audit(string $action, string $targetType, string $targetId, array $detail = []): void {
+    hb_access_note(['admin_action' => $action, 'admin_target' => $targetType . ':' . $targetId]);
+}
