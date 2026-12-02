@@ -69,6 +69,7 @@ label.f{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:14
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}.chip[aria-pressed=true]{border-color:var(--hi);color:var(--hi);background:var(--sel)}
+.rowlink{cursor:pointer}.rowlink:hover td{background:var(--soft)}
 .tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--sel);color:var(--hi);white-space:nowrap}.tag.ev{background:#fde8e9;color:var(--red)}
 .badge{display:inline-block;font-size:13px;font-weight:700;color:#fff;padding:2px 8px;border-radius:6px;margin-right:6px;white-space:nowrap}
 .empty{text-align:center;padding:36px 16px}
@@ -667,11 +668,11 @@ V['staff-voc']=()=>{const me=getMe();if(!me)return needLogin('staff-voc');const 
   <h3 style="margin:12px 0 6px">${esc(d.title||x.summary)}</h3><p class="mute">작성자 ${esc(d.name||'-')} (${esc(x.member||'비회원')})${d.email?' · '+esc(d.email):''} · 접수 ${fmtDT(x.at)}</p>
   <div style="white-space:pre-wrap;margin-top:14px">${esc(d.body||'')}</div></div>
   <div class="box">${x.reply?replyBox(x.reply,x.repliedAt,x.repliedBy):''}<label class="f" for="vr-${esc(x.no)}"${x.reply?' style="margin-top:14px"':''}>${x.reply?'답변 수정':'답변 작성'}</label><textarea class="in" id="vr-${esc(x.no)}" maxlength="2000" style="min-height:160px" placeholder="고객에게 전달할 답변을 입력하세요.">${esc(x.reply||'')}</textarea>
-  <div class="row" style="margin-top:10px"><button class="btn sm" data-act="vreply" data-v="${esc(x.no)}">${x.reply?'답변 수정':'답변 등록'}</button>${btnTo('staff-voc','목록으로',1)}</div></div>`}
+  <div class="row" style="margin-top:10px"><button class="btn sm" data-act="vreply" data-v="${esc(x.no)}">${x.reply?'답변 수정':'답변 등록'}</button><a class="btn ghost sm" href="#staff-voc">목록으로</a></div></div>`}
  const D=R.d;if(!D||!D.items)return '';const f=SV(),c=D.counts;
  return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div class="chips" style="margin:0" role="group" aria-label="처리 상태">${[['wait','답변 대기'],['done','답변 완료'],['all','전체']].map(([k,t])=>`<button class="chip" data-act="svf" data-v="${k}" aria-pressed="${f.st===k}">${t} ${c[k]}</button>`).join('')}</div><div class="row"><select class="in" id="svk" style="width:120px" aria-label="유형">${['','칭찬','불편','건의','문의'].map(k=>`<option value="${k}"${f.kind===k?' selected':''}>${k||'전체 유형'}</option>`).join('')}</select><input class="in" id="svq" placeholder="접수번호·제목·내용·작성자" value="${esc(f.q)}" style="width:220px" aria-label="고객의 소리 검색"><button class="btn sm" data-act="svq">검색</button></div></div>
  <p class="mute" style="margin-bottom:8px"><small>${D.total}건 중 ${D.items.length?(D.page-1)*D.size+1:0}–${(D.page-1)*D.size+D.items.length}</small></p>
- ${D.items.length?`<div class="scroll"><table class="board"><thead><tr><th class="c">접수번호</th><th class="c">유형</th><th>제목</th><th class="c hm">작성자</th><th class="c">접수일시</th><th class="c">상태</th></tr></thead><tbody>${D.items.map(x=>`<tr><td class="c">${esc(x.no)}</td><td class="c"><span class="tag">${esc(x.kind||'-')}</span></td><td><a href="#staff-voc/${encodeURIComponent(x.no)}">${esc(x.title)}</a></td><td class="c hm">${esc(x.name||'-')}<div class="mute"><small>${esc(x.member||'비회원')}</small></div></td><td class="c">${fmtDT(x.at)}</td><td class="c"><span class="stt">${esc(x.status)}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="box empty">해당하는 고객의 소리가 없어요.</div>'}
+ ${D.items.length?`<div class="scroll"><table class="board"><thead><tr><th class="c">접수번호</th><th class="c">유형</th><th>제목</th><th class="c hm">작성자</th><th class="c">접수일시</th><th class="c">상태</th></tr></thead><tbody>${D.items.map(x=>`<tr class="rowlink" data-act="svo" data-v="${esc(x.no)}"><td class="c">${esc(x.no)}</td><td class="c"><span class="tag">${esc(x.kind||'-')}</span></td><td><a href="#staff-voc/${encodeURIComponent(x.no)}">${esc(x.title)}</a></td><td class="c hm">${esc(x.name||'-')}<div class="mute"><small>${esc(x.member||'비회원')}</small></div></td><td class="c">${fmtDT(x.at)}</td><td class="c"><span class="stt">${esc(x.status)}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="box empty">해당하는 고객의 소리가 없어요.</div>'}
  ${D.pages>1?`<div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost sm" data-act="svp" data-v="${D.page-1}"${D.page<=1?' disabled':''}>이전</button><span class="mute">${D.page} / ${D.pages}</span><button class="btn ghost sm" data-act="svp" data-v="${D.page+1}"${D.page>=D.pages?' disabled':''}>다음</button></div>`:''}`};
 V.mypage=()=>{const me=getMe();if(!me)return needLogin('mypage');const all=allRes().filter(r=>r.owner===me.id),m=mileageOf();
  return `<div class="box" style="background:var(--navy);color:#fff;border:0"><h2>${esc(me.name)} 님, 반가워요</h2><p style="color:#c9dbef;margin-top:6px">${esc(me.id)} · ${esc(fmtP(me.phone))} · ${esc(me.email)}</p></div>
@@ -782,6 +783,7 @@ document.addEventListener('click',e=>{
  case 'smk':S.sm={cls:(S.sm&&S.sm.cls)||'일반',k:v};draw();break;
  case 'smcar':{const T=TT[(S.sm&&S.sm.k)||'HX'],c=T.cars.find(x=>x[0]===+v);if(c){S.sm={k:(S.sm&&S.sm.k)||'HX',car:c[0],cls:c[1]};draw()}break}
  case 'smc':{const k=(S.sm&&S.sm.k)||'HX';S.sm={k,cls:v,car:(TT[k].cars.find(c=>c[1]===v)||[])[0]};draw();break}
+ case 'svo':{location.hash='staff-voc/'+encodeURIComponent(v);break}
  case 'svf':{const f=SV();f.st=v;f.page=1;route();break}
  case 'svq':{const f=SV();f.q=$('#svq').value.trim();f.kind=$('#svk').value;f.page=1;route();break}
  case 'svp':{SV().page=+v||1;route();break}
