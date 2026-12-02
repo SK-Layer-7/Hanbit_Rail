@@ -21,12 +21,13 @@
 - 접근 경로·세션 시작 맥락은 [`../docs/`](../docs/) 참고.
 
 ## 관리자(직원) 기능 — 고객의 소리 답변
-화면은 일반 화면과 **같은 SPA**(`#staff-voc`, 마이페이지 메뉴)이고, 직원에게만 메뉴가 보입니다.
+화면은 일반 화면과 **같은 SPA**(목록 `#staff-voc`, 상세 `#staff-voc/<접수번호>`)이고, 직원에게만 메뉴가 보입니다.
 메뉴 노출은 편의일 뿐이고 권한은 서버가 `/api/staff/*`에서 DB의 `role`로 매번 확인합니다.
 
 | 메서드 | 경로 | 권한 | 설명 |
 | --- | --- | --- | --- |
-| GET | `/api/staff/voc` | STAFF | 고객의 소리 목록(본문·답변 포함, 최근 200건) |
+| GET | `/api/staff/voc?status=&kind=&q=&page=` | STAFF | 목록(본문 제외, 20건씩). `status`=`wait`(기본)·`done`·`all`, 상태별 건수 포함 |
+| GET | `/api/staff/voc/<접수번호>` | STAFF | 1건의 본문과 답변 |
 | POST | `/api/staff/voc/<접수번호>/reply` | STAFF | 답변 등록/수정. 본문 `{"reply": "..."}`(1~2000자). 상태가 `답변 완료`로 바뀜 |
 | GET | `/api/forms/mine?formId=voc` | 본인 | 내 접수 내역 + 답변 |
 | GET | `/api/forms/<접수번호>` | 누구나 | 상태 조회. **답변 본문은 접수한 본인에게만** 포함 |
