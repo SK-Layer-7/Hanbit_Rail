@@ -1,0 +1,17 @@
+# =====================================================================
+# .htaccess — 모든 요청을 단일 진입점(index.php)으로 라우팅
+# 서브경로 배포(/hanbit) 기준. docroot 배포 시 RewriteBase 를 "/" 로.
+# =====================================================================
+RewriteEngine On
+RewriteBase /hanbit/
+
+# 이미 index.php 면 그대로 통과(무한루프 방지)
+RewriteRule ^index\.php$ - [L]
+
+# 그 외 모든 요청(존재하는 파일 포함) → index.php
+RewriteRule ^ index.php [L]
+
+# 민감 파일 직접 접근 차단(혹시 rewrite 를 우회하더라도)
+<FilesMatch "\.(sql|py|md|log)$">
+    Require all denied
+</FilesMatch>
