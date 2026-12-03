@@ -2,13 +2,16 @@
 # php/.gitignore — 민감정보·런타임 산출물 커밋 제외
 # =====================================================================
 
-# 실제 접속정보(비밀번호 평문) — sample 만 커밋한다
-config.php
+# 실제 DB 접속정보 — .env.sample 만 커밋한다
+.env
+
+# DB 계정 비밀번호가 담긴 실제 setup — *.sample.sql 만 커밋한다
 db/00_setup.sql
 
-# 접근 로그 / 런타임 로그
+# 접근 로그 / 런타임 로그 / 업로드물
 logs/
 *.log
+uploads/
 
 # 세션·쿠키·DB 덤프
 cookie*.txt
@@ -17,7 +20,7 @@ cookie*.txt
 *.dump
 dump.sql
 
-# 원본(Flask) 코드 / 공격 시나리오 문서 — 표적 저장소에 올리지 않는다
+# 원본(Flask) 코드 / 공격 시나리오 문서
 _flask_원본/
 VULN.md
 *공격*.md
