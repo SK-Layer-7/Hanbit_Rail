@@ -1,40 +1,127 @@
 <?php
 // =====================================================================
-// admin/pages/voc.php — 문의 답변: 고객의 소리 (뼈대)
+// admin/pages/voc.php — 문의 답변: 고객의 소리
 //
-// 지금은 같은 기능이 SPA 마이페이지(#staff-voc) + api/staff.php 에 있다.
-// 쿼리와 검증은 api/staff.php 에 이미 다 있으므로 그대로 옮겨오면 된다.
-//   목록   → api/staff.php 의 GET  /staff/voc
-//   상세   → api/staff.php 의 GET  /staff/voc/{no}
-//   답변   → api/staff.php 의 POST /staff/voc/{no}/reply
-// 옮긴 뒤에는 SPA 의 staff-voc 화면과 api/staff.php 를 지운다(README 참고).
+// 같은 기능이 SPA 마이페이지(#staff-voc) + api/staff.php 에도 있다.
+// 쿼리와 검증을 api/staff.php(GET/POST /staff/voc*) 에서 그대로 옮겨왔다.
+//   목록   → admin_page_voc_list
+//   상세   → admin_page_voc_detail
+//   답변   → admin_page_voc_reply
+// DB 는 MariaDB. JSON 은 JSON_EXTRACT, 대기건수는 SUM(reply IS NULL).
+// 권한(STAFF)·CSRF 는 bootstrap.php 가 이미 확인하므로 여기서는 하지 않는다.
 // =====================================================================
 declare(strict_types=1);
 
+const ADMIN_VOC_PAGE_SIZE = 20;
+const ADMIN_VOC_KINDS = ['칭찬', '불편', '건의', '문의'];
+const ADMIN_VOC_STATUS_SQL = ['wait' => ' AND reply IS NULL', 'done' => ' AND reply IS NOT NULL', 'all' => ''];
+const ADMIN_RE_VOC_NO = '/^V-[0-9]{5}$/';
+const ADMIN_VOC_REPLY_MAX = 2000;
+
+/** data 컬럼(JSON 문자열)을 배열로. */
+function admin_voc_data($raw): array {
+    if (is_string($raw)) {
+        $raw = json_decode($raw, true);
+    }
+    return is_array($raw) ? $raw : [];
+}
+
 function admin_page_voc_list(array $p, ?array $staff): void {
     // 화면의 검색 폼이 보내는 값(GET).
-    $filter = [
-        'status' => is_string($_GET['status'] ?? null) ? $_GET['status'] : 'wait',   // wait | done | all
-        'kind'   => is_string($_GET['kind'] ?? null) ? $_GET['kind'] : '',           // 칭찬 | 불편 | 건의 | 문의
-        'q'      => is_string($_GET['q'] ?? null) ? $_GET['q'] : '',
-        'page'   => max(1, (int) ($_GET['page'] ?? 1)),
-    ];
+    $status = is_string($_GET['status'] ?? null) ? $_GET['status'] : 'wait';
+    if (!array_key_exists($status, ADMIN_VOC_STATUS_SQL)) {
+        $status = 'wait';
+    }
+    $kind = trim(is_string($_GET['kind'] ?? null) ? $_GET['kind'] : '');
+    if ($kind !== '' && !in_array($kind, ADMIN_VOC_KINDS, true)) {
+        $kind = '';
+    }
+    $q = mb_substr(trim(is_string($_GET['q'] ?? null) ? $_GET['q'] : ''), 0, 50);
 
-    // TODO: $filter 검증 + hb_form_submissions 조회 (20건씩, 상태별 건수 포함).
+    $filter = ['status' => $status, 'kind' => $kind, 'q' => $q,
+        'page' => max(1, (int) ($_GET['page'] ?? 1))];
+
+    // WHERE 조립 — 전부 ? 바인딩.
+    $where = "form_id='voc'";
+    $params = [];
+    if ($kind !== '') {
+        $where .= " AND JSON_UNQUOTE(JSON_EXTRACT(data,'$.kind'))=?";
+        $params[] = $kind;
+    }
+    if ($q !== '') {
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+        $where .= " AND (submission_no LIKE ? OR summary LIKE ? "
+            . "OR JSON_UNQUOTE(JSON_EXTRACT(data,'$.body')) LIKE ? "
+            . "OR JSON_UNQUOTE(JSON_EXTRACT(data,'$.name')) LIKE ? OR member_id LIKE ?)";
+        $params = array_merge($params, array_fill(0, 5, $like));
+    }
+
+    // 상태별 건수(대기/완료/전체).
+    $cnt = execute_query(
+        'SELECT COUNT(*) a, COALESCE(SUM(reply IS NULL),0) w FROM hb_form_submissions WHERE ' . $where,
+        $params, true, true);
+    $counts = ['all' => (int) $cnt['a'], 'wait' => (int) $cnt['w'],
+        'done' => (int) $cnt['a'] - (int) $cnt['w']];
+
+    $total = $counts[$status];
+    $pages = max(1, (int) ceil($total / ADMIN_VOC_PAGE_SIZE));
+    $page = min(max($filter['page'], 1), $pages);
+    $filter['page'] = $page;
+
+    // LIMIT/OFFSET 은 서버가 통제하는 정수라 인라인(클램프된 값이라 주입 위험 없음).
+    $limit = (int) ADMIN_VOC_PAGE_SIZE;
+    $offset = (int) (($page - 1) * ADMIN_VOC_PAGE_SIZE);
+    $rows = execute_query(
+        'SELECT submission_no, summary, data, member_id, status, created_at, replied_at '
+        . 'FROM hb_form_submissions WHERE ' . $where . ADMIN_VOC_STATUS_SQL[$status]
+        . " ORDER BY created_at DESC, submission_no LIMIT $limit OFFSET $offset",
+        $params, true);
+
     $items = [];
-    $counts = ['wait' => null, 'done' => null, 'all' => null];
+    foreach ($rows as $r) {
+        $dd = admin_voc_data($r['data']);
+        $items[] = [
+            'no' => $r['submission_no'], 'kind' => $dd['kind'] ?? null,
+            'title' => ($dd['title'] ?? null) ?: $r['summary'], 'name' => $dd['name'] ?? null,
+            'member' => $r['member_id'], 'status' => $r['status'],
+            'at' => admin_dt($r['created_at']),
+        ];
+    }
 
     admin_render('voc_list', [
         'title' => '문의 답변', 'active' => 'voc', 'staff' => $staff,
-        'filter' => $filter, 'items' => $items, 'counts' => $counts,
+        'filter' => $filter, 'items' => $items, 'counts' => $counts, 'pages' => $pages,
     ]);
 }
 
 function admin_page_voc_detail(array $p, ?array $staff): void {
     $no = strtoupper($p['no']);
+    if (!preg_match(ADMIN_RE_VOC_NO, $no)) {
+        admin_error(404, '접수번호 형식을 확인해 주세요.');
+        return;
+    }
 
-    // TODO: 접수번호 형식(V-00000) 확인 → 1건 조회 → 없으면 admin_error(404, ...).
-    $voc = null;
+    $r = execute_query(
+        'SELECT submission_no, summary, data, member_id, status, created_at, reply, replied_at, replied_by '
+        . "FROM hb_form_submissions WHERE submission_no=? AND form_id='voc'", [$no], true, true);
+    if (!$r) {
+        admin_error(404, '해당 접수번호를 찾을 수 없어요.');
+        return;
+    }
+
+    $dd = admin_voc_data($r['data']);
+    $voc = [
+        'kind' => $dd['kind'] ?? null,
+        'title' => ($dd['title'] ?? null) ?: $r['summary'],
+        'name' => $dd['name'] ?? null,
+        'body' => $dd['body'] ?? '',
+        'member' => $r['member_id'],
+        'status' => $r['status'],
+        'at' => admin_dt($r['created_at']),
+        'reply' => $r['reply'],
+        'repliedAt' => admin_dt($r['replied_at']),
+        'repliedBy' => $r['replied_by'],
+    ];
 
     admin_render('voc_detail', [
         'title' => '문의 ' . $no, 'active' => 'voc', 'staff' => $staff,
@@ -44,10 +131,34 @@ function admin_page_voc_detail(array $p, ?array $staff): void {
 
 function admin_page_voc_reply(array $p, ?array $staff): void {
     $no = strtoupper($p['no']);
+    if (!preg_match(ADMIN_RE_VOC_NO, $no)) {
+        admin_error(404, '접수번호 형식을 확인해 주세요.');
+        return;
+    }
 
-    // TODO: $_POST['reply'] 검증(1~2000자) → UPDATE hb_form_submissions
-    //       (reply, replied_at, replied_by=$staff['member_id'], status='답변 완료')
-    //       → admin_audit('voc.reply', 'voc', $no);
-    admin_flash('답변 등록은 아직 구현되지 않았어요.');
+    $reply = $_POST['reply'] ?? null;
+    if (!is_string($reply) || trim($reply) === '') {
+        admin_flash('답변 내용을 입력해 주세요.');
+        admin_redirect('/voc/' . rawurlencode($no), 303);
+        return;
+    }
+    $reply = trim($reply);
+    if (mb_strlen($reply) > ADMIN_VOC_REPLY_MAX) {
+        admin_flash('답변은 ' . ADMIN_VOC_REPLY_MAX . '자까지 쓸 수 있어요.');
+        admin_redirect('/voc/' . rawurlencode($no), 303);
+        return;
+    }
+
+    // MariaDB 10.11 은 UPDATE..RETURNING 미지원 → UPDATE 후 조회로 확인.
+    $n = execute_query(
+        "UPDATE hb_form_submissions SET reply=?, replied_at=now(), replied_by=?, status='답변 완료' "
+        . "WHERE submission_no=? AND form_id='voc'", [$reply, $staff['member_id'], $no]);
+    if ($n === 0) {
+        admin_error(404, '해당 접수번호를 찾을 수 없어요.');
+        return;
+    }
+
+    admin_audit('voc.reply', 'voc', $no);
+    admin_flash('답변을 등록했어요.');
     admin_redirect('/voc/' . rawurlencode($no), 303);
 }

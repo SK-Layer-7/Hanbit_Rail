@@ -96,6 +96,8 @@ input, select, textarea {
   font: inherit;
 }
 textarea { resize: vertical; margin-bottom: 12px; }
+.pager { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.pager span { color: var(--muted); font-size: 14px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .filters input, .filters select { width: auto; margin: 0; }
 .filters input { flex: 1 1 240px; }

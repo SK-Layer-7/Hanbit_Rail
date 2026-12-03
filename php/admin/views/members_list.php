@@ -1,4 +1,8 @@
-<?php // 회원 검색. 변수: $filter(q/status/role/page), $items(행 배열), $total(숫자 또는 null) ?>
+<?php // 회원 검색. 변수: $filter(q/status/role/page), $items(행 배열), $total, $pages
+$pages = $pages ?? 1;
+$pageUrl = static fn(int $n): string => admin_url('/members') . '?' . http_build_query(
+    ['q' => $filter['q'], 'status' => $filter['status'], 'role' => $filter['role'], 'page' => $n]);
+?>
 <form class="filters" method="get" action="<?= admin_e(admin_url('/members')) ?>">
   <input name="q" value="<?= admin_e($filter['q']) ?>" placeholder="아이디, 이름, 휴대폰, 이메일" maxlength="50">
   <select name="status">
@@ -38,8 +42,18 @@
   </tbody>
 </table>
 
-<?php admin_todo([
-    '회원 검색 (pages/members.php)',
-    '페이지 넘김',
-    '이용 정지(SUSPENDED) 값은 db/migrations/002_admin_draft.sql 적용 후 사용 가능',
-]); ?>
+<?php if (($total ?? 0) > 0): ?>
+<p class="muted">전체 <?= admin_e($total) ?>명</p>
+<?php endif; ?>
+
+<?php if ($pages > 1): ?>
+<nav class="pager">
+<?php if ($filter['page'] > 1): ?>
+  <a class="btn" href="<?= admin_e($pageUrl($filter['page'] - 1)) ?>">← 이전</a>
+<?php endif; ?>
+  <span><?= admin_e($filter['page']) ?> / <?= admin_e($pages) ?></span>
+<?php if ($filter['page'] < $pages): ?>
+  <a class="btn" href="<?= admin_e($pageUrl($filter['page'] + 1)) ?>">다음 →</a>
+<?php endif; ?>
+</nav>
+<?php endif; ?>

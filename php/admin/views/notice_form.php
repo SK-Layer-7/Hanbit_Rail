@@ -30,14 +30,10 @@ $action = $isNew ? admin_url('/notices') : admin_url('/notices/' . rawurlencode(
 
 <?php if (!$isNew): ?>
 <section class="card">
-  <form method="post" action="<?= admin_e($action . '/delete') ?>">
+  <form method="post" action="<?= admin_e($action . '/delete') ?>" onsubmit="return confirm('이 공지를 삭제할까요?');">
     <?= admin_csrf_field() ?>
     <button class="btn danger">이 공지 삭제</button>
   </form>
 </section>
 <?php endif; ?>
 
-<?php admin_todo([
-    $isNew ? '공지 등록 저장 (pages/notices.php 의 admin_page_notice_create)' : '기존 공지 불러오기 + 수정 저장 (pages/notices.php)',
-    '삭제 전 확인 단계',
-]); ?>

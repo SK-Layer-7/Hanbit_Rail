@@ -14,8 +14,24 @@
   </a>
 </div>
 
-<?php admin_todo([
-    '위 세 숫자를 DB 에서 읽기 (pages/dashboard.php)',
-    '최근 답변 대기 문의 5건 목록',
-    '최근 관리자 작업 기록 (hb_admin_audit 적용 후)',
-]); ?>
+<section class="card">
+  <h2>최근 답변 대기 문의</h2>
+  <table class="list">
+    <thead>
+      <tr><th>접수번호</th><th>유형</th><th>제목</th><th>접수일</th></tr>
+    </thead>
+    <tbody>
+<?php if (empty($recent)): ?>
+      <tr><td colspan="4" class="empty">답변 대기 중인 문의가 없어요.</td></tr>
+<?php endif; ?>
+<?php foreach (($recent ?? []) as $x): ?>
+      <tr>
+        <td><a href="<?= admin_e(admin_url('/voc/' . rawurlencode($x['no']))) ?>"><?= admin_e($x['no']) ?></a></td>
+        <td><?= admin_e($x['kind']) ?></td>
+        <td><?= admin_e($x['title']) ?></td>
+        <td><?= admin_e($x['at']) ?></td>
+      </tr>
+<?php endforeach; ?>
+    </tbody>
+  </table>
+</section>

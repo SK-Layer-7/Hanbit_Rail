@@ -20,7 +20,4 @@
   </tbody>
 </table>
 
-<?php admin_todo([
-    '공지 목록 조회 (pages/notices.php)',
-    '일반 사이트 반영: GET /api/content/notices 구현 + SPA 가 NOTICE 배열 대신 API 사용 (pages/notices.php 머리말 참고)',
-]); ?>
+<p class="muted">※ 일반 사이트 공지 목록은 아직 hanbit_index.html 의 배열에서 나옵니다. 여기 변경이 보이려면 GET /api/content/notices 구현 + SPA 수정이 필요합니다.</p>

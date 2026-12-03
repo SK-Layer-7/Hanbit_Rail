@@ -1,6 +1,9 @@
 <?php
-// 문의 목록. 변수: $filter(status/kind/q/page), $items(행 배열), $counts(wait/done/all)
+// 문의 목록. 변수: $filter(status/kind/q/page), $items(행 배열), $counts(wait/done/all), $pages
 $statusLabels = ['wait' => '답변 대기', 'done' => '답변 완료', 'all' => '전체'];
+$pages = $pages ?? 1;
+$pageUrl = static fn(int $n): string => admin_url('/voc') . '?' . http_build_query(
+    ['status' => $filter['status'], 'kind' => $filter['kind'], 'q' => $filter['q'], 'page' => $n]);
 ?>
 <form class="filters" method="get" action="<?= admin_e(admin_url('/voc')) ?>">
   <select name="status">
@@ -39,7 +42,14 @@ $statusLabels = ['wait' => '답변 대기', 'done' => '답변 완료', 'all' => 
   </tbody>
 </table>
 
-<?php admin_todo([
-    '목록 조회 (pages/voc.php — api/staff.php 의 쿼리를 옮기기)',
-    '페이지 넘김',
-]); ?>
+<?php if ($pages > 1): ?>
+<nav class="pager">
+<?php if ($filter['page'] > 1): ?>
+  <a class="btn" href="<?= admin_e($pageUrl($filter['page'] - 1)) ?>">← 이전</a>
+<?php endif; ?>
+  <span><?= admin_e($filter['page']) ?> / <?= admin_e($pages) ?></span>
+<?php if ($filter['page'] < $pages): ?>
+  <a class="btn" href="<?= admin_e($pageUrl($filter['page'] + 1)) ?>">다음 →</a>
+<?php endif; ?>
+</nav>
+<?php endif; ?>

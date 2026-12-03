@@ -92,6 +92,17 @@ function admin_todo(array $items): void {
     echo '</ul></div>';
 }
 
+/**
+ * DB 의 DATETIME('YYYY-MM-DD HH:MM:SS') 을 화면용 'YYYY-MM-DD HH:MM' 로.
+ * (api 의 hb_iso 는 lib/domain.php 소속이라 관리자 컨텍스트에서는 쓰지 않는다.)
+ */
+function admin_dt(?string $v): ?string {
+    if ($v === null || $v === '') {
+        return null;
+    }
+    return substr((string) $v, 0, 16);
+}
+
 // ---- 권한 --------------------------------------------------------------
 
 /**

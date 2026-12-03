@@ -8,6 +8,4 @@
 <?php endforeach; ?>
 </div>
 
-<?php admin_todo([
-    '일반 사이트는 지금 이 내용을 DB 가 아니라 hanbit_index.html 안의 배열에서 읽는다 (pages/content.php 머리말 참고)',
-]); ?>
+<p class="muted">※ 일반 사이트는 아직 이 내용을 DB 가 아니라 hanbit_index.html 안의 배열에서 읽습니다. 관리자에서 고친 내용이 공개 화면에 보이려면 공개 조회 API + SPA 수정이 필요합니다.</p>

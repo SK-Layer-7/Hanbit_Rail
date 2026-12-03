@@ -19,8 +19,9 @@
     <?= admin_csrf_field() ?>
     <label>상태
       <select name="status">
-        <option value="ACTIVE">이용 중</option>
-        <option value="SUSPENDED">이용 정지</option>
+<?php foreach (['ACTIVE' => '이용 중', 'SUSPENDED' => '이용 정지', 'WITHDRAWN' => '탈퇴'] as $v => $l): ?>
+        <option value="<?= admin_e($v) ?>"<?= ($member['status'] ?? '') === $v ? ' selected' : '' ?>><?= admin_e($l) ?></option>
+<?php endforeach; ?>
       </select>
     </label>
     <button class="btn">상태 변경</button>
@@ -29,8 +30,9 @@
     <?= admin_csrf_field() ?>
     <label>권한
       <select name="role">
-        <option value="MEMBER">일반 회원</option>
-        <option value="STAFF">직원</option>
+<?php foreach (['MEMBER' => '일반 회원', 'STAFF' => '직원'] as $v => $l): ?>
+        <option value="<?= admin_e($v) ?>"<?= ($member['role'] ?? '') === $v ? ' selected' : '' ?>><?= admin_e($l) ?></option>
+<?php endforeach; ?>
       </select>
     </label>
     <button class="btn">권한 변경</button>
@@ -59,8 +61,3 @@
   </table>
 </section>
 
-<?php admin_todo([
-    '회원 1건 + 최근 예약 조회 (pages/members.php)',
-    '상태 변경 저장 — 자기 자신은 정지 불가',
-    '권한 변경 저장 — 자기 자신의 직원 권한은 해제 불가',
-]); ?>
