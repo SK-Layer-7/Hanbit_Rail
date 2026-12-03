@@ -1,11 +1,11 @@
 <?php
 // =====================================================================
 // api/reservations.php — 예약 목록/상세/취소/반환 (원본 app.py 이식)
-//   GET  /api/reservations            목록(view=all|myticket|reserved|refund|recent|history)
-//   GET  /api/reservations/{rid}      상세 (소유권: owns)
-//   POST /api/reservations/{rid}/cancel         취소 (회원 본인, 결제대기만)
-//   GET  /api/reservations/{rid}/refund-quote   반환 견적
-//   POST /api/reservations/{rid}/refund         반환(환불) + 좌석 released + 쿠폰 복원
+//   GET  /api/ticket/reservations            목록(view=all|myticket|reserved|refund|recent|history)
+//   GET  /api/ticket/reservations/{rid}      상세 (소유권: owns)
+//   POST /api/ticket/reservations/{rid}/cancel         취소 (회원 본인, 결제대기만)
+//   GET  /api/ticket/reservations/{rid}/refund-quote   반환 견적
+//   POST /api/ticket/reservations/{rid}/refund         반환(환불) + 좌석 released + 쿠폰 복원
 //   전부 PDO 바인딩. 의도된 취약점 없음. 소유권 검증 필수.
 // =====================================================================
 declare(strict_types=1);
@@ -16,7 +16,7 @@ require_once __DIR__ . '/../lib/domain.php';
 // -------------------------------------------------------------------
 // 목록
 // -------------------------------------------------------------------
-hb_route('GET', '/reservations', function (): void {
+hb_route('GET', '/ticket/reservations', function (): void {
     expire_holds();
     $u = require_member();
     if ($u === null) {
@@ -58,7 +58,7 @@ hb_route('GET', '/reservations', function (): void {
 // -------------------------------------------------------------------
 // 상세
 // -------------------------------------------------------------------
-hb_route('GET', '/reservations/{rid}', function (array $p): void {
+hb_route('GET', '/ticket/reservations/{rid}', function (array $p): void {
     $rid = $p['rid'];
     $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=?', [$rid], true, true);
     if (!$r) {
@@ -81,7 +81,7 @@ hb_route('GET', '/reservations/{rid}', function (array $p): void {
 // -------------------------------------------------------------------
 // 취소 (회원 본인, 결제대기만)
 // -------------------------------------------------------------------
-hb_route('POST', '/reservations/{rid}/cancel', function (array $p): void {
+hb_route('POST', '/ticket/reservations/{rid}/cancel', function (array $p): void {
     $u = require_member();
     if ($u === null) {
         return;
@@ -110,7 +110,7 @@ hb_route('POST', '/reservations/{rid}/cancel', function (array $p): void {
 // -------------------------------------------------------------------
 // 반환 견적
 // -------------------------------------------------------------------
-hb_route('GET', '/reservations/{rid}/refund-quote', function (array $p): void {
+hb_route('GET', '/ticket/reservations/{rid}/refund-quote', function (array $p): void {
     $rid = $p['rid'];
     $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=?', [$rid], true, true);
     if (!$r) {
@@ -138,7 +138,7 @@ hb_route('GET', '/reservations/{rid}/refund-quote', function (array $p): void {
 // -------------------------------------------------------------------
 // 반환(환불)
 // -------------------------------------------------------------------
-hb_route('POST', '/reservations/{rid}/refund', function (array $p): void {
+hb_route('POST', '/ticket/reservations/{rid}/refund', function (array $p): void {
     $rid = $p['rid'];
     $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=?', [$rid], true, true);
     if (!$r) {

@@ -1,7 +1,7 @@
 <?php
 // =====================================================================
 // api/pay.php — 결제 / 예약만하기 / 예약승차권 결제전환 (원본 app.py 이식)
-//   POST /api/pay  (mode: pay | hold, 회원/비회원)
+//   POST /api/ticket/pay  (mode: pay | hold, 회원/비회원)
 //   - 금액은 항상 서버가 validate_legs 로 재계산(클라이언트 금액 불신).
 //   - 좌석 경쟁은 hb_seat_live_uq(live_key 생성컬럼) UNIQUE 로 최종 보장.
 //   - 쿠폰은 같은 트랜잭션에서 사용처리(중복사용 방지).
@@ -96,7 +96,7 @@ function pay_held_reservation(string $mid, string $payRid, array $d, string $mod
     ok(['rid' => $payRid, 'status' => '발권완료', 'total' => $total, 'couponOff' => $off]);
 }
 
-hb_route('POST', '/pay', function (): void {
+hb_route('POST', '/ticket/pay', function (): void {
     expire_holds();
     $d = body();
     $mode = $d['mode'] ?? 'pay';

@@ -5,7 +5,7 @@
 // 주의: 지금 일반 사이트의 공지 목록은 DB 가 아니라 hanbit_index.html 안의
 // JS 배열(const NOTICE=[...])에서 나온다. 여기서 hb_notices 를 고쳐도
 // 일반 사이트에는 반영되지 않는다. 반영하려면 두 가지가 더 필요하다.
-//   1) api/content.php 의 GET /api/notices 구현 (지금은 501 응답)
+//   1) api/content.php 의 GET /api/content/notices 구현 (지금은 501 응답)
 //   2) SPA 가 NOTICE 배열 대신 그 API 를 불러 쓰도록 수정
 // =====================================================================
 declare(strict_types=1);

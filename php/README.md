@@ -30,7 +30,8 @@ php -m | findstr /I "pdo_mysql mbstring"
 ### (1) 소스 배치
 `php/` 폴더를 웹 루트에 둡니다. 예) `C:\xampp\htdocs\hanbit\`
 - 접속 URL은 배치 위치에 따릅니다: 웹루트 하위 `hanbit/` 이면 `http://localhost:8080/hanbit/`
-- `.htaccess` 의 `RewriteBase` 를 배치 경로에 맞추세요(예: `/hanbit/`). 웹 루트 자체면 `/`.
+- `.htaccess` 는 배치 경로와 무관하게 그대로 씁니다(`RewriteBase` 없음).
+- 실습 서버(was-server) 배치는 [`deploy/README.md`](deploy/README.md) 를 따르세요.
 
 ### (2) DB 계정·스키마 구축
 MariaDB/MySQL의 관리자(root)로 **순서대로** 실행합니다.
@@ -90,8 +91,10 @@ php/
 ├─ .htaccess            mod_rewrite — 모든 요청을 index.php 로
 ├─ config.sample.php    설정 샘플 → config.php 로 복사해 사용
 ├─ db.php               PDO 연결 + 쿼리 헬퍼(execute_query/_transaction/_raw_*/check_db)
-├─ hanbit_index.html    프런트엔드 SPA
+├─ hanbit_index.html    화면 파일(모든 화면 주소가 이 파일을 내려받는다)
+├─ deploy/              was-server 설치 스크립트·Apache 설정
 ├─ lib/
+│  ├─ pages.php         화면 주소 표(화면 이름 → URL) + 예전 API 주소 표
 │  ├─ security.php      werkzeug 호환 비밀번호 해시(pbkdf2:sha256)
 │  ├─ trains.php        열차 생성 알고리즘(hash32·mulberry32)
 │  ├─ accesslog.php     JSON 라인 접근 로그(비밀번호 마스킹)
@@ -104,6 +107,25 @@ php/
 ```
 
 ---
+
+## 3-1. URL 구조
+
+화면마다 분류별 주소가 있고, 화면을 옮길 때마다 서버로 GET 요청이 갑니다(접근 로그에 `page` 로 남음).
+전체 표는 [`lib/pages.php`](lib/pages.php) 한 곳에 있습니다.
+
+| 분류 | 화면 주소 | API |
+|------|-----------|-----|
+| 승차권 | `/ticket/book`, `/ticket/search`, `/ticket/seat`, `/ticket/pay`, `/ticket/reserved`, `/ticket/refund` … | `/api/ticket/search`, `/seats`, `/pay`, `/reservations/…` |
+| 비회원 | `/guest/ticket`, `/guest/history` … | `/api/guest/ticket` ★ |
+| 회원·로그인 | `/member/login`, `/member/signup`, `/member/mileage` … | `/api/auth/login` ★, `/api/auth/signup`, `/api/auth/logout` |
+| 마이페이지 | `/mypage`, `/mypage/cart`, `/mypage/edit`, `/mypage/password` … | `/api/member/me`, `/api/member/cart`, `/api/member/mileage` |
+| 고객서비스 | `/customer/notice/{번호}`, `/customer/voc`, `/customer/lost/{번호}` … | `/api/customer/forms`, `/api/content/notices`, `/api/content/view` |
+| 이용안내·역·열차 | `/guide/faq`, `/station/info/{역}`, `/train/seatmap` … | — |
+| 회사·약관 | `/about`, `/travel/{번호}`, `/policy/terms` … | — |
+| 관리자 | `/admin/…` | `/api/staff/voc/…` |
+
+★ 의도적 취약점이 있는 곳. 예전 주소(`/api/login`, `/api/guest-ticket` 등)와 `/#book` 같은 해시 주소도
+당분간 받아 줍니다(API 는 로그에 `legacy=1`). 표는 `lib/pages.php` 의 `HB_API_LEGACY`.
 
 ## 4. 원본(Flask/PostgreSQL) 대비 주요 변경
 

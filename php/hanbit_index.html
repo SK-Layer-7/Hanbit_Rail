@@ -234,8 +234,10 @@ details.q summary .t{flex:1}details.q[open] summary .t{color:var(--hi);font-weig
 </div></footer>
 <div id="modal" class="mdl" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt"><div id="mbody"></div><div class="mact" id="mact"></div></div></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<!--HB_BOOT-->
 <script>
 {
+const HB=window.HB||{base:'',pages:{}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -255,7 +257,7 @@ const TODAY=ds(new Date()),MAXD=addD(TODAY,30);
 const PHONE=/^01[016789]\d{7,8}$/,EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /* 보안관제 로그 수집용 백엔드 요청 (비동기·논블로킹, 실패해도 프론트 동작 유지) */
 /* 서버 연동 공통 호출: 성공/실패 모두 {status, ok, data|error} 로 받음 (응답을 기다렸다 처리) */
-const api=(path,data,method)=>fetch('/api/'+path,{method:method||(data?'POST':'GET'),headers:data?{'Content-Type':'application/json'}:{},credentials:'same-origin',body:data?JSON.stringify(data):undefined}).then(r=>r.json().then(j=>({status:r.status,...j})).catch(()=>({status:r.status,ok:false,error:{message:'응답을 해석할 수 없어요.'}}))).catch(()=>({ok:false,error:{message:'서버에 연결할 수 없어요.'}}));
+const api=(path,data,method)=>fetch(HB.base+'/api/'+path,{method:method||(data?'POST':'GET'),headers:data?{'Content-Type':'application/json'}:{},credentials:'same-origin',body:data?JSON.stringify(data):undefined}).then(r=>r.json().then(j=>({status:r.status,...j})).catch(()=>({status:r.status,ok:false,error:{message:'응답을 해석할 수 없어요.'}}))).catch(()=>({ok:false,error:{message:'서버에 연결할 수 없어요.'}}));
 
 /* ---------- 메뉴 트리 ---------- */
 const MENU=[
@@ -336,18 +338,19 @@ const myItems=()=>isStaff()?[...MY,{t:'고객의 소리 관리',id:'staff-voc'}]
 const allRes=()=>RES;
 const findRes=id=>RES.find(r=>r.id===id)||GRES.find(r=>r.id===id)||(LAST&&LAST.id===id?LAST:null);
 const mileageOf=()=>MIL;
-async function loadMe(){const j=await api('me');if(j.ok){ME=j.data.member;ME.counts=j.data.counts;ME.coupons=ME.coupons||[]}else ME=null;return ME}
-async function loadRes(view){const j=await api('reservations?view='+(view||'all'));RES=j.ok?j.data.reservations:[];return RES}
-async function loadCart(){const j=await api('cart');CART=j.ok?j.data.items:[];return CART}
-async function loadMileage(){const j=await api('mileage');if(j.ok){MIL={earned:j.data.earned,used:j.data.used,bal:j.data.bal,coupons:j.data.coupons};if(ME)ME.coupons=j.data.coupons}return MIL}
-async function loadMine(id){const j=await api('forms/mine?formId='+encodeURIComponent(id));MINE[id]=j.ok?j.data.items:[];return MINE[id]}
-async function loadSeats(train,cls,car){return api('seats?train='+encodeURIComponent(train)+'&cls='+encodeURIComponent(cls)+(car!=null?'&car='+car:''))}
-async function doSearch(){const q=S.q,leg=S.legs.length?2:1;const j=await api('search',{dep:q.dep,arr:q.arr,date:q.date,ret:q.trip==='round'?q.ret:null,trip:q.trip,pax:{ad:q.ad,ch:q.ch,se:q.se},leg,filt:S.filt||'all'});if(j.ok){LIST=j.data.trains;SEARCHMETA=j.data}else{LIST=[];if(j.error)toast(j.error.message)}return j}
+async function loadMe(){const j=await api('member/me');if(j.ok){ME=j.data.member;ME.counts=j.data.counts;ME.coupons=ME.coupons||[]}else ME=null;return ME}
+async function loadRes(view){const j=await api('ticket/reservations?view='+(view||'all'));RES=j.ok?j.data.reservations:[];return RES}
+async function loadCart(){const j=await api('member/cart');CART=j.ok?j.data.items:[];return CART}
+async function loadMileage(){const j=await api('member/mileage');if(j.ok){MIL={earned:j.data.earned,used:j.data.used,bal:j.data.bal,coupons:j.data.coupons};if(ME)ME.coupons=j.data.coupons}return MIL}
+async function loadMine(id){const j=await api('customer/forms/mine?formId='+encodeURIComponent(id));MINE[id]=j.ok?j.data.items:[];return MINE[id]}
+async function loadSeats(train,cls,car){return api('ticket/seats?train='+encodeURIComponent(train)+'&cls='+encodeURIComponent(cls)+(car!=null?'&car='+car:''))}
+async function doSearch(){const q=S.q,leg=S.legs.length?2:1;const j=await api('ticket/search',{dep:q.dep,arr:q.arr,date:q.date,ret:q.trip==='round'?q.ret:null,trip:q.trip,pax:{ad:q.ad,ch:q.ch,se:q.se},leg,filt:S.filt||'all'});if(j.ok){LIST=j.data.trains;SEARCHMETA=j.data}else{LIST=[];if(j.error)toast(j.error.message)}return j}
 async function hydrate(v){
  if(v==='search'){await doSearch();return}
  if(['myticket','reserved','history','refund'].includes(v)){await loadRes('all');return}
  if(v==='mypage'){await Promise.all([loadMe(),loadRes('all'),loadMileage(),loadCart()]);return}
  if(v==='cart'){await loadCart();return}
+ if(v==='done'){if(S.last&&!findRes(S.last)){const j=await api('ticket/reservations/'+encodeURIComponent(S.last));LAST=j.ok?j.data.reservation:null}return}
  if(v==='staff-voc'){await loadMe();const f=SV(),j=await api(ARG?'staff/voc/'+encodeURIComponent(ARG):'staff/voc?status='+f.st+'&kind='+encodeURIComponent(f.kind)+'&q='+encodeURIComponent(f.q)+'&page='+f.page);STAFFVOC={ok:j.ok,d:j.ok?j.data:null,code:j.error?j.error.code:''};return}
  if(v==='mileage'||v==='donate'){await loadMileage();return}
  if(v==='pay'){if(getMe())await loadMileage();return}
@@ -460,7 +463,7 @@ const FORMS={
  biz:{intro:'법인 고객을 위한 출장 승차권 일괄 예매와 후불 정산 서비스예요. 문의를 남기시면 담당자가 연락드려요.',f:[F('company','회사명'),F('bizno','사업자등록번호','text',{ph:'000-00-00000'}),F('name','담당자'),F('email','이메일','email'),F('phone','휴대폰 번호','tel'),F('vol','월 예상 이용 건수','select',{opts:['50건 미만','50~200건','200건 이상']}),F('body','문의 내용','textarea',{opt:1})],btn:'기업전용 서비스 문의'}};
 
 /* ---------- UI 공통 ---------- */
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)};
+const toast=(m,keep)=>{if(!keep)S._t=[m,Date.now()];const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)};
 const modal=(title,html,btns)=>{MB=btns||[{t:'확인'}];$('#mbody').innerHTML=`<h3 id="mt">${title}</h3>${html}`;$('#mact').innerHTML=MB.map((b,i)=>`<button class="btn sm${b.g?' ghost':''}" data-act="mb" data-v="${i}">${b.t}</button>`).join('');$('#modal').hidden=false;$('#mact button:last-child').focus()};
 const closeM=()=>{$('#modal').hidden=true};
 const setErr=(id,m)=>{const e=$('#'+id);if(e)e.textContent=m||''};
@@ -716,16 +719,29 @@ let slideIdx=0;
 function draw(){$('#app').innerHTML=CUR==='home'?V.home():page(CUR);document.title=(CUR==='home'?'':(ARG?'상세 보기 - ':'')+PG[CUR].t+' | ')+'한빛철도 승차권예매';
  if(CUR==='home'){const s=$('#slides');if(s)s.addEventListener('scroll',()=>{const i=Math.round(s.scrollLeft/s.clientWidth);const e=$('#sidx');if(e)e.textContent=`${i+1} / 3`},{passive:true})}}
 const DETAIL=['notice','faq','stations','lost','travel','staff-voc'];
-async function route(){const raw=location.hash.slice(1)||'home',cut=raw.indexOf('/');let v=cut<0?raw:raw.slice(0,cut),arg='';if(cut>=0){try{arg=decodeURIComponent(raw.slice(cut+1))}catch(e){arg=raw.slice(cut+1)}}
+/* 화면 주소: 화면마다 분류별 실제 경로가 있다(표는 서버 lib/pages.php → HB.pages).
+   U('book') → '/ticket/book', U('notice/3') → '/customer/notice/3'. 화면을 옮기면 서버에 새로 요청한다. */
+const BYPATH={};for(const k in HB.pages)BYPATH[HB.pages[k]]=k;
+const U=h=>{const i=h.indexOf('/'),v=i<0?h:h.slice(0,i);return HB.base+(HB.pages[v]||'/')+(i<0?'':h.slice(i))};
+const here=()=>{let p=location.pathname;if(HB.base&&p.startsWith(HB.base))p=p.slice(HB.base.length);p=p.replace(/\/+$/,'')||'/';if(BYPATH[p])return[BYPATH[p],''];
+ const i=p.lastIndexOf('/'),v=BYPATH[p.slice(0,i)];if(v&&DETAIL.includes(v)){let a=p.slice(i+1);try{a=decodeURIComponent(a)}catch(e){}return[v,a]}return['home','']};
+/* 화면 안의 '#화면이름' 링크를 실제 주소로 바꾼다(새로 그려지는 부분도 자동으로). */
+const fixA=a=>{const h=a.getAttribute('href').slice(1),v=h.split('/')[0];if(v==='home'||PG[v])a.setAttribute('href',U(h))};
+const fixLinks=n=>{if(n.nodeType!==1)return;if(n.matches('a[href^="#"]'))fixA(n);n.querySelectorAll('a[href^="#"]').forEach(fixA)};
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(fixLinks))).observe(document.body,{childList:true,subtree:true});
+async function route(){
+ /* 예전 주소(/#book)로 들어오면 새 주소로 넘긴다 */
+ if(location.hash.length>1){const h=location.hash.slice(1),hv=h.split('/')[0];if(hv==='home'||PG[hv]){location.replace(U(h));return}}
+ let[v,arg]=here();
  if(!DETAIL.includes(v))arg='';ARG=arg;if(v!=='home'&&!PG[v]){v='home';ARG=''}
- if(v==='login'&&getMe()){location.hash='mypage';return}
+ if(v==='login'&&getMe()){location.replace(U('mypage'));return}
  if(v!=='guest-ticket'){S.glist=null}if(v!=='guest-history')S.ghist=null;
- if(GUARD[v]&&!GUARD[v]()){location.hash='home';return}
+ if(GUARD[v]&&!GUARD[v]()){location.replace(U('home'));return}
  try{await hydrate(v)}catch(e){}
- if(ARG&&v!=='staff-voc')api('view',{type:v,id:ARG});
+ if(ARG&&v!=='staff-voc')api('content/view',{type:v,id:ARG});
  CUR=v;draw();util();$('#smap').hidden=true;closeM();window.scrollTo(0,0);
  if(S.focus&&(v==='home'||v==='book')){S.focus=0;setTimeout(()=>{const b=$('#book');if(b){b.scrollIntoView({block:'center'});$('#dep').focus()}},30)}}
-const go=v=>{save();if(location.hash==='#'+v)route();else location.hash=v};
+const go=v=>{save();location.assign(U(v))};
 
 async function autoSeat(){const c=S.cur,N=paxN();const freeIn=(L,tk)=>{const out=[];for(let r=1;r<=L.rows;r++)for(const s of L.cols){if(out.length>=N)break;if(!tk.has(r+s))out.push(r+s)}return out};
  let tk=new Set(c.taken),free=freeIn(c.layout,tk);
@@ -733,11 +749,11 @@ async function autoSeat(){const c=S.cur,N=paxN();const freeIn=(L,tk)=>{const out
  if(free.length<N){toast('남은 좌석이 부족해요');return}c.seats=free.slice(0,N).map(seat=>({car:c.car,seat}));save();draw()}
 const legOf=c=>({tr:c.tr,cls:c.cls,seats:c.seats.slice(),fare:c.unit});
 
-async function doRefund(id){const q=await api('reservations/'+encodeURIComponent(id)+'/refund-quote');
+async function doRefund(id){const q=await api('ticket/reservations/'+encodeURIComponent(id)+'/refund-quote');
  if(!q.ok){if(q.error&&q.error.code==='DEPARTED'){modal('온라인 반환 불가',`<p class="mute">${esc(q.error.message)}</p>`,[{t:'닫기',g:1},{t:'전화반환 안내',fn:()=>go('refund-phone')}]);return}toast((q.error&&q.error.message)||'반환할 수 없어요');return}
  const d=q.data;modal('승차권을 반환할까요?',`<p class="mute">예약번호 ${esc(id)}</p><div class="kv"><span>결제 금액</span><span>${won(d.total)}</span></div><div class="kv"><span>반환 위약금 (${Math.round(d.rate*100)}%)</span><span>−${won(d.fee)}</span></div><div class="kv total"><span>환불 예정</span><span>${won(d.refund)}</span></div>`,
-  [{t:'닫기',g:1},{t:'반환하기',fn:async()=>{const j=await api('reservations/'+encodeURIComponent(id)+'/refund',{});if(j.ok){toast('반환이 완료되었어요');await loadRes('all');draw()}else toast((j.error&&j.error.message)||'반환하지 못했어요')}}])}
-async function receipt(id){let r=findRes(id);if(!r){const j=await api('reservations/'+encodeURIComponent(id));r=j.ok?j.data.reservation:null}if(!r)return;modal('승차권 영수증',`<div class="kv"><span>상호</span><span>(주)한빛철도</span></div><div class="kv"><span>예약번호</span><span>${esc(r.id)}</span></div><div class="kv"><span>결제 일시</span><span>${r.paidAt?fmtDT(r.paidAt):'-'}</span></div><div class="kv"><span>결제 수단</span><span>${esc(r.method||'-')}</span></div><div class="kv"><span>승인번호</span><span>${String(hash(r.id)).slice(0,8)}</span></div>${r.legs.map(l=>`<div class="kv"><span>${esc(l.tr.dep)}→${esc(l.tr.arr)} ${esc(l.tr.no)}</span><span>${won(legFare(l.fare,r.pax))}</span></div>`).join('')}${r.coupon?`<div class="kv"><span>쿠폰 할인</span><span>−${won(r.couponOff)}</span></div>`:''}<div class="kv total"><span>합계</span><span>${won(r.total)}</span></div>${r.refund!=null?`<div class="kv"><span>환불 금액</span><span>${won(r.refund)}</span></div>`:''}<p class="mute" style="margin-top:10px"><small>실습용 모의 영수증이에요.</small></p>`)}
+  [{t:'닫기',g:1},{t:'반환하기',fn:async()=>{const j=await api('ticket/reservations/'+encodeURIComponent(id)+'/refund',{});if(j.ok){toast('반환이 완료되었어요');await loadRes('all');draw()}else toast((j.error&&j.error.message)||'반환하지 못했어요')}}])}
+async function receipt(id){let r=findRes(id);if(!r){const j=await api('ticket/reservations/'+encodeURIComponent(id));r=j.ok?j.data.reservation:null}if(!r)return;modal('승차권 영수증',`<div class="kv"><span>상호</span><span>(주)한빛철도</span></div><div class="kv"><span>예약번호</span><span>${esc(r.id)}</span></div><div class="kv"><span>결제 일시</span><span>${r.paidAt?fmtDT(r.paidAt):'-'}</span></div><div class="kv"><span>결제 수단</span><span>${esc(r.method||'-')}</span></div><div class="kv"><span>승인번호</span><span>${String(hash(r.id)).slice(0,8)}</span></div>${r.legs.map(l=>`<div class="kv"><span>${esc(l.tr.dep)}→${esc(l.tr.arr)} ${esc(l.tr.no)}</span><span>${won(legFare(l.fare,r.pax))}</span></div>`).join('')}${r.coupon?`<div class="kv"><span>쿠폰 할인</span><span>−${won(r.couponOff)}</span></div>`:''}<div class="kv total"><span>합계</span><span>${won(r.total)}</span></div>${r.refund!=null?`<div class="kv"><span>환불 금액</span><span>${won(r.refund)}</span></div>`:''}<p class="mute" style="margin-top:10px"><small>실습용 모의 영수증이에요.</small></p>`)}
 
 const shutMega=(li,keep)=>{if(!li)return;li.classList.add('shut');
  if(keep){const top=li.querySelector('a');top.focus();const off=ev=>{if(!li.contains(ev.relatedTarget)&&!li.matches(':hover')){li.classList.remove('shut');li.removeEventListener('focusout',off)}};li.addEventListener('focusout',off);li.addEventListener('mouseleave',()=>{if(!li.contains(document.activeElement))li.classList.remove('shut')},{once:true});return}
@@ -768,27 +784,27 @@ document.addEventListener('click',e=>{
  case 'auto':autoSeat();break;
  case 'back':S.cur=null;go('search');break;
  case 'seatOk':S.legs.push(legOf(S.cur));S.cur=null;S.payId=null;S.cartId=null;S.coupon='';if(S.legs.length<need()){toast('이어서 오는 열차를 선택해 주세요');go('search')}else go('pay');break;
- case 'toCart':{(async()=>{const legs=[...S.legs,legOf(S.cur)].map(l=>({train:l.tr.id,cls:l.cls,seats:l.seats}));const j=await api('cart',{q:{...S.q},legs});if(j.ok){S.legs=[];S.cur=null;toast('장바구니에 담았어요');go('cart')}else toast((j.error&&j.error.message)||'담지 못했어요')})();break}
- case 'cartDel':{(async()=>{await api('cart/'+encodeURIComponent(v),null,'DELETE');await loadCart();util();draw()})();break}
+ case 'toCart':{(async()=>{const legs=[...S.legs,legOf(S.cur)].map(l=>({train:l.tr.id,cls:l.cls,seats:l.seats}));const j=await api('member/cart',{q:{...S.q},legs});if(j.ok){S.legs=[];S.cur=null;toast('장바구니에 담았어요');go('cart')}else toast((j.error&&j.error.message)||'담지 못했어요')})();break}
+ case 'cartDel':{(async()=>{await api('member/cart/'+encodeURIComponent(v),null,'DELETE');await loadCart();util();draw()})();break}
  case 'cartPay':{const it=CART.find(x=>x.id===v);if(!it)break;S.q=it.q;S.legs=it.legs;S.cartId=it.id;S.payId=null;S.coupon='';go('pay');break}
  case 'reselect':if(S.payId){S.payId=null;S.legs=[];go('reserved')}else{S.legs=[];go('search')}break;
  case 'payRes':{const r=findRes(v);if(!r)break;S.q={ad:r.pax.ad,ch:r.pax.ch,se:r.pax.se,dep:r.legs[0].tr.dep,arr:r.legs[0].tr.arr,date:r.legs[0].tr.date,ret:r.legs[1]?r.legs[1].tr.date:r.legs[0].tr.date,trip:r.legs.length>1?'round':'one'};S.legs=r.legs;S.payId=r.id;S.cartId=null;S.coupon='';go('pay');break}
- case 'cancelRes':modal('예약을 취소할까요?','<p class="mute">결제 전 예약은 수수료 없이 취소돼요.</p>',[{t:'닫기',g:1},{t:'예약 취소',fn:async()=>{const j=await api('reservations/'+encodeURIComponent(v)+'/cancel',{});if(j.ok){toast('예약을 취소했어요');await loadRes('all');draw()}else toast((j.error&&j.error.message)||'취소하지 못했어요')}}]);break;
+ case 'cancelRes':modal('예약을 취소할까요?','<p class="mute">결제 전 예약은 수수료 없이 취소돼요.</p>',[{t:'닫기',g:1},{t:'예약 취소',fn:async()=>{const j=await api('ticket/reservations/'+encodeURIComponent(v)+'/cancel',{});if(j.ok){toast('예약을 취소했어요');await loadRes('all');draw()}else toast((j.error&&j.error.message)||'취소하지 못했어요')}}]);break;
  case 'refund':doRefund(v);break;
  case 'receipt':receipt(v);break;
  case 'after':S.after=v;save();break;
- case 'logout':{(async()=>{await api('logout',{});ME=null;RES=[];CART=[];toast('로그아웃했어요');go('home')})();break}
+ case 'logout':{(async()=>{await api('auth/logout',{});ME=null;RES=[];CART=[];toast('로그아웃했어요');go('home')})();break}
  case 'stq':S.stq=$('#stq').value;draw();break;
  case 'stdep':{const n=v;S.q={...(S.q||{arr:'부산',date:TODAY,ret:addD(TODAY,1),trip:'one',ad:1,ch:0,se:0}),dep:n};if(S.q.arr===n)S.q.arr=n==='서울'?'부산':'서울';S.focus=1;go('book');break}
  case 'smk':S.sm={cls:(S.sm&&S.sm.cls)||'일반',k:v};draw();break;
  case 'smcar':{const T=TT[(S.sm&&S.sm.k)||'HX'],c=T.cars.find(x=>x[0]===+v);if(c){S.sm={k:(S.sm&&S.sm.k)||'HX',car:c[0],cls:c[1]};draw()}break}
  case 'smc':{const k=(S.sm&&S.sm.k)||'HX';S.sm={k,cls:v,car:(TT[k].cars.find(c=>c[1]===v)||[])[0]};draw();break}
- case 'svo':{location.hash='staff-voc/'+encodeURIComponent(v);break}
+ case 'svo':{save();location.assign(U('staff-voc/'+encodeURIComponent(v)));break}
  case 'svf':{const f=SV();f.st=v;f.page=1;route();break}
  case 'svq':{const f=SV();f.q=$('#svq').value.trim();f.kind=$('#svk').value;f.page=1;route();break}
  case 'svp':{SV().page=+v||1;route();break}
  case 'vreply':{(async()=>{const t=document.getElementById('vr-'+v);if(!t)return;const reply=t.value.trim();if(!reply){toast('답변 내용을 입력해 주세요.');t.focus();return}b.disabled=true;const j=await api('staff/voc/'+encodeURIComponent(v)+'/reply',{reply});if(j.ok){toast('답변을 등록했어요.');route()}else{b.disabled=false;toast(j.error?j.error.message:'답변을 등록하지 못했어요.')}})();break}
- case 'vlook':{(async()=>{const q=$('#vq').value.trim().toUpperCase(),j=await api('forms/'+encodeURIComponent(q));$('#vout').innerHTML=j.ok?`<div class="kv"><span>접수번호</span><b>${esc(j.data.no)}</b></div><div class="kv"><span>제목</span><span>${esc(j.data.summary)}</span></div><div class="kv"><span>접수일시</span><span>${fmtDT(j.data.at)}</span></div><div class="kv"><span>처리 상태</span><span class="stt">${esc(j.data.status)}</span></div>${j.data.reply?replyBox(j.data.reply,j.data.repliedAt):''}`:'<p class="mute">해당 접수번호를 찾을 수 없어요.</p>'})();break}
+ case 'vlook':{(async()=>{const q=$('#vq').value.trim().toUpperCase(),j=await api('customer/forms/'+encodeURIComponent(q));$('#vout').innerHTML=j.ok?`<div class="kv"><span>접수번호</span><b>${esc(j.data.no)}</b></div><div class="kv"><span>제목</span><span>${esc(j.data.summary)}</span></div><div class="kv"><span>접수일시</span><span>${fmtDT(j.data.at)}</span></div><div class="kv"><span>처리 상태</span><span class="stt">${esc(j.data.status)}</span></div>${j.data.reply?replyBox(j.data.reply,j.data.repliedAt):''}`:'<p class="mute">해당 접수번호를 찾을 수 없어요.</p>'})();break}
  case 'busbook':modal('공항버스 예매','<p>공항버스 예매는 연계 운송사 시스템에서 진행돼요.</p><p class="mute">실습 환경에서는 외부 연계가 준비되지 않았어요.</p>');break;
  case 'mb':{const f=MB[+v]&&MB[+v].fn;closeM();if(f)f();break}}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
@@ -814,31 +830,31 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
   const cardLast4=mode==='pay'&&method==='신용·체크카드'?val('cn').replace(/\D/g,'').slice(-4):null;
   (async()=>{const payload={mode,trip:S.q.trip,method:mode==='pay'?method:null,pax:{ad:S.q.ad,ch:S.q.ch,se:S.q.se},legs:S.legs.map(l=>({train:l.tr.id,cls:l.cls,seats:l.seats})),agree:true,coupon:me&&mode==='pay'?(S.coupon||null):null,cartId:S.cartId||null,cardLast4};
    if(me&&S.payId)payload.rid=S.payId;if(g)payload.guest=g;
-   const j=await api('pay',payload);
+   const j=await api('ticket/pay',payload);
    if(!j.ok){const c=j.error&&j.error.code;if(c==='HOLD_EXPIRED'){S.payId=null;S.legs=[];save();modal('결제할 수 없어요',`<p class="mute">${esc(j.error.message)}</p>`,[{t:'확인',fn:()=>go('book')}]);return}if(c==='SEAT_TAKEN'){S.legs=[];save();modal('좌석이 이미 예약됐어요',`<p class="mute">${esc(j.error.message)}</p>`,[{t:'다시 선택',fn:()=>go('search')}]);return}return setErr('perr',(j.error&&j.error.message)||'결제에 실패했어요.')}
-   const rid=j.data.rid,det=await api('reservations/'+encodeURIComponent(rid));LAST=det.ok?det.data.reservation:null;
+   const rid=j.data.rid,det=await api('ticket/reservations/'+encodeURIComponent(rid));LAST=det.ok?det.data.reservation:null;
    if(me&&mode==='pay')await loadMileage();
    S.last=rid;S.payId=null;S.cartId=null;S.legs=[];go('done')})()}
  if(k==='guest'){(async()=>{const pw=val('lpw'),by=S.gby||'id',payload=by==='id'?{type:'guest',by:'id',rid:val('lid').toUpperCase(),pw}:{type:'guest',by:'phone',name:val('lnm'),phone:val('lph').replace(/\D/g,''),pw};
-   const j=await api('guest-ticket',payload);if(!j.ok)return setErr('lerr',(j.error&&j.error.message)||'조회할 수 없어요.');
+   const j=await api('guest/ticket',payload);if(!j.ok)return setErr('lerr',(j.error&&j.error.message)||'조회할 수 없어요.');
    GRES=j.data.reservations;S.glist=GRES.map(r=>r.id);setErr('lerr','');draw()})()}
  if(k==='ghist'){(async()=>{const nm=val('hnm'),ph=val('hph').replace(/\D/g,''),pw=val('hpw');if(!nm||!PHONE.test(ph)||!/^\d{4}$/.test(pw))return setErr('herr','이름, 휴대폰 번호, 비밀번호 4자리를 확인해 주세요.');
-   const j=await api('guest-ticket',{type:'ghist',name:nm,phone:ph,pw});if(!j.ok)return setErr('herr',(j.error&&j.error.message)||'조회할 수 없어요.');
+   const j=await api('guest/ticket',{type:'ghist',name:nm,phone:ph,pw});if(!j.ok)return setErr('herr',(j.error&&j.error.message)||'조회할 수 없어요.');
    GRES=j.data.reservations;S.ghist=GRES.map(r=>r.id);draw()})()}
- if(k==='login'){(async()=>{const j=await api('login',{id:val('uid'),pw:f.elements.upw.value});if(!j.ok)return setErr('uerr',(j.error&&j.error.message)||'아이디 또는 비밀번호를 확인해 주세요.');
+ if(k==='login'){(async()=>{const j=await api('auth/login',{id:val('uid'),pw:f.elements.upw.value});if(!j.ok)return setErr('uerr',(j.error&&j.error.message)||'아이디 또는 비밀번호를 확인해 주세요.');
    await loadMe();toast(`${(j.data.member&&j.data.member.name)||''} 님, 반가워요`);const to=S.after||'mypage';S.after=null;go(to)})()}
- if(k==='signup'){(async()=>{const j=await api('signup',{id:val('sid'),pw:f.elements.spw.value,pw2:f.elements.spw2.value,name:val('snm'),phone:val('sph').replace(/\D/g,''),email:val('sem'),agree:f.elements.agree.checked});
+ if(k==='signup'){(async()=>{const j=await api('auth/signup',{id:val('sid'),pw:f.elements.spw.value,pw2:f.elements.spw2.value,name:val('snm'),phone:val('sph').replace(/\D/g,''),email:val('sem'),agree:f.elements.agree.checked});
    if(!j.ok)return setErr('serr',(j.error&&j.error.message)||'가입할 수 없어요.');await loadMe();toast('가입을 환영해요! 10% 할인쿠폰을 드렸어요');go('mypage')})()}
- if(k==='medit'){(async()=>{const j=await api('me',{name:val('name'),phone:val('phone').replace(/\D/g,''),email:val('email'),pw:f.elements.pw.value},'PUT');if(!j.ok)return setErr('eerr',(j.error&&j.error.message)||'수정할 수 없어요.');await loadMe();toast('회원정보를 수정했어요');util();draw()})()}
- if(k==='pwc'){(async()=>{const j=await api('me/password',{op:f.elements.op.value,np:f.elements.np.value,np2:f.elements.np2.value},'PUT');if(!j.ok)return setErr('pcerr',(j.error&&j.error.message)||'변경할 수 없어요.');toast('비밀번호를 변경했어요');go('mypage')})()}
- if(k==='withdraw'){(async()=>{const j=await api('me/withdraw',{pw:f.elements.pw.value,agree:f.elements.agree.checked});if(!j.ok)return setErr('werr',(j.error&&j.error.message)||'탈퇴할 수 없어요.');ME=null;modal('탈퇴가 완료되었어요','<p class="mute">그동안 한빛철도를 이용해 주셔서 감사합니다.</p>',[{t:'홈으로',fn:()=>go('home')}])})()}
+ if(k==='medit'){(async()=>{const j=await api('member/me',{name:val('name'),phone:val('phone').replace(/\D/g,''),email:val('email'),pw:f.elements.pw.value},'PUT');if(!j.ok)return setErr('eerr',(j.error&&j.error.message)||'수정할 수 없어요.');await loadMe();toast('회원정보를 수정했어요');util();draw()})()}
+ if(k==='pwc'){(async()=>{const j=await api('member/me/password',{op:f.elements.op.value,np:f.elements.np.value,np2:f.elements.np2.value},'PUT');if(!j.ok)return setErr('pcerr',(j.error&&j.error.message)||'변경할 수 없어요.');toast('비밀번호를 변경했어요');go('mypage')})()}
+ if(k==='withdraw'){(async()=>{const j=await api('member/me/withdraw',{pw:f.elements.pw.value,agree:f.elements.agree.checked});if(!j.ok)return setErr('werr',(j.error&&j.error.message)||'탈퇴할 수 없어요.');ME=null;modal('탈퇴가 완료되었어요','<p class="mute">그동안 한빛철도를 이용해 주셔서 감사합니다.</p>',[{t:'홈으로',fn:()=>go('home')}])})()}
  if(k==='tt'){S.tt={dep:val('dep'),arr:val('arr'),date:val('date')||TODAY};draw()}
  if(k==='lost'){S.lq={from:val('from'),to:val('to'),st:val('st'),t:val('t'),kw:val('kw')};draw()}
- if(k==='cert'){(async()=>{const rid=val('cid').toUpperCase();let r=findRes(rid);if(!r){const jr=await api('reservations/'+encodeURIComponent(rid));r=jr.ok?jr.data.reservation:null}const out=$('#certout');
+ if(k==='cert'){(async()=>{const rid=val('cid').toUpperCase();let r=findRes(rid);if(!r){const jr=await api('ticket/reservations/'+encodeURIComponent(rid));r=jr.ok?jr.data.reservation:null}const out=$('#certout');
    if(!r||r.status!=='발권완료'){setErr('cerr','발권한 승차권의 예약번호를 입력해 주세요.');out.innerHTML='';return}setErr('cerr','');const l=r.legs[0],arrT=pd(l.tr.date).getTime()+(l.tr.t+l.tr.dm)*6e4;
    if(arrT>Date.now()){out.innerHTML='<div class="box empty">열차가 도착한 뒤에 발급할 수 있어요.</div>';return}const dl=hash(r.id+'delay')%45;
    out.innerHTML=dl<5?'<div class="box empty">이 열차는 정시에 도착해 지연증명서를 발급할 수 없어요.</div>':`<div class="cert" style="margin-top:20px"><h3>지연증명서</h3><div class="kv"><span>열차</span><span>${esc(TT[l.tr.k].name)} ${esc(l.tr.no)}</span></div><div class="kv"><span>운행일</span><span>${fmtD(l.tr.date)}</span></div><div class="kv"><span>구간</span><span>${esc(l.tr.dep)} → ${esc(l.tr.arr)}</span></div><div class="kv"><span>예정 도착</span><span>${hm(l.tr.t+l.tr.dm)}</span></div><div class="kv"><span>실제 도착</span><span>${hm(l.tr.t+l.tr.dm+dl)}</span></div><div class="kv total"><span>지연 시간</span><span>${dl}분</span></div><p style="text-align:center;margin-top:18px">위와 같이 열차가 지연되었음을 증명합니다.<br><b>(주)한빛철도</b></p></div>`})()}
- if(k==='donate'){(async()=>{const n=+val('amt');if(!n||n<100||n%100)return setErr('derr','100점 단위로 입력해 주세요.');const j=await api('mileage/donate',{amt:n});if(!j.ok)return setErr('derr',(j.error&&j.error.message)||'기부할 수 없어요.');
+ if(k==='donate'){(async()=>{const n=+val('amt');if(!n||n<100||n%100)return setErr('derr','100점 단위로 입력해 주세요.');const j=await api('member/mileage/donate',{amt:n});if(!j.ok)return setErr('derr',(j.error&&j.error.message)||'기부할 수 없어요.');
    await loadMileage();await loadMe();toast(`${n.toLocaleString()}점을 기부했어요. 고맙습니다!`);draw()})()}
  if(k==='gen'){const id=f.dataset.id,F0=FORMS[id],data={};
   for(const x of F0.f){const el=f.elements[x.n];let v=x.type==='file'?(el.files[0]?el.files[0].name:''):el.value.trim();data[x.n]=v;
@@ -848,10 +864,13 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
    if(x.type==='acct'&&!/^\d{10,14}$/.test(v.replace(/\D/g,'')))return setErr('gerr','계좌번호는 숫자 10~14자리로 입력해 주세요.');
    if(x.type==='number'&&(+v<x.min||+v>x.max))return setErr('gerr',`${x.l} 범위를 확인해 주세요.`)}
   if(!f.elements.agree.checked)return setErr('gerr','개인정보 수집·이용에 동의해 주세요.');
-  (async()=>{const j=await api('form',{formId:id,data});if(!j.ok)return setErr('gerr',(j.error&&j.error.message)||'접수할 수 없어요.');
+  (async()=>{const j=await api('customer/forms',{formId:id,data});if(!j.ok)return setErr('gerr',(j.error&&j.error.message)||'접수할 수 없어요.');
    await loadMine(id);draw();modal('접수되었어요',`<p>접수번호 <b>${esc(j.data.no)}</b></p><p class="mute">${F0.lookup?'접수번호로 처리 상태를 조회할 수 있어요. ':''}실습 환경에서는 실제 답변이 발송되지 않아요.</p>`)})()}});
-addEventListener('hashchange',route);
-buildNav();(async()=>{await loadMe();route()})();
+addEventListener('pagehide',save);
+addEventListener('pageshow',e=>{if(e.persisted){S=SS.get('hb_s',{});S.legs=S.legs||[];(async()=>{await loadMe();route()})()}});
+buildNav();fixLinks(document.body);
+{const t=S._t;S._t=null;if(t&&Date.now()-t[1]<4000)setTimeout(()=>toast(t[0],1),300)}
+(async()=>{await loadMe();route()})();
 }
 </script>
 </body>

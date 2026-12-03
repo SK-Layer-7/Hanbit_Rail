@@ -22,5 +22,5 @@
 
 <?php admin_todo([
     '공지 목록 조회 (pages/notices.php)',
-    '일반 사이트 반영: GET /api/notices 구현 + SPA 가 NOTICE 배열 대신 API 사용 (pages/notices.php 머리말 참고)',
+    '일반 사이트 반영: GET /api/content/notices 구현 + SPA 가 NOTICE 배열 대신 API 사용 (pages/notices.php 머리말 참고)',
 ]); ?>

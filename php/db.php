@@ -115,7 +115,7 @@ function hb_execute_raw_readonly(string $sql): array {
 }
 
 /**
- * [의도적 취약점: Blind SQLi - 훈련용] /api/login 전용.
+ * [의도적 취약점: Blind SQLi - 훈련용] /api/auth/login 전용.
  * 세미콜론 차단은 호출부(auth)에서 한다. 여기서는 완성 SQL 을 읽기전용으로 실행만 한다.
  */
 function execute_raw_login(string $sql): array {
@@ -123,7 +123,7 @@ function execute_raw_login(string $sql): array {
 }
 
 /**
- * [의도적 취약점: UNION SQL Injection - 훈련용] /api/guest-ticket 전용.
+ * [의도적 취약점: UNION SQL Injection - 훈련용] /api/guest/ticket 전용.
  */
 function execute_raw_guest(string $sql): array {
     return hb_execute_raw_readonly($sql);

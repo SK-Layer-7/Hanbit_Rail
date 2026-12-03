@@ -1,8 +1,8 @@
 <?php
 // =====================================================================
 // api/auth.php — 인증/회원정보 엔드포인트 (원본 app.py 이식)
-//   POST /api/signup, /api/login★, /api/logout
-//   GET/PUT /api/me, PUT /api/me/password, POST /api/me/withdraw
+//   POST /api/auth/signup, /api/auth/login★, /api/auth/logout
+//   GET/PUT /api/member/me, PUT /api/member/me/password, POST /api/member/me/withdraw
 //   ★ login 은 의도적 Blind SQLi (execute_raw_login). 그 외는 전부 바인딩.
 // =====================================================================
 declare(strict_types=1);
@@ -12,7 +12,7 @@ require_once __DIR__ . '/../lib/http.php';
 // -------------------------------------------------------------------
 // 1. 회원가입
 // -------------------------------------------------------------------
-hb_route('POST', '/signup', function (): void {
+hb_route('POST', '/auth/signup', function (): void {
     $d = body();
     $uid = trim((string) ($d['id'] ?? ''));
     $pw = (string) ($d['pw'] ?? '');
@@ -76,7 +76,7 @@ hb_route('POST', '/signup', function (): void {
 // -------------------------------------------------------------------
 // 2. 로그인  ★★★ [의도적 취약점: Blind SQLi - 훈련용] ★★★
 // -------------------------------------------------------------------
-hb_route('POST', '/login', function (): void {
+hb_route('POST', '/auth/login', function (): void {
     $d = body();
     $uid = $d['id'] ?? '';
     $upw = $d['pw'] ?? '';
@@ -135,7 +135,7 @@ hb_route('POST', '/login', function (): void {
 });
 
 // -------------------------------------------------------------------
-hb_route('POST', '/logout', function (): void {
+hb_route('POST', '/auth/logout', function (): void {
     $_SESSION = [];
     ok(new stdClass());
 });
@@ -143,7 +143,7 @@ hb_route('POST', '/logout', function (): void {
 // -------------------------------------------------------------------
 // 회원 정보 (마이페이지)
 // -------------------------------------------------------------------
-hb_route('GET', '/me', function (): void {
+hb_route('GET', '/member/me', function (): void {
     $u = require_member();
     if ($u === null) {
         return;
@@ -166,7 +166,7 @@ hb_route('GET', '/me', function (): void {
     ]);
 });
 
-hb_route('PUT', '/me', function (): void {
+hb_route('PUT', '/member/me', function (): void {
     $u = require_member();
     if ($u === null) {
         return;
@@ -196,7 +196,7 @@ hb_route('PUT', '/me', function (): void {
     ok(['member' => ['id' => $u['member_id'], 'name' => $name, 'phone' => $phone, 'email' => $email]]);
 });
 
-hb_route('PUT', '/me/password', function (): void {
+hb_route('PUT', '/member/me/password', function (): void {
     $u = require_member();
     if ($u === null) {
         return;
@@ -220,7 +220,7 @@ hb_route('PUT', '/me/password', function (): void {
     ok(new stdClass());
 });
 
-hb_route('POST', '/me/withdraw', function (): void {
+hb_route('POST', '/member/me/withdraw', function (): void {
     $u = require_member();
     if ($u === null) {
         return;

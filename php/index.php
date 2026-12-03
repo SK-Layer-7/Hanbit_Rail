@@ -2,13 +2,14 @@
 // =====================================================================
 // index.php — 단일 진입점(프런트 컨트롤러)
 // 원본 Flask app.py 의 라우팅/정적서빙/세션/접근로그를 이식한다.
-//   - '/'            → SPA(hanbit_index.html) 서빙
+//   - 화면 주소      → lib/pages.php 표에 있는 경로(/ticket/book, /member/login …)
+//                       전부 같은 화면 파일(hanbit_index.html)을 내려주고,
+//                       어느 화면을 그릴지는 주소를 보고 화면 쪽 JS 가 정한다.
 //   - '/static/...'  → 정적파일(css/js/img/font)
 //   - '/admin...'    → 관리자 페이지(admin/bootstrap.php, 직원 전용)
-//   - '/api/...'     → (4단계) 라우팅만 뚫고 501 stub
+//   - '/api/<분류>/...' → JSON API (auth·member·ticket·guest·customer·content·staff)
 //   - 그 외          → 404
-// 서브경로(/hanbit) 배포를 위해 베이스경로를 자동 감지하고, SPA 의 절대경로
-// ('/static/', fetch('/api/')) 를 서빙 시점에 베이스로 치환한다(원본 무수정).
+// 서브경로(/hanbit) 배포를 위해 베이스경로를 자동 감지해 화면에 알려준다(window.HB.base).
 // =====================================================================
 declare(strict_types=1);
 
@@ -16,6 +17,7 @@ $APP_DIR = __DIR__;
 
 require_once $APP_DIR . '/config.php';
 require_once $APP_DIR . '/lib/accesslog.php';
+require_once $APP_DIR . '/lib/pages.php';
 
 // 세션 시작(쿠키 보안속성은 config.php 에서 설정됨).
 if (session_status() === PHP_SESSION_NONE) {
@@ -75,11 +77,15 @@ function serve_spa(string $appDir, string $base): void {
         return;
     }
     if ($base !== '') {
-        // 정적자산 절대경로와 API 호출 베이스를 서브경로로 교정(원본 파일은 그대로 둔다).
+        // 정적자산 절대경로를 서브경로로 교정(원본 파일은 그대로 둔다).
         $html = str_replace('/static/', $base . '/static/', $html);
-        $html = str_replace("fetch('/api/'", "fetch('" . $base . "/api/'", $html);
     }
+    // 화면 주소 표와 베이스경로를 화면(JS)에 넘긴다. 표는 lib/pages.php 한 곳에서 관리.
+    $boot = json_encode(['base' => $base, 'pages' => HB_PAGES],
+        JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
+    $html = str_replace('<!--HB_BOOT-->', '<script>window.HB=' . $boot . ';</script>', $html);
     http_response_code(200);
+    header('Cache-Control: no-cache');
     header('Content-Type: text/html; charset=utf-8');
     echo $html;
 }
@@ -103,7 +109,10 @@ function serve_static(string $appDir, string $reqPath): void {
 }
 
 // ---- 라우팅 ----
-if ($reqPath === '/' || $reqPath === '/index.php') {
+$page = $reqPath === '/index.php' ? ['home', ''] : hb_page_match($reqPath);
+if ($page !== null) {
+    // 어떤 화면을 봤는지 접근 로그에 남긴다(page=화면 이름, target=글 번호·역 이름 등).
+    hb_access_note($page[1] === '' ? ['page' => $page[0]] : ['page' => $page[0], 'target' => $page[1]]);
     serve_spa($APP_DIR, $base);
 } elseif (str_starts_with($reqPath, '/static/')) {
     serve_static($APP_DIR, $reqPath);
@@ -124,9 +133,21 @@ if ($reqPath === '/' || $reqPath === '/index.php') {
     require_once $APP_DIR . '/api/staff.php';
     require_once $APP_DIR . '/api/mileage.php';
     require_once $APP_DIR . '/api/content.php';         // 공지·FAQ 공개 조회(뼈대, 501)
-    $apiPath = substr($reqPath, strlen('/api'));        // 예: "/login", "/me/password"
+    $apiPath = substr($reqPath, strlen('/api'));        // 예: "/auth/login", "/member/me/password"
+    // 예전 주소(/api/login 등)는 새 주소로 바꿔서 처리하고, 로그에 legacy=1 로 표시한다.
+    $newPath = hb_api_legacy($apiPath);
+    if ($newPath !== null) {
+        hb_access_note(['legacy' => 1]);
+        $apiPath = $newPath;
+    }
     hb_access_note(['api' => ltrim($apiPath, '/')]);
     hb_dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $apiPath);
 } else {
-    send_json(['ok' => false, 'error' => ['code' => 'NOT_FOUND', 'message' => '페이지를 찾을 수 없어요.']], 404);
+    // 표에 없는 주소. 화면 파일을 내려주지 않고 404 로 끝낸다(스캐너가 200 을 받지 않게).
+    http_response_code(404);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><html lang="ko"><meta charset="utf-8"><title>페이지를 찾을 수 없어요 | 한빛철도</title>'
+        . '<body style="font-family:sans-serif;text-align:center;padding:80px 20px">'
+        . '<h1>404</h1><p>페이지를 찾을 수 없어요.</p>'
+        . '<p><a href="' . htmlspecialchars($base . '/', ENT_QUOTES) . '">한빛철도 홈으로</a></p></body></html>';
 }

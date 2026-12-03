@@ -1,9 +1,9 @@
 <?php
 // =====================================================================
 // api/forms.php — 신청 양식 제출 / 접수번호 발급 / 본인 조회 (원본 app.py 이식)
-//   POST /api/form           제출 → 접수번호
-//   GET  /api/forms/mine     본인(회원/세션) 접수 목록
-//   GET  /api/forms/{no}     접수 1건 조회(상태는 공개, 답변 본문은 본인만)
+//   POST /api/customer/forms           제출 → 접수번호
+//   GET  /api/customer/forms/mine     본인(회원/세션) 접수 목록
+//   GET  /api/customer/forms/{no}     접수 1건 조회(상태는 공개, 답변 본문은 본인만)
 //   전부 PDO 바인딩. 의도된 취약점 없음.
 // =====================================================================
 declare(strict_types=1);
@@ -15,7 +15,7 @@ const HB_FORM_IDS = ['refund-station', 'refund-cash', 'delay-refund', 'ext-recei
     'macro-report', 'safety-report', 'meeting-room', 'ads', 'deposit-refund', 'biz'];
 const HB_FORM_PREFIX = ['voc' => 'V', 'idea' => 'I', 'macro-report' => 'M', 'safety-report' => 'R'];
 
-hb_route('POST', '/form', function (): void {
+hb_route('POST', '/customer/forms', function (): void {
     $d = body();
     $formId = $d['formId'] ?? null;
     if (!in_array($formId, HB_FORM_IDS, true)) {
@@ -64,7 +64,7 @@ hb_route('POST', '/form', function (): void {
         'at' => (new DateTimeImmutable('now'))->format('c')], 201);
 });
 
-hb_route('GET', '/forms/mine', function (): void {
+hb_route('GET', '/customer/forms/mine', function (): void {
     $formId = $_GET['formId'] ?? null;
     if (!in_array($formId, HB_FORM_IDS, true)) {
         fail('VALIDATION_ERROR', '알 수 없는 신청 양식이에요.', 'formId');
@@ -83,7 +83,7 @@ hb_route('GET', '/forms/mine', function (): void {
     ok(['items' => $items]);
 });
 
-hb_route('GET', '/forms/{no}', function (array $p): void {
+hb_route('GET', '/customer/forms/{no}', function (array $p): void {
     $no = strtoupper($p['no']);
     $r = execute_query(
         'SELECT submission_no,summary,created_at,status,reply,replied_at,member_id,session_key '

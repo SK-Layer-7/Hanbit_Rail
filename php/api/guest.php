@@ -1,7 +1,7 @@
 <?php
 // =====================================================================
 // api/guest.php — 비회원 승차권 확인 / 이용내역 (원본 app.py 이식)
-//   POST /api/guest-ticket
+//   POST /api/guest/ticket
 //   ★ by='id' 경로만 의도적 UNION SQLi (execute_raw_guest). 비번 검증은 유지.
 //   그 외(이름·휴대폰 조회, 이용내역)는 전부 PDO 바인딩.
 // =====================================================================
@@ -10,7 +10,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../lib/http.php';
 require_once __DIR__ . '/../lib/domain.php';
 
-hb_route('POST', '/guest-ticket', function (): void {
+hb_route('POST', '/guest/ticket', function (): void {
     expire_holds();
     $d = body();
     $kind = $d['type'] ?? 'guest';

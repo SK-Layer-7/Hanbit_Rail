@@ -1,7 +1,7 @@
 <?php
 // =====================================================================
 // api/search.php — 열차 조회 / 좌석 조회 (원본 app.py 이식)
-//   POST /api/search, GET /api/seats
+//   POST /api/ticket/search, GET /api/ticket/seats
 //   trains.php 알고리즘 + booked_set/expire_holds(DB 반영) 연결.
 //   의도된 취약점 없음 — 전부 PDO 바인딩(여기선 쿼리 자체가 없고 계산 위주).
 // =====================================================================
@@ -13,7 +13,7 @@ require_once __DIR__ . '/../lib/domain.php';
 // -------------------------------------------------------------------
 // 3. 열차 조회
 // -------------------------------------------------------------------
-hb_route('POST', '/search', function (): void {
+hb_route('POST', '/ticket/search', function (): void {
     expire_holds();
     $d = body();
     $dep = $d['dep'] ?? null;
@@ -93,7 +93,7 @@ hb_route('POST', '/search', function (): void {
 // -------------------------------------------------------------------
 // 좌석 조회
 // -------------------------------------------------------------------
-hb_route('GET', '/seats', function (): void {
+hb_route('GET', '/ticket/seats', function (): void {
     expire_holds();
     $trainId = (string) ($_GET['train'] ?? '');
     $cls = (string) ($_GET['cls'] ?? '일반');

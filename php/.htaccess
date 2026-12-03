@@ -1,9 +1,8 @@
 # =====================================================================
 # .htaccess — 모든 요청을 단일 진입점(index.php)으로 라우팅
-# 서브경로 배포(/hanbit) 기준. docroot 배포 시 RewriteBase 를 "/" 로.
+# RewriteBase 를 적지 않아서 웹 루트(/)든 하위 폴더(/hanbit)든 그대로 동작한다.
 # =====================================================================
 RewriteEngine On
-RewriteBase /hanbit/
 
 # 이미 index.php 면 그대로 통과(무한루프 방지)
 RewriteRule ^index\.php$ - [L]

@@ -1,9 +1,9 @@
 <?php
 // =====================================================================
 // api/cart.php — 장바구니 담기/조회/삭제 (원본 app.py 이식)
-//   GET    /api/cart
-//   POST   /api/cart
-//   DELETE /api/cart/{cart_id}
+//   GET    /api/member/cart
+//   POST   /api/member/cart
+//   DELETE /api/member/cart/{cart_id}
 //   소유자 판별: 회원은 member_id, 비로그인은 세션키(cart_owner_clause).
 //   전부 PDO 바인딩. 의도된 취약점 없음.
 // =====================================================================
@@ -12,7 +12,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../lib/http.php';
 require_once __DIR__ . '/../lib/domain.php';
 
-hb_route('GET', '/cart', function (): void {
+hb_route('GET', '/member/cart', function (): void {
     [$clause, $params] = cart_owner_clause();
     $rows = execute_query('SELECT * FROM hb_cart_items WHERE ' . $clause . ' ORDER BY created_at',
         $params, true);
@@ -31,7 +31,7 @@ hb_route('GET', '/cart', function (): void {
     ok(['items' => $items]);
 });
 
-hb_route('POST', '/cart', function (): void {
+hb_route('POST', '/member/cart', function (): void {
     $d = body();
     [$clause, $params] = cart_owner_clause();
     $cnt = execute_query('SELECT COUNT(*) c FROM hb_cart_items WHERE ' . $clause, $params, true, true);
@@ -66,7 +66,7 @@ hb_route('POST', '/cart', function (): void {
     ok(['id' => $cartId], 201);
 });
 
-hb_route('DELETE', '/cart/{cart_id}', function (array $p): void {
+hb_route('DELETE', '/member/cart/{cart_id}', function (array $p): void {
     $cartId = $p['cart_id'];
     [$clause, $params] = cart_owner_clause();
     $r = execute_query('SELECT 1 FROM hb_cart_items WHERE cart_id=? AND ' . $clause,

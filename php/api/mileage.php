@@ -1,9 +1,9 @@
 <?php
 // =====================================================================
 // api/mileage.php — 마일리지 조회·기부 / 조회수 (원본 app.py 이식)
-//   GET  /api/mileage
-//   POST /api/mileage/donate
-//   POST /api/view
+//   GET  /api/member/mileage
+//   POST /api/member/mileage/donate
+//   POST /api/content/view
 //   전부 PDO 바인딩 + 트랜잭션. 의도된 취약점 없음.
 //   [PostgreSQL→MariaDB] ON CONFLICT..DO UPDATE RETURNING
 //                        → INSERT..ON DUPLICATE KEY UPDATE 후 SELECT.
@@ -15,7 +15,7 @@ require_once __DIR__ . '/../lib/domain.php';
 
 const HB_VIEW_TYPES = ['notice', 'faq', 'stations', 'lost', 'travel'];
 
-hb_route('GET', '/mileage', function (): void {
+hb_route('GET', '/member/mileage', function (): void {
     $u = require_member();
     if ($u === null) {
         return;
@@ -32,7 +32,7 @@ hb_route('GET', '/mileage', function (): void {
     ok(['earned' => $m['earned'], 'used' => $m['used'], 'bal' => $m['bal'], 'coupons' => $coupons]);
 });
 
-hb_route('POST', '/mileage/donate', function (): void {
+hb_route('POST', '/member/mileage/donate', function (): void {
     $u = require_member();
     if ($u === null) {
         return;
@@ -71,7 +71,7 @@ hb_route('POST', '/mileage/donate', function (): void {
     ok(['donated' => $amt, 'bal' => $left]);
 });
 
-hb_route('POST', '/view', function (): void {
+hb_route('POST', '/content/view', function (): void {
     $d = body();
     $vtype = $d['type'] ?? null;
     $tid = (string) ($d['id'] ?? '');
