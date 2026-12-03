@@ -37,18 +37,21 @@ php -m | findstr /I "pdo_mysql mbstring"
 MariaDB/MySQL의 관리자(root)로 **순서대로** 실행합니다.
 
 ```
-# 1) DB + 앱 계정 생성 (비밀번호를 먼저 정한다)
+# 1) DB + 앱 계정 생성 (앱 계정은 CRUD 전용, 비밀번호를 먼저 정한다)
 cp db/00_setup.sample.sql db/00_setup.sql
 #   → db/00_setup.sql 을 열어 'CHANGE_ME' 를 원하는 비밀번호로 수정
-mysql -u root --default-character-set=utf8mb4 -e "source db/00_setup.sql"
+#   (서버 배포 시 접속 호스트가 'hanbit_app'@'10.0.30.10' 로 제한됨. 로컬은 파일 하단 주석 참고)
+mysql -u root -p < db/00_setup.sql
 
-# 2) 스키마 + 기초 데이터 적용 (테이블 16개, 역 20 등)
-mysql -u root --default-character-set=utf8mb4 -e "source db/hb_schema_mysql.sql"
+# 2) 스키마(테이블 16개) 적용
+mysql -u root --default-character-set=utf8mb4 hanbit < db/schema.sql
+
+# 3) 기초 데이터(시드) 적용
+mysql -u root --default-character-set=utf8mb4 hanbit < db/seed.sql
 ```
 
-> 경로에 공백/한글이 있으면 `source` 가 깨질 수 있습니다. ASCII 경로에서 실행하거나
-> `mysql ... < db/hb_schema_mysql.sql` 리다이렉션을 쓰세요. 파일 내 `SET NAMES utf8mb4`
-> 와 `--default-character-set=utf8mb4` 로 한글 시드가 보존됩니다.
+> 적용 순서는 **00_setup → schema → seed** 입니다. 경로에 공백/한글이 있으면 ASCII 경로에서
+> 실행하세요. 파일 내 `SET NAMES utf8mb4` 와 `--default-character-set=utf8mb4` 로 한글 시드가 보존됩니다.
 
 검증(테이블 16, 역 20이면 정상):
 ```
@@ -56,12 +59,15 @@ mysql -u root -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_
 mysql -u root -N -e "SELECT COUNT(*) FROM hanbit.hb_stations;"
 ```
 
-### (3) 앱 접속정보 설정
+### (3) 앱 접속정보 설정 (.env)
 ```
-cp config.sample.php config.php
-#   → config.php 의 HB_DB_PASSWORD 를 (2)에서 정한 비밀번호와 동일하게 입력
+cp .env.sample .env
+#   → .env 의 HB_DB_PASSWORD 를 (2)에서 정한 비밀번호와 동일하게 입력
+#   → HB_DB_HOST 를 환경에 맞게: 로컬 127.0.0.1 / 실습망 서버 10.0.20.10
 ```
-`config.php` 는 `.gitignore` 로 커밋에서 제외됩니다(비밀번호 평문 포함 금지).
+접속정보는 `config.php` 가 같은 폴더의 `.env` 에서 읽습니다. 코드에는 비밀번호가 없으며,
+**로컬↔서버 전환은 `.env` 의 `HB_DB_HOST` 값만** 바꾸면 됩니다. `.env` 는 `.gitignore` 로
+커밋에서 제외됩니다(비밀번호 평문·git 금지). `config.php` 자체는 비밀정보가 없어 커밋됩니다.
 
 ### (4) Apache 설정
 - `httpd.conf` 에서 mod_rewrite 활성화:
@@ -89,7 +95,8 @@ cp config.sample.php config.php
 php/
 ├─ index.php            단일 진입점(프런트 컨트롤러): 라우팅·세션·접근로그·정적서빙
 ├─ .htaccess            mod_rewrite — 모든 요청을 index.php 로
-├─ config.sample.php    설정 샘플 → config.php 로 복사해 사용
+├─ config.php           공통 설정 (.env 에서 DB 접속정보 로드, 비밀정보 없음)
+├─ .env.sample          DB 접속 환경변수 템플릿 → .env 로 복사해 사용
 ├─ db.php               PDO 연결 + 쿼리 헬퍼(execute_query/_transaction/_raw_*/check_db)
 ├─ hanbit_index.html    화면 파일(모든 화면 주소가 이 파일을 내려받는다)
 ├─ deploy/              was-server 설치 스크립트·Apache 설정
@@ -102,8 +109,9 @@ php/
 │  └─ domain.php        예약 도메인 헬퍼(validate_legs/booked_set/refund 등)
 ├─ api/                 엔드포인트(auth/search/pay/guest/reservations/cart/forms/staff/mileage)
 └─ db/
-   ├─ 00_setup.sample.sql   DB·계정 생성 샘플
-   └─ hb_schema_mysql.sql   스키마 + 기초 데이터(MariaDB)
+   ├─ 00_setup.sample.sql   DB·계정(CRUD 전용) 생성 샘플 → 00_setup.sql 로 복사해 사용
+   ├─ schema.sql            테이블 정의 16개 (MariaDB)
+   └─ seed.sql              기초 데이터(시드)
 ```
 
 ---
