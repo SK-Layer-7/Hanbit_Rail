@@ -10,7 +10,15 @@
     <dt>접수일</dt><dd><?= admin_e($voc['at'] ?? '—') ?></dd>
     <dt>상태</dt><dd><?= admin_e($voc['status'] ?? '—') ?></dd>
   </dl>
-  <div class="body"><?= nl2br(admin_e($voc['body'] ?? '')) ?></div>
+  <?php
+  // ★★★ [의도적 취약점: 저장형 XSS - 훈련용] ★★★
+  //   고객이 고객의 소리 본문(POST /api/customer/forms 의 data.body)에 심은 스크립트를,
+  //   직원(관리자)이 이 상세 화면을 열 때 admin_e 없이 그대로 출력한다 → 관리자 브라우저에서 실행.
+  //   서버 렌더 페이지라 <script> 와 <img onerror=...> 둘 다 동작한다.
+  //   이 한 곳만 의도적으로 연다. 같은 파일의 제목·작성자·답변 등 나머지 출력은 전부 admin_e 로 막는다.
+  //   방어 복원: 아래 줄을 nl2br(admin_e($voc['body'] ?? '')) 로 되돌리면 된다.
+  ?>
+  <div class="body"><?= nl2br($voc['body'] ?? '') ?></div>
 </section>
 
 <section class="card">
