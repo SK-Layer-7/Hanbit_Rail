@@ -1,30 +1,10 @@
-# --- Secrets (never commit) ---
-.env
-*.env
-!*.env.example
-hanbit_db.env
-*.key
-*.pem
-id_ed25519*
-id_rsa*
+# =====================================================================
+# 저장소 루트 .gitignore — 전 컴포넌트 공통. 하위(php/, was/)에 각자 .gitignore 가 또 있다.
+# 비밀문서·계정정보는 저장소에 올리지 않는다. (chore/gitignore-secrets 통합)
+# =====================================================================
 
-# --- Python / Flask (was/) ---
-venv/
-.venv/
-__pycache__/
-*.py[cod]
-*.egg-info/
-instance/
+# 의도적 취약점 정리 문서(공격 노트)
+VULN.md
 
-# --- WAS runtime backups / logs ---
-*.bak_*
-*.bak
-*.log
-access.log
-
-# --- OS / editor ---
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
-*.swp
+# 직원·관리자 계정 정보
+staff_account.txt
