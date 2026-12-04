@@ -18,8 +18,14 @@ hb_route('POST', '/guest/ticket', function (): void {
     $results = [];
 
     if ($kind === 'guest' && ($d['by'] ?? 'id') === 'id') {
-        // 예약번호는 대문자로 변환(원본 .upper() 재현).
-        $rid = strtoupper((string) ($d['rid'] ?? ''));
+        // 예약번호. 원본(Flask/PostgreSQL)은 .upper() 로 대문자화했지만, MariaDB 로 이식하며
+        // 그 대문자화가 V-4(UNION SQLi)를 무력화했다: 이 서버는 테이블명 대소문자를 구분
+        // (lower_case_table_names=0)하고 실제 테이블은 소문자라, 입력 전체를 대문자로 바꾸면
+        // UNION 의 hb_members 등 참조가 HB_MEMBERS 로 바뀌어 "테이블 없음"이 된다.
+        // (PostgreSQL 은 따옴표 없는 식별자를 소문자로 접어 .upper() 가 무해했다.)
+        // 예약번호 비교는 collation(utf8mb4_unicode_ci)이 대소문자를 무시하므로, 대문자화를
+        // 하지 않아도 정상 조회에는 영향이 없다 → V-4 유지를 위해 .upper() 제거.
+        $rid = (string) ($d['rid'] ?? '');
 
         // [의도적 취약점 V-4: UNION 기반 SQL Injection — 훈련용]
         // 예약번호(rid)를 바인딩 없이 SQL 에 문자열로 결합. UNION SELECT 로 다른 테이블
