@@ -10,6 +10,7 @@ $roleUrl = static function (string $role) use ($filter): string {
     return admin_url('/members') . ($query ? '?' . http_build_query($query) : '');
 };
 ?>
+<div class="toolbar">
 <div class="summary">
   <a href="<?= admin_e($roleUrl('')) ?>"<?= $filter['role'] === '' ? ' class="on"' : '' ?>><span>전체 회원</span><strong><?= admin_e(number_format($summary['all'])) ?></strong>명</a>
   <a href="<?= admin_e($roleUrl('MEMBER')) ?>"<?= $filter['role'] === 'MEMBER' ? ' class="on"' : '' ?>><span>일반 회원</span><strong><?= admin_e(number_format($summary['member'])) ?></strong>명</a>
@@ -28,6 +29,7 @@ $roleUrl = static function (string $role) use ($filter): string {
   <input type="hidden" name="role" value="<?= admin_e($filter['role']) ?>">
   <button class="btn">검색</button>
 </form>
+</div>
 
 <?php if ($filtered): ?>
 <p class="muted count">검색 결과 <?= admin_e(number_format($total ?? 0)) ?>명</p>

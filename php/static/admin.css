@@ -166,6 +166,12 @@ dl.kv dd { margin: 0; }
 .summary span { color: var(--muted); font-size: 12px; }
 .summary strong { font-size: 15px; line-height: 1; margin-right: -4px; }
 
+/* 요약 버튼과 검색창을 한 줄에: 왼쪽에 요약, 오른쪽에 검색(좁은 화면에서는 두 줄로 내려간다) */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 14px; }
+.toolbar .summary, .toolbar .filters { margin: 0; }
+.toolbar .filters { flex: 1 1 380px; justify-content: flex-end; flex-wrap: nowrap; }
+.toolbar .filters input:not([type=hidden]) { flex: 1 1 auto; min-width: 0; max-width: 460px; }
+
 /* 목록 위 탭 / 건수 */
 .tabs { display: flex; gap: 4px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
 .tabs a { padding: 9px 14px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
