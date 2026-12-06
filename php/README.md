@@ -107,7 +107,7 @@ php/
 │  ├─ accesslog.php     JSON 라인 접근 로그(비밀번호 마스킹)
 │  ├─ http.php          공통 헬퍼 + 라우터
 │  └─ domain.php        예약 도메인 헬퍼(validate_legs/booked_set/refund 등)
-├─ api/                 엔드포인트(auth/search/pay/guest/reservations/cart/forms/staff/mileage)
+├─ api/                 엔드포인트(auth/search/pay/guest/reservations/cart/forms/mileage/content)
 └─ db/
    ├─ 00_setup.sample.sql   DB·계정(CRUD 전용) 생성 샘플 → 00_setup.sql 로 복사해 사용
    ├─ schema.sql            테이블 정의 16개 (MariaDB)
@@ -130,7 +130,7 @@ php/
 | 고객서비스 | `/customer/notice/{번호}`, `/customer/voc`, `/customer/lost/{번호}` … | `/api/customer/forms`, `/api/content/notices`, `/api/content/view` |
 | 이용안내·역·열차 | `/guide/faq`, `/station/info/{역}`, `/train/seatmap` … | — |
 | 회사·약관 | `/about`, `/travel/{번호}`, `/policy/terms` … | — |
-| 관리자 | `/admin/…` | `/api/staff/voc/…` |
+| 관리자 | `/admin/…` (서버가 그리는 별도 화면) | — |
 
 ★ 의도적 취약점이 있는 곳. 예전 주소(`/api/login`, `/api/guest-ticket` 등)와 `/#book` 같은 해시 주소도
 당분간 받아 줍니다(API 는 로그에 `legacy=1`). 표는 `lib/pages.php` 의 `HB_API_LEGACY`.

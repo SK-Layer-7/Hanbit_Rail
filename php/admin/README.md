@@ -59,10 +59,10 @@ static/admin.css   관리자 전용 스타일
 
 ## 남은 일
 
-- [ ] 각 페이지의 `TODO` 채우기 (문의 답변은 `api/staff.php`의 쿼리를 옮기면 됩니다)
+- [x] 각 페이지의 `TODO` 채우기
 - [x] **공지·FAQ·유실물·여행상품을 일반 사이트에 반영**: `api/content.php`가 DB를 읽어 내려주고, SPA가 해당 화면을 열 때 그 API를 부릅니다.
 - [ ] DB 변경 확정 후 적용: [`../db/migrations/002_admin_draft.sql`](../db/migrations/002_admin_draft.sql) (이용 정지 상태, 작업 기록 테이블)
-- [ ] 관리자 페이지가 완성되면 SPA의 직원 화면 제거: `hanbit_index.html`의 `staff-voc` 화면·`isStaff` 메뉴, `api/staff.php`
+- [x] SPA의 직원 화면 제거: `hanbit_index.html`의 `staff-voc` 화면·`isStaff` 메뉴, `api/staff.php`, `/mypage/staff-voc` 주소
 - [ ] WAF / pfSense에서 `/admin` 경로를 내부 관리 대역에서만 열지 결정
 
 ## 배포 메모

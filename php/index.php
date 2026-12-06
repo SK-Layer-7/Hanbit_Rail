@@ -7,7 +7,7 @@
 //                       어느 화면을 그릴지는 주소를 보고 화면 쪽 JS 가 정한다.
 //   - '/static/...'  → 정적파일(css/js/img/font)
 //   - '/admin...'    → 관리자 페이지(admin/bootstrap.php, 직원 전용)
-//   - '/api/<분류>/...' → JSON API (auth·member·ticket·guest·customer·content·staff)
+//   - '/api/<분류>/...' → JSON API (auth·member·ticket·guest·customer·content)
 //   - 그 외          → 404
 // 서브경로(/hanbit) 배포를 위해 베이스경로를 자동 감지해 화면에 알려준다(window.HB.base).
 // =====================================================================
@@ -130,7 +130,6 @@ if ($page !== null) {
     require_once $APP_DIR . '/api/reservations.php';
     require_once $APP_DIR . '/api/cart.php';
     require_once $APP_DIR . '/api/forms.php';
-    require_once $APP_DIR . '/api/staff.php';
     require_once $APP_DIR . '/api/mileage.php';
     require_once $APP_DIR . '/api/content.php';         // 공지·FAQ·유실물·여행상품 공개 조회
     $apiPath = substr($reqPath, strlen('/api'));        // 예: "/auth/login", "/member/me/password"
