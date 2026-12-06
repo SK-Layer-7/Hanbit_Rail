@@ -3,10 +3,15 @@ $pages = $pages ?? 1;
 $pageUrl = static fn(int $n): string => admin_url('/members') . '?' . http_build_query(
     ['q' => $filter['q'], 'status' => $filter['status'], 'role' => $filter['role'], 'page' => $n]);
 $filtered = $filter['q'] !== '' || $filter['status'] !== '' || $filter['role'] !== '';
-$roleUrl = static fn(string $role): string => admin_url('/members') . ($role === '' ? '' : '?' . http_build_query(['role' => $role]));
+// 요약 버튼: 권한만 바꾸고 검색어·상태는 그대로 둔다.
+$roleUrl = static function (string $role) use ($filter): string {
+    $query = array_filter(['q' => $filter['q'], 'status' => $filter['status'], 'role' => $role],
+        static fn($v) => $v !== '');
+    return admin_url('/members') . ($query ? '?' . http_build_query($query) : '');
+};
 ?>
 <div class="summary">
-  <a href="<?= admin_e($roleUrl('')) ?>"<?= !$filtered ? ' class="on"' : '' ?>><span>전체 회원</span><strong><?= admin_e(number_format($summary['all'])) ?></strong>명</a>
+  <a href="<?= admin_e($roleUrl('')) ?>"<?= $filter['role'] === '' ? ' class="on"' : '' ?>><span>전체 회원</span><strong><?= admin_e(number_format($summary['all'])) ?></strong>명</a>
   <a href="<?= admin_e($roleUrl('MEMBER')) ?>"<?= $filter['role'] === 'MEMBER' ? ' class="on"' : '' ?>><span>일반 회원</span><strong><?= admin_e(number_format($summary['member'])) ?></strong>명</a>
   <a href="<?= admin_e($roleUrl('STAFF')) ?>"<?= $filter['role'] === 'STAFF' ? ' class="on"' : '' ?>><span>직원</span><strong><?= admin_e(number_format($summary['staff'])) ?></strong>명</a>
 </div>
@@ -19,12 +24,8 @@ $roleUrl = static fn(string $role): string => admin_url('/members') . ($role ===
     <option value="<?= admin_e($value) ?>"<?= $filter['status'] === $value ? ' selected' : '' ?>><?= admin_e($label) ?></option>
 <?php endforeach; ?>
   </select>
-  <select name="role">
-    <option value="">권한 전체</option>
-<?php foreach (['MEMBER' => '일반 회원', 'STAFF' => '직원'] as $value => $label): ?>
-    <option value="<?= admin_e($value) ?>"<?= $filter['role'] === $value ? ' selected' : '' ?>><?= admin_e($label) ?></option>
-<?php endforeach; ?>
-  </select>
+  <?php // 권한은 위의 요약 버튼으로 고른다. 검색해도 고른 권한이 유지되게 숨은 값으로 넘긴다. ?>
+  <input type="hidden" name="role" value="<?= admin_e($filter['role']) ?>">
   <button class="btn">검색</button>
 </form>
 

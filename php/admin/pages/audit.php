@@ -9,7 +9,7 @@
 // =====================================================================
 declare(strict_types=1);
 
-const ADMIN_AUDIT_PAGE_SIZE = 30;
+const ADMIN_AUDIT_PAGE_SIZE = 15;
 
 /** 작업 이름 → 화면 표시. 표에 없는 값은 원래 이름 그대로 보여 준다. */
 const ADMIN_AUDIT_ACTIONS = [

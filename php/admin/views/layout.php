@@ -48,6 +48,20 @@ $flash = admin_flash_take();
 <?php require $viewFile; ?>
   </main>
 </div>
+<script>
+// 페이지 번호를 눌러 옮겨도 보고 있던 화면 위치를 유지한다.
+(function () {
+  var KEY = 'admin_scroll';
+  try {
+    var y = sessionStorage.getItem(KEY);
+    if (y !== null) { sessionStorage.removeItem(KEY); window.scrollTo(0, parseInt(y, 10) || 0); }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('.pager a') : null;
+      if (a) sessionStorage.setItem(KEY, String(window.scrollY));
+    });
+  } catch (err) {}
+})();
+</script>
 </body>
 <?php endif; ?>
 </html>

@@ -10,7 +10,7 @@
 // =====================================================================
 declare(strict_types=1);
 
-const ADMIN_MEMBER_PAGE_SIZE = 20;
+const ADMIN_MEMBER_PAGE_SIZE = 10;
 const ADMIN_RE_MEMBER_ID = '/^[a-z0-9]{4,16}$/';
 const ADMIN_MEMBER_STATUSES = ['ACTIVE', 'WITHDRAWN', 'SUSPENDED'];
 const ADMIN_MEMBER_ROLES = ['MEMBER', 'STAFF'];
