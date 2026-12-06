@@ -19,7 +19,7 @@ const ADMIN_AUDIT_ACTIONS = [
     'notice.create' => '공지 등록',
     'notice.update' => '공지 수정',
     'notice.delete' => '공지 삭제',
-    'content.save'  => '페이지 내용 저장',
+    'content.save'  => '콘텐츠 저장',
 ];
 
 /** 대상 → 관리자 화면 주소(없으면 null). 삭제된 공지처럼 열 수 없는 대상은 링크를 걸지 않는다. */

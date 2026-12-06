@@ -1,4 +1,4 @@
-<?php // 페이지 내용 — 종류 고르기. 변수: $types(ADMIN_CONTENT_TYPES) ?>
+<?php // 콘텐츠 관리 — 종류 고르기. 변수: $types(ADMIN_CONTENT_TYPES) ?>
 <div class="cards">
 <?php foreach ($types as $key => $meta): ?>
   <a class="card stat" href="<?= admin_e(admin_url('/content/' . rawurlencode($key))) ?>">

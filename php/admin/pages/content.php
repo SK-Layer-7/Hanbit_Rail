@@ -1,6 +1,6 @@
 <?php
 // =====================================================================
-// admin/pages/content.php — 페이지 내용 수정 (FAQ / 유실물 / 여행상품)
+// admin/pages/content.php — 콘텐츠 관리 (FAQ / 유실물 / 여행상품)
 //
 // 일반 사이트의 '자주 묻는 질문 / 유실물 / 여행상품' 화면 내용.
 // 일반 사이트는 이 표들을 GET /api/content/faqs|lost|travel (api/content.php)로
@@ -24,7 +24,7 @@ const ADMIN_LOST_CATS = ['지갑', '휴대폰', '가방', '우산', '의류', '�
 
 function admin_page_content_home(array $p, ?array $staff): void {
     admin_render('content_home', [
-        'title' => '페이지 내용', 'active' => 'content', 'staff' => $staff,
+        'title' => '콘텐츠 관리', 'active' => 'content', 'staff' => $staff,
         'types' => ADMIN_CONTENT_TYPES,
     ]);
 }

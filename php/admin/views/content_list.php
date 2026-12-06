@@ -1,5 +1,5 @@
 <?php
-// 페이지 내용 — 한 종류의 목록/편집.
+// 콘텐츠 관리 — 한 종류의 목록/편집.
 // 변수: $type(faqs/lost/travel), $meta(label/table/key), $items(행 배열), $extra(cats/stations 등)
 $cats = $extra['cats'] ?? [];
 $stations = $extra['stations'] ?? [];
@@ -57,7 +57,7 @@ $fields = static function (string $type, ?array $row) use ($cats, $stations): vo
     }
 };
 ?>
-<p><a href="<?= admin_e(admin_url('/content')) ?>">← 종류 선택으로</a></p>
+<p class="crumbs"><a class="back" href="<?= admin_e(admin_url('/content')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>목록으로</a></p>
 
 <section class="card">
   <h2><?= admin_e($meta['label']) ?> <small><?= admin_e($meta['table']) ?></small></h2>

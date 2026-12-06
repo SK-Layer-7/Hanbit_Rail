@@ -40,7 +40,7 @@ return [
     ['POST', '/notices/{id}',         'notices',   'admin_page_notice_update'],
     ['POST', '/notices/{id}/delete',  'notices',   'admin_page_notice_delete'],
 
-    // ---- 페이지 내용 (FAQ / 유실물 / 여행상품) ----
+    // ---- 콘텐츠 관리 (FAQ / 유실물 / 여행상품) ----
     ['GET',  '/content',              'content',   'admin_page_content_home'],
     ['GET',  '/content/{type}',       'content',   'admin_page_content_list'],
     ['POST', '/content/{type}/{id}',  'content',   'admin_page_content_save'],

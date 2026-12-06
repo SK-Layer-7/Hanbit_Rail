@@ -13,7 +13,7 @@ const ADMIN_MENU = [
     'voc'       => ['문의 답변',   '/voc'],
     'members'   => ['회원 관리',   '/members'],
     'notices'   => ['공지사항',    '/notices'],
-    'content'   => ['페이지 내용', '/content'],
+    'content'   => ['콘텐츠 관리', '/content'],
     'audit'     => ['작업 기록',   '/audit'],
 ];
 
