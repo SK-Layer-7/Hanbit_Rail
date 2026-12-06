@@ -840,6 +840,8 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
    await loadMine(id);draw();modal('접수되었어요',`<p>접수번호 <b>${esc(j.data.no)}</b></p><p class="mute">${F0.lookup?'접수번호로 처리 상태를 조회할 수 있어요. ':''}실습 환경에서는 실제 답변이 발송되지 않아요.</p>`)})()}});
 addEventListener('pagehide',save);
 addEventListener('pageshow',e=>{if(e.persisted){S=SS.get('hb_s',{});S.legs=S.legs||[];(async()=>{await loadMe();route()})()}});
+/* 사이트를 보던 중에 주소창에서 예전 주소(/#reserved)로 바꿔도 새 주소로 넘긴다. */
+addEventListener('hashchange',()=>{const h=location.hash.slice(1),hv=h.split('/')[0];if(h&&(hv==='home'||PG[hv])){save();location.replace(U(h))}});
 buildNav();fixLinks(document.body);
 {const t=S._t;S._t=null;if(t&&Date.now()-t[1]<4000)setTimeout(()=>toast(t[0],1),300)}
 (async()=>{await loadMe();route()})();
