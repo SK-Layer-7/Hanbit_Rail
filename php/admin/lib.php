@@ -14,6 +14,7 @@ const ADMIN_MENU = [
     'members'   => ['회원 관리',   '/members'],
     'notices'   => ['공지사항',    '/notices'],
     'content'   => ['페이지 내용', '/content'],
+    'audit'     => ['작업 기록',   '/audit'],
 ];
 
 // ---- URL --------------------------------------------------------------

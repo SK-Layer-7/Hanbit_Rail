@@ -43,4 +43,7 @@ return [
     ['GET',  '/content',              'content',   'admin_page_content_home'],
     ['GET',  '/content/{type}',       'content',   'admin_page_content_list'],
     ['POST', '/content/{type}/{id}',  'content',   'admin_page_content_save'],
+
+    // ---- 작업 기록 (hb_admin_audit, 읽기 전용) ----
+    ['GET',  '/audit',                'audit',     'admin_page_audit_list'],
 ];

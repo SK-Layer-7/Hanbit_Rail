@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS hb_admin_audit (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 3) 공지: 작성자 / 수정 시각 -------------------------------------------
---    자리만 만든다. 관리자 공지 화면은 아직 이 두 컬럼을 쓰지 않는다.
+--    author_id = 처음 등록한 직원, updated_at = 마지막 수정 시각(admin/pages/notices.php 가 채운다).
 ALTER TABLE hb_notices
     ADD COLUMN IF NOT EXISTS author_id  VARCHAR(16) NULL,
     ADD COLUMN IF NOT EXISTS updated_at DATETIME    NULL;
