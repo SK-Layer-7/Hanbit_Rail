@@ -105,9 +105,8 @@ function admin_dt(?string $v): ?string {
 }
 
 /**
- * 번호식 페이지 이동. 10쪽씩 묶어 보여 준다:  « ‹ 11 12 … 20 › »
- *   ‹ ›  한 쪽 앞/뒤
- *   « »  10쪽 앞/뒤 (끝을 넘으면 첫 쪽/마지막 쪽으로)
+ * 번호식 페이지 이동. 10쪽씩 묶어 보여 준다:  « 11 12 … 20 »
+ *   « »  10쪽 앞/뒤 (끝을 넘으면 첫 쪽/마지막 쪽으로). 한 쪽씩은 번호를 눌러 옮긴다.
  * $url 은 쪽 번호를 받아 그 쪽의 주소를 돌려주는 함수. 한 쪽뿐이면 아무것도 그리지 않는다.
  */
 function admin_pager(int $page, int $pages, callable $url): string {
@@ -122,19 +121,17 @@ function admin_pager(int $page, int $pages, callable $url): string {
         if (!$enabled) {
             return '<span class="off" aria-hidden="true">' . $mark . '</span>';
         }
-        return '<a href="' . admin_e($url($to)) . '" title="' . admin_e($label) . '" aria-label="'
-            . admin_e($label) . '">' . $mark . '</a>';
+        // 마우스를 올려도 말풍선이 뜨지 않게 title 은 달지 않는다(화면 낭독기용 aria-label 만).
+        return '<a href="' . admin_e($url($to)) . '" aria-label="' . admin_e($label) . '">' . $mark . '</a>';
     };
 
     $out = '<nav class="pager" aria-label="페이지 이동">';
     $out .= $step(max(1, $page - 10), '&laquo;', '10쪽 앞으로', $page > 1);
-    $out .= $step($page - 1, '&lsaquo;', '이전 쪽', $page > 1);
     for ($n = $start; $n <= $end; $n++) {
         $out .= $n === $page
             ? '<span class="on" aria-current="page">' . $n . '</span>'
             : '<a href="' . admin_e($url($n)) . '">' . $n . '</a>';
     }
-    $out .= $step($page + 1, '&rsaquo;', '다음 쪽', $page < $pages);
     $out .= $step(min($pages, $page + 10), '&raquo;', '10쪽 뒤로', $page < $pages);
     $out .= '<span class="total">' . $page . ' / ' . $pages . '쪽</span></nav>';
     return $out;

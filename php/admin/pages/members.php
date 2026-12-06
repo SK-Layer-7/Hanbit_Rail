@@ -58,8 +58,15 @@ function admin_page_member_list(array $p, ?array $staff): void {
         . $where . " ORDER BY created_at DESC, member_id LIMIT $limit OFFSET $offset",
         $params, true);
 
+    // 화면 위쪽 요약: 검색 조건과 무관한 전체 회원 수(일반 회원 / 직원).
+    $sum = execute_query(
+        "SELECT COUNT(*) a, COALESCE(SUM(role='STAFF'),0) s FROM hb_members", [], true, true);
+    $summary = ['all' => (int) $sum['a'], 'staff' => (int) $sum['s'],
+        'member' => (int) $sum['a'] - (int) $sum['s']];
+
     admin_render('members_list', [
         'title' => '회원 관리', 'active' => 'members', 'staff' => $staff,
+        'summary' => $summary,
         'filter' => $filter, 'items' => $items, 'total' => $total, 'pages' => $pages,
     ]);
 }

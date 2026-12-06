@@ -1,8 +1,16 @@
-<?php // 회원 검색. 변수: $filter(q/status/role/page), $items(행 배열), $total, $pages
+<?php // 회원 검색. 변수: $filter(q/status/role/page), $items(행 배열), $total, $pages, $summary(all/member/staff)
 $pages = $pages ?? 1;
 $pageUrl = static fn(int $n): string => admin_url('/members') . '?' . http_build_query(
     ['q' => $filter['q'], 'status' => $filter['status'], 'role' => $filter['role'], 'page' => $n]);
+$filtered = $filter['q'] !== '' || $filter['status'] !== '' || $filter['role'] !== '';
+$roleUrl = static fn(string $role): string => admin_url('/members') . ($role === '' ? '' : '?' . http_build_query(['role' => $role]));
 ?>
+<div class="summary">
+  <a href="<?= admin_e($roleUrl('')) ?>"<?= !$filtered ? ' class="on"' : '' ?>><span>전체 회원</span><strong><?= admin_e(number_format($summary['all'])) ?></strong>명</a>
+  <a href="<?= admin_e($roleUrl('MEMBER')) ?>"<?= $filter['role'] === 'MEMBER' ? ' class="on"' : '' ?>><span>일반 회원</span><strong><?= admin_e(number_format($summary['member'])) ?></strong>명</a>
+  <a href="<?= admin_e($roleUrl('STAFF')) ?>"<?= $filter['role'] === 'STAFF' ? ' class="on"' : '' ?>><span>직원</span><strong><?= admin_e(number_format($summary['staff'])) ?></strong>명</a>
+</div>
+
 <form class="filters" method="get" action="<?= admin_e(admin_url('/members')) ?>">
   <input name="q" value="<?= admin_e($filter['q']) ?>" placeholder="아이디, 이름, 휴대폰, 이메일" maxlength="50">
   <select name="status">
@@ -20,6 +28,10 @@ $pageUrl = static fn(int $n): string => admin_url('/members') . '?' . http_build
   <button class="btn">검색</button>
 </form>
 
+<?php if ($filtered): ?>
+<p class="muted count">검색 결과 <?= admin_e(number_format($total ?? 0)) ?>명</p>
+<?php endif; ?>
+
 <table class="list">
   <thead>
     <tr><th>아이디</th><th>이름</th><th>휴대폰</th><th>이메일</th><th>가입일</th><th>상태</th><th>권한</th></tr>
@@ -36,14 +48,10 @@ $pageUrl = static fn(int $n): string => admin_url('/members') . '?' . http_build
       <td><?= admin_e($m['email']) ?></td>
       <td><?= admin_e($m['joined_on']) ?></td>
       <td><span class="badge <?= ['ACTIVE' => 'done', 'SUSPENDED' => 'off'][$m['status']] ?? '' ?>"><?= admin_e(['ACTIVE' => '이용 중', 'SUSPENDED' => '이용 정지', 'WITHDRAWN' => '탈퇴'][$m['status']] ?? $m['status']) ?></span></td>
-      <td><?= admin_e($m['role']) ?></td>
+      <td><?= $m['role'] === 'STAFF' ? '<span class="badge kind">직원</span>' : '일반 회원' ?></td>
     </tr>
 <?php endforeach; ?>
   </tbody>
 </table>
-
-<?php if (($total ?? 0) > 0): ?>
-<p class="muted">전체 <?= admin_e($total) ?>명</p>
-<?php endif; ?>
 
 <?= admin_pager($filter['page'], $pages, $pageUrl) ?>
