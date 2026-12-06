@@ -210,6 +210,17 @@ table.t-audit th:nth-child(2) { width: 12%; }
 table.t-audit th:nth-child(3) { width: 17%; }
 table.t-audit th:nth-child(4) { width: 16%; }
 table.t-audit th:nth-child(6) { width: 140px; }
+table.t-faqs th:nth-child(1) { width: 80px; }
+table.t-faqs th:nth-child(2) { width: 110px; }
+table.t-lost th:nth-child(1) { width: 120px; }
+table.t-lost th:nth-child(2) { width: 110px; }
+table.t-lost th:nth-child(4) { width: 18%; }
+table.t-lost th:nth-child(5) { width: 140px; }
+table.t-travel th:nth-child(1) { width: 80px; }
+table.t-travel th:nth-child(3) { width: 20%; }
+table.t-travel th:nth-child(4) { width: 110px; }
+table.t-travel th:nth-child(5) { width: 130px; }
+table.t-travel th:nth-child(6) { width: 90px; }
 table.list td small { display: block; color: var(--muted); font-size: 12px; }
 table.list td.main a { font-weight: 600; }
 table.list tbody tr:hover td { background: #fafbfd; }
@@ -223,7 +234,10 @@ a.back { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
 .btn.add { display: inline-flex; align-items: center; gap: 6px; }
 .btn.add .ico { width: 14px; height: 14px; flex: none; }
 .card.narrow { max-width: 640px; }
-.card.narrow input[type=checkbox] { display: inline-block; width: auto; margin: 0 0 0 6px; vertical-align: middle; }
+label.check { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
+label.check input { width: auto; margin: 0; }
+.card.narrow .form-foot { justify-content: flex-start; gap: 8px; margin-top: 4px; }
+.card.narrow textarea { margin-bottom: 0; }
 a.back .ico { width: 14px; height: 14px; flex: none; }
 a.back:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; box-shadow: 0 2px 4px rgba(24, 33, 45, .10), 0 4px 10px rgba(24, 33, 45, .08); transform: translateY(-1px); }
 .voc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }

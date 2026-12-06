@@ -20,6 +20,7 @@ const ADMIN_AUDIT_ACTIONS = [
     'notice.update' => '공지 수정',
     'notice.delete' => '공지 삭제',
     'content.save'  => '콘텐츠 저장',
+    'content.delete' => '콘텐츠 삭제',
 ];
 
 /** 대상 → 관리자 화면 주소(없으면 null). 삭제된 공지처럼 열 수 없는 대상은 링크를 걸지 않는다. */
@@ -34,7 +35,9 @@ function admin_audit_target_path(string $action, string $type, string $id): ?str
         case 'faqs':
         case 'lost':
         case 'travel':
-            return '/content/' . rawurlencode($type);
+            return $action === 'content.delete'
+                ? '/content/' . rawurlencode($type)
+                : '/content/' . rawurlencode($type) . '/' . rawurlencode($id);
         default:
             return null;
     }
