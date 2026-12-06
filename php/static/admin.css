@@ -219,10 +219,11 @@ a.back:hover { border-color: var(--accent); color: var(--accent); text-decoratio
 dl.meta { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 dl.meta div { display: flex; gap: 8px; }
 /* 입력이 들어가는 항목 표(회원 관리의 상태·권한): 이름과 선택 상자를 한 줄씩 */
-dl.kv.form { align-items: center; row-gap: 10px; }
+dl.kv.form { align-items: center; row-gap: 10px; margin-top: 18px; }
 dl.kv.form label { display: inline; margin: 0; font-size: inherit; }
 dl.kv.form select { width: 200px; margin: 0; }
-.form-foot.end { justify-content: flex-end; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+/* 저장 버튼: 선택 상자와 같은 세로 줄(항목 이름 칸 90px + 간격 12px 만큼 들여쓰기) */
+.form-foot.start { justify-content: flex-start; margin-top: 16px; padding-left: 102px; }
 dl.meta dt { color: var(--muted); }
 dl.meta dd { margin: 0; }
 .msg { max-width: 760px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; background: #f8f9fb; }

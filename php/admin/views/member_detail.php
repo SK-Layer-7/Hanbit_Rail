@@ -36,7 +36,7 @@ $resBadge = ['발권완료' => 'done', '결제대기' => 'wait'];
         </select>
       </dd>
     </dl>
-    <div class="form-foot end"><button class="btn">변경 저장</button></div>
+    <div class="form-foot start"><button class="btn">변경 저장</button></div>
   </form>
 </section>
 
