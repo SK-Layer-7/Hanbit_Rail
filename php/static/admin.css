@@ -13,6 +13,8 @@
   --warn-line: #e6c75a;
 }
 * { box-sizing: border-box; }
+/* 세로 스크롤 막대 자리를 항상 잡아 둔다(내용이 짧은 쪽에서 막대가 사라지며 화면 폭이 바뀌는 것 방지) */
+html { overflow-y: scroll; }
 body {
   margin: 0;
   min-height: 100vh;
