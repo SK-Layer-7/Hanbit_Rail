@@ -170,6 +170,9 @@ table{width:100%;border-collapse:collapse;font-size:15px;border-top:2px solid va
 .narrow{max-width:480px;margin:0 auto}
 details.q{border-bottom:1px solid var(--line)}details.q summary{display:flex;gap:12px;align-items:center;padding:15px 4px;cursor:pointer;list-style:none;min-height:44px}details.q summary::-webkit-details-marker{display:none}
 details.q summary .t{flex:1}details.q[open] summary .t{color:var(--hi);font-weight:700}details.q .a{padding:4px 4px 18px;color:var(--mute)}
+details.vc{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px;overflow:hidden}details.vc summary{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;list-style:none;min-height:44px}details.vc summary::-webkit-details-marker{display:none}details.vc summary:hover{background:var(--soft)}
+.vc .vh{min-width:0}.vc .vh b{display:block;overflow-wrap:anywhere}.vc .vh small{display:block;margin-top:2px}.vc .vb{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.vm{max-width:640px;border-radius:12px;padding:10px 14px;margin-top:12px;background:var(--soft)}.vm small{display:block;font-weight:700;color:var(--mute);margin-bottom:4px}.vm p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.vm.re{margin-left:auto;background:var(--sel)}.vm.re small{color:var(--hi)}.vw{margin:12px 0 0}
 .line{margin-bottom:22px}.line h4{display:flex;align-items:center;gap:8px;margin-bottom:10px}.line h4 i{width:14px;height:14px;border-radius:50%}
 .track{display:flex;flex-wrap:wrap;gap:14px 0;position:relative}.track a{position:relative;padding:22px 10px 0;font-size:14px;font-weight:500;min-width:76px;text-align:center}
 .track a::before{content:"";position:absolute;left:0;right:0;top:8px;height:5px;background:var(--lc)}.track a::after{content:"";position:absolute;left:50%;top:3px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:var(--card);border:3px solid var(--lc)}
@@ -505,8 +508,11 @@ V.home=()=>`<section class="hero"><div class="wrap hwrap">
 const discCard=p=>`<article>${art(p.k,p.c[0],p.c[1])}<div class="bd"><small class="mute">${p.s}</small><h3>${p.t}</h3><p>${p.d}</p><a class="btn ghost sm" href="#book">예매하러 가기</a></div></article>`;
 
 V.book=()=>`<div class="box" style="background:linear-gradient(90deg,#0b6fae,#078eb9);border:0;padding:20px">${bookForm('card')}</div>`+sec2('빠른 이용 안내',`<div class="cards">${[['reserved','예약승차권 조회·취소','예약만 해 둔 승차권을 결제하거나 취소해요.'],['myticket','승차권 확인','발권한 승차권을 확인해요.'],['refund','승차권 반환','발권한 승차권을 반환해요.'],['guest-ticket','비회원 승차권 확인','예약번호와 비밀번호로 확인해요.']].map(([h,t,d])=>`<a class="box" href="#${h}"><b>${t}</b><p class="mute" style="margin:6px 0 0">${d}</p></a>`).join('')}</div>`);
-const replyBox=(t,at,by)=>`<div class="note" style="white-space:pre-wrap"><b>한빛철도 답변</b>${at?` <span class="mute">· ${fmtDT(at)}${by?' · '+esc(by):''}</span>`:''}
-${esc(t)}</div>`;
+/* 접수 한 건을 카드로: 제목·상태를 한 줄로 보여 주고, 펼치면 내가 남긴 내용과 답변이 대화처럼 나온다.
+   o.reply=답변을 받는 양식(고객의 소리), o.open=펼친 채로, o.other=접수번호로 조회한 남의 건(본문·답변 없음) */
+const vocCard=(x,o)=>{o=o||{};const wait=o.reply&&!x.reply&&x.status!=='답변 완료';
+ const inner=`${x.body?`<div class="vm"><small>내가 남긴 내용</small><p>${esc(x.body)}</p></div>`:''}${x.reply?`<div class="vm re"><small>한빛철도 답변${x.repliedAt?' · '+fmtDT(x.repliedAt):''}</small><p>${esc(x.reply)}</p></div>`:o.reply?`<p class="mute vw">${x.status==='답변 완료'?'답변이 등록됐어요. 답변 내용은 접수한 본인만 볼 수 있어요.':o.other?'담당자가 확인하고 있어요.':'담당자가 확인하고 있어요. 답변이 등록되면 여기에 표시돼요.'}</p>`:''}`;
+ return `<details class="vc"${o.open?' open':''}><summary><span class="vh"><b>${esc(x.summary)}</b><small class="mute">${esc(x.no)} · ${fmtDT(x.at)}${x.kind?' · '+esc(x.kind):''}</small></span><span class="stt${wait?' w':''}">${wait?'답변 대기':esc(x.status)}</span></summary>${inner?`<div class="vb">${inner}</div>`:''}</details>`};
 const sec2=(h,b)=>`<div class="doc"><h3>${h}</h3>${b}</div>`;
 
 V['discount-items']=()=>`<p>철도회원이라면 누구나 쓸 수 있는 한빛철도 할인상품이에요. 예매할 때 조건에 맞으면 자동으로 적용돼요.</p><div class="dc" style="margin-top:16px">${DISC.map(discCard).join('')}</div>${note('할인상품은 실습용 예시이며, 이 사이트의 결제 금액에는 적용되지 않아요.')}`;
@@ -680,8 +686,8 @@ function formView(id){const F0=FORMS[id],mine=MINE[id]||[];
   return lab+`<input class="in" id="f-${f.n}" name="${f.n}" type="${{tel:'tel',acct:'text',number:'number',date:'date','datetime-local':'datetime-local',email:'email',file:'file'}[f.type]||'text'}"${f.ph?` placeholder="${f.ph}"`:''}${f.min!=null?` min="${f.min}"`:''}${f.max!=null?` max="${f.max}"`:''}${f.type==='tel'?' inputmode="tel" placeholder="010-0000-0000"':''}${f.type==='acct'?' inputmode="numeric"':''}>`};
  return `<p>${F0.intro}</p>${F0.pre||''}<form class="box" data-form="gen" data-id="${id}" novalidate style="margin-top:16px"><div class="two">${F0.f.map(f=>f.type==='textarea'?fld(f):`<div>${fld(f)}</div>`).join('')}</div>
  <label class="chk" style="margin-top:16px"><input type="checkbox" name="agree"><span>개인정보 수집·이용에 동의합니다. (필수)</span></label><div class="err" id="gerr" role="alert"></div><button class="btn">${F0.btn}</button><p class="demo">실습용 데모 양식이에요. 실제 개인정보나 계좌번호는 입력하지 마세요.</p></form>
- ${F0.lookup?`<div class="box"><h3>접수 내역 조회</h3><div class="row"><input class="in" id="vq" placeholder="접수번호 (예: V-12345)" style="max-width:260px" aria-label="접수번호"><button class="btn sm" data-act="vlook">조회</button></div><div id="vout" style="margin-top:12px"></div></div>`:''}
- ${mine.length?sec2('내 접수 내역',tbl(['접수번호','내용','접수일시','상태'],mine.map(x=>[esc(x.no),esc(x.summary)+(x.reply?replyBox(x.reply,x.repliedAt):''),fmtDT(x.at),esc(x.status)]))):''}`}
+ ${mine.length?sec2('내 접수 내역',mine.map((x,n)=>vocCard(x,{reply:!!F0.lookup,open:n===0})).join('')):''}
+ ${F0.lookup?`<div class="box"><h3>접수번호로 조회</h3><div class="row"><input class="in" id="vq" placeholder="접수번호 (예: V-12345)" style="max-width:260px" aria-label="접수번호"><button class="btn sm" data-act="vlook">조회</button></div><div id="vout" style="margin-top:12px"></div></div>`:''}`}
 
 /* ---------- 레이아웃 & 라우팅 ---------- */
 function page(id){const p=PG[id];const body=V[id]?V[id]():C[id]?`<div class="doc">${C[id]}</div>`:FORMS[id]?formView(id):'';
@@ -776,7 +782,7 @@ document.addEventListener('click',e=>{
  case 'smk':S.sm={cls:(S.sm&&S.sm.cls)||'일반',k:v};draw();break;
  case 'smcar':{const T=TT[(S.sm&&S.sm.k)||'HX'],c=T.cars.find(x=>x[0]===+v);if(c){S.sm={k:(S.sm&&S.sm.k)||'HX',car:c[0],cls:c[1]};draw()}break}
  case 'smc':{const k=(S.sm&&S.sm.k)||'HX';S.sm={k,cls:v,car:(TT[k].cars.find(c=>c[1]===v)||[])[0]};draw();break}
- case 'vlook':{(async()=>{const q=$('#vq').value.trim().toUpperCase(),j=await api('customer/forms/'+encodeURIComponent(q));$('#vout').innerHTML=j.ok?`<div class="kv"><span>접수번호</span><b>${esc(j.data.no)}</b></div><div class="kv"><span>제목</span><span>${esc(j.data.summary)}</span></div><div class="kv"><span>접수일시</span><span>${fmtDT(j.data.at)}</span></div><div class="kv"><span>처리 상태</span><span class="stt">${esc(j.data.status)}</span></div>${j.data.reply?replyBox(j.data.reply,j.data.repliedAt):''}`:'<p class="mute">해당 접수번호를 찾을 수 없어요.</p>'})();break}
+ case 'vlook':{(async()=>{const q=$('#vq').value.trim().toUpperCase(),j=await api('customer/forms/'+encodeURIComponent(q));$('#vout').innerHTML=j.ok?vocCard(j.data,{reply:1,open:1,other:!j.data.mine}):'<p class="mute">해당 접수번호를 찾을 수 없어요.</p>'})();break}
  case 'busbook':modal('공항버스 예매','<p>공항버스 예매는 연계 운송사 시스템에서 진행돼요.</p><p class="mute">실습 환경에서는 외부 연계가 준비되지 않았어요.</p>');break;
  case 'mb':{const f=MB[+v]&&MB[+v].fn;closeM();if(f)f();break}}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});

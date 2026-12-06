@@ -72,14 +72,21 @@ hb_route('GET', '/customer/forms/mine', function (): void {
     }
     [$clause, $params] = cart_owner_clause();   // 동일 소유자 판별(member 또는 session)
     $rows = execute_query(
-        'SELECT submission_no,summary,created_at,status,reply,replied_at FROM hb_form_submissions '
+        'SELECT submission_no,summary,data,created_at,status,reply,replied_at FROM hb_form_submissions '
         . 'WHERE form_id=? AND ' . $clause . ' ORDER BY created_at DESC',
         array_merge([$formId], $params), true);
-    $items = array_map(static fn($r) => [
-        'no' => $r['submission_no'], 'summary' => $r['summary'],
-        'at' => hb_iso($r['created_at']), 'status' => $r['status'],
-        'reply' => $r['reply'], 'repliedAt' => hb_iso($r['replied_at']),
-    ], $rows);
+    // kind/body 는 접수한 본인이 쓴 내용이라 본인 목록에는 그대로 돌려준다(고객의 소리 화면이 문의와 답변을 함께 보여 준다).
+    $items = array_map(static function ($r) {
+        $dd = is_string($r['data']) ? json_decode($r['data'], true) : $r['data'];
+        $dd = is_array($dd) ? $dd : [];
+        return [
+            'no' => $r['submission_no'], 'summary' => $r['summary'],
+            'kind' => is_string($dd['kind'] ?? null) ? $dd['kind'] : null,
+            'body' => is_string($dd['body'] ?? null) ? $dd['body'] : null,
+            'at' => hb_iso($r['created_at']), 'status' => $r['status'],
+            'reply' => $r['reply'], 'repliedAt' => hb_iso($r['replied_at']),
+        ];
+    }, $rows);
     ok(['items' => $items]);
 });
 
@@ -93,12 +100,13 @@ hb_route('GET', '/customer/forms/{no}', function (array $p): void {
         return;
     }
     $out = ['no' => $r['submission_no'], 'summary' => $r['summary'],
-            'at' => hb_iso($r['created_at']), 'status' => $r['status']];
+            'at' => hb_iso($r['created_at']), 'status' => $r['status'], 'mine' => false];
     // 답변 본문은 접수한 본인에게만. 접수번호만 아는 제3자에게는 상태까지만.
     $mid = current_member();
     $sid = $_SESSION['sid'] ?? null;
     $mine = ($mid && $r['member_id'] === $mid)
         || (!$r['member_id'] && $sid && $r['session_key'] === $sid);
+    $out['mine'] = (bool) $mine;
     if ($mine && $r['reply']) {
         $out['reply'] = $r['reply'];
         $out['repliedAt'] = hb_iso($r['replied_at']);
