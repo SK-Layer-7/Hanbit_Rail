@@ -3,37 +3,34 @@
 SK Shieldus 루키즈 34기 1조(**Team LAYER 7**) 보안관제 최종 프로젝트의 가상 철도 예매 서비스와
 관제 인프라 설정을 모아 둔 저장소입니다. 실제 코레일과 무관한 **가상 브랜드**입니다.
 
-> 이 저장소는 "현재 서버에 실제로 올라가 있는 것"을 기준으로 정리합니다.
-> WAS 코드는 운영 서버(`was-server:/opt/hanbit`)의 배포본을 그대로 담았습니다.
+> **지금 운영 중인 것은 PHP 판(`php/`)입니다.** Apache + PHP + MariaDB(APM) 구성이며,
+> 예전 Flask + PostgreSQL 판은 2026-12-03에 서버에서 내렸습니다. `was/`와 루트의 `db/`는
+> 그 Flask 판의 기록으로만 남아 있고 어디에도 배포되어 있지 않습니다.
 
 ---
 
 ## 저장소 구조 (모노레포)
 
-컴포넌트는 **브랜치가 아니라 폴더**로 나눕니다. WAF/DB가 서로 머지될 일이 없으므로 폴더로 두어야
-한 번 체크아웃으로 전체 시스템을 볼 수 있습니다. 브랜치는 작업 흐름(main/dev)에만 씁니다.
+컴포넌트는 **브랜치가 아니라 폴더**로 나눕니다. 브랜치는 작업 흐름(main/dev)에만 씁니다.
 
 ```
 Hanbit_Rail/
-├─ was/        애플리케이션 (Flask) — 운영 배포본
-│  ├─ app.py                메인 서버 (라우팅·API·세션)
-│  ├─ database.py           DB 접속/쿼리 레이어
-│  ├─ hanbit_index.html     SPA 단일 페이지 (해시 라우팅)
-│  ├─ static/               폰트·favicon·로고
-│  └─ deploy/               systemd 유닛(hanbit.service), 컷오버 런북
-├─ db/         PostgreSQL 스키마·시드 (적용 기준 파일)
-│  ├─ schema.sql            테이블 16 / 인덱스 / 기초 데이터
-│  ├─ migrations/           적용 순서대로 번호를 붙인 변경 SQL
-│  └─ seed/                 유실물 등 시드 데이터
-├─ docs/       인계·세션 문서·로그 예시, 명세서 원본(docx)
-├─ waf/         ModSecurity(Apache) 설정·룰   ← 담당자 작성 예정
-├─ ids/         Snort/Suricata·Security Onion ← 담당자 작성 예정
-├─ network/     pfSense 방화벽·라우팅 설정     ← 담당자 작성 예정
-└─ splunk/      inputs/props/transforms       ← 담당자 작성 예정
+├─ php/        애플리케이션 (PHP 판) — 운영 중. 자세한 내용은 php/README.md
+│  ├─ index.php             단일 진입점(라우팅·세션·접근 로그)
+│  ├─ hanbit_index.html     일반 사이트 화면 파일
+│  ├─ api/                  JSON API (/api/<분류>/…)
+│  ├─ admin/                관리자 페이지 (/admin/…, 서버가 그리는 화면)
+│  ├─ lib/                  공통 코드, 화면 주소 표(pages.php)
+│  ├─ db/                   MariaDB 스키마·기초 데이터·변경 SQL
+│  └─ deploy/               was-server 설치 스크립트, Apache 설정, 기능 점검 스크립트
+├─ docs/       인계·세션 문서, 로그 예시, 명세서 원본(docx)
+├─ waf/        ModSecurity(Apache) 설정·룰   ← 담당자 작성 예정
+├─ ids/        Snort/Suricata·Security Onion ← 담당자 작성 예정
+├─ network/    pfSense 방화벽·라우팅 설정     ← 담당자 작성 예정
+├─ splunk/     inputs/props/transforms       ← 담당자 작성 예정
+├─ was/        [기록용] Flask 판 애플리케이션. 운영하지 않음
+└─ db/         [기록용] PostgreSQL 판 스키마·시드. MariaDB에는 적용하지 않음
 ```
-
-현재 올라간 것은 **애플리케이션 + DB + 문서**입니다.
-`waf/ids/network/splunk`는 각 담당자가 서버 설정을 추출해 채워 주세요(각 폴더 README 참고).
 
 ---
 
@@ -46,7 +43,9 @@ Hanbit_Rail/
 | `feat/<요약>` · `fix/<요약>` · `docs/<요약>` · `chore/<요약>` | 작업 단위 단기 브랜치 |
 
 1. `dev`에서 작업 브랜치를 딴다 → 2. 작업·커밋 → 3. `dev`로 **PR** → 4. 리뷰 후 병합 →
-5. 안정화되면 `dev` → `main` PR. (팀의 `Backend` 저장소와 동일한 방식)
+5. 안정화되면 `dev` → `main` PR.
+
+`dev`에 합쳐진 작업 브랜치에는 더 커밋하지 않습니다. 이어서 할 일이 생기면 `dev`에서 새로 땁니다.
 
 ---
 
@@ -54,46 +53,61 @@ Hanbit_Rail/
 
 ```
 Kali(공격) → pfSense(방화벽+Snort IPS) → web-waf(Apache+ModSecurity+CRS)
-           → was-server(Flask :5000) → db-server(PostgreSQL)
+           → was-server(Apache+PHP :5000) → db-server(MariaDB :3306)
 관제: Security Onion(Suricata IDS) · Splunk(수집/분석)
 ```
 
 | 구분 | 호스트 | 비고 |
 | --- | --- | --- |
-| WAF | web-waf `10.0.10.10` | Apache + ModSecurity + OWASP CRS 3.3.5 + 팀 커스텀 `RAIL` 룰 |
-| WAS | was-server `10.0.30.10` | Flask(Werkzeug) `:5000` |
-| DB | db-server `10.0.20.10` | PostgreSQL 16, DB `hanbit` / 계정 `hanbit_app`. SSH 닫힘(ESXi 콘솔) |
+| WAF | web-waf `10.0.10.10` | Apache + ModSecurity + OWASP CRS 3.3.5 + 팀 커스텀 `RAIL` 룰. `10.0.30.10:5000`으로 넘김 |
+| WAS | was-server `10.0.30.10` | Apache 2.4 + PHP 8.3, 포트 `5000`. 소스 `/var/www/hanbit`, 로그 `/var/log/hanbit/` |
+| DB | db-server `10.0.20.10` | MariaDB 10.11, DB `hanbit` / 계정 `hanbit_app`(was-server에서만 접속, CRUD 권한만) |
 | IDS | Security Onion `10.0.200.200` | Suricata |
 | 수집 | Splunk `10.0.200.201` | app/db/ids/network/web 인덱스 |
 
-자세한 내용은 [`docs/한빛철도_세션시작_문서.md`](docs/한빛철도_세션시작_문서.md),
-[`docs/한빛철도_DB_적용결과_인계.md`](docs/한빛철도_DB_적용결과_인계.md) 참고.
+관련 문서:
+
+- [`php/README.md`](php/README.md) — PHP 판 설치, 구조, URL 표
+- [`php/deploy/README.md`](php/deploy/README.md) — was-server에 올리는 방법
+- [`php/admin/README.md`](php/admin/README.md) — 관리자 페이지
+- [`docs/한빛철도_MariaDB_전환_요청.md`](docs/한빛철도_MariaDB_전환_요청.md) — MariaDB 전환 기록, DB 접속 확인 방법
+
+`docs/한빛철도_세션시작_문서.md`와 `docs/한빛철도_DB_적용결과_인계.md`는 Flask + PostgreSQL 판 시절의
+문서입니다. 배경을 볼 때만 참고하세요.
 
 ---
 
-## WAS 실행 (참고)
+## 실행과 배포
 
-운영 서버에서는 `systemd`(`was/deploy/hanbit.service`)로 구동합니다.
+was-server에 올리는 방법은 [`php/deploy/README.md`](php/deploy/README.md)에 있습니다. 요약하면:
 
 ```bash
-cd was
-python3 -m venv venv && . venv/bin/activate
-pip install flask psycopg2-binary   # requirements는 추후 정리
-# 환경변수는 .env 로 주입 (저장소에 커밋하지 않음)
-#   HB_SECRET_KEY, DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, HB_ACCESS_LOG ...
-python app.py        # 0.0.0.0:5000
+# was-server 에서, php/ 폴더를 올려 둔 곳에서
+sudo bash deploy/install_was.sh 5000
+php deploy/flow_check.php http://127.0.0.1:5000        # 기능 점검(점검용 예약·접수가 DB에 남음)
+(cd /var/www/hanbit && php -r 'require "db.php"; var_dump(check_db());')   # bool(true) 면 DB 연결 성공
 ```
 
-DB 스키마는 [`db/schema.sql`](db/schema.sql)로 적용합니다.
+DB 접속정보는 `/var/www/hanbit/.env`에만 있고 저장소에는 올리지 않습니다.
+DB를 새로 만들 때는 `php/db/`의 `00_setup.sql → schema.sql → seed.sql` 순서로 적용합니다.
+**운영 중인 DB에 `schema.sql`을 다시 실행하면 모든 테이블이 지워집니다.**
 
 ---
 
 ## 보안 주의
 
-- **의도된 취약점은 `/api/login`의 Boolean 기반 Blind SQLi 하나**입니다. 그 외 입력은 모두 방어되어
-  있어야 합니다(파라미터 바인딩·출력 이스케이프). 공격 시나리오/페이로드는 별도 문서로 관리합니다.
-- **비밀번호·SECRET_KEY·DB 접속정보 등 실제 비밀값은 커밋 금지.** `.env`는 `.gitignore` 처리됨.
-  `app.secret_key` 기본값은 실습용 placeholder이며 운영에서는 `HB_SECRET_KEY`로 주입합니다.
+- **격리 실습망 전용입니다.** 외부 네트워크에 노출하지 마세요.
+- **의도된 취약점은 3곳**입니다. 그 외 입력은 모두 방어되어 있어야 합니다(파라미터 바인딩·출력 이스케이프).
+
+  | 취약점 | 위치 |
+  | --- | --- |
+  | Blind SQL 주입 | 로그인 `POST /api/auth/login` |
+  | UNION SQL 주입 | 비회원 승차권 조회 `POST /api/guest/ticket` |
+  | 저장형 XSS | 관리자 문의 상세 `/admin/voc/{접수번호}` (고객의 소리 본문이 그대로 출력됨) |
+
+  파일 업로드 기능은 없습니다(웹셸 업로드 취약점 미구현).
+  공격 시나리오·페이로드 문서는 이 저장소에 올리지 않습니다(`.gitignore`로 제외).
+- **비밀번호·DB 접속정보 등 실제 비밀값은 커밋 금지.** `.env`와 `php/db/00_setup.sql`은 `.gitignore` 처리됨.
 - 화면에 노출되는 체험 계정(`hanbit`)만 예외적으로 문서에 적혀 있습니다.
 
 ---

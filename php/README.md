@@ -1,11 +1,11 @@
 # 한빛철도 승차권예매 — APM(PHP + Apache + MariaDB) 버전
 
 SK Shieldus Rookies 보안관제 교육용 **격리 실습망 전용** 표적입니다.
-기존 Flask + PostgreSQL 버전을 **Apache + PHP + MariaDB(APM)** 스택으로 이식했습니다.
-(웹셸 업로드 실습이 가능한 PHP 환경 확보가 목적)
+기존 Flask + PostgreSQL 버전을 **Apache + PHP + MariaDB(APM)** 스택으로 이식했고,
+2026-12-03부터 was-server에서 이 PHP 판이 운영 중입니다(Flask 판은 내렸습니다).
 
 > ⚠️ **격리 실습망 전용 — 외부 네트워크에 절대 노출하지 마세요.**
-> 의도적 취약점(로그인 Blind SQLi, 비회원조회 UNION SQLi)을 포함합니다.
+> 의도적 취약점(로그인 Blind SQLi, 비회원조회 UNION SQLi, 관리자 문의 상세 저장형 XSS)을 포함합니다.
 
 ---
 
@@ -43,7 +43,7 @@ cp db/00_setup.sample.sql db/00_setup.sql
 #   (서버 배포 시 접속 호스트가 'hanbit_app'@'10.0.30.10' 로 제한됨. 로컬은 파일 하단 주석 참고)
 mysql -u root -p < db/00_setup.sql
 
-# 2) 스키마(테이블 16개) 적용
+# 2) 스키마(테이블 17개) 적용
 mysql -u root --default-character-set=utf8mb4 hanbit < db/schema.sql
 
 # 3) 기초 데이터(시드) 적용
@@ -53,7 +53,7 @@ mysql -u root --default-character-set=utf8mb4 hanbit < db/seed.sql
 > 적용 순서는 **00_setup → schema → seed** 입니다. 경로에 공백/한글이 있으면 ASCII 경로에서
 > 실행하세요. 파일 내 `SET NAMES utf8mb4` 와 `--default-character-set=utf8mb4` 로 한글 시드가 보존됩니다.
 
-검증(테이블 16, 역 20이면 정상):
+검증(테이블 17, 역 20이면 정상):
 ```
 mysql -u root -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='hanbit';"
 mysql -u root -N -e "SELECT COUNT(*) FROM hanbit.hb_stations;"
@@ -108,10 +108,12 @@ php/
 │  ├─ http.php          공통 헬퍼 + 라우터
 │  └─ domain.php        예약 도메인 헬퍼(validate_legs/booked_set/refund 등)
 ├─ api/                 엔드포인트(auth/search/pay/guest/reservations/cart/forms/mileage/content)
+├─ admin/               관리자 페이지(/admin/…). 직원(STAFF) 전용, 서버가 HTML 을 그린다 → admin/README.md
 └─ db/
    ├─ 00_setup.sample.sql   DB·계정(CRUD 전용) 생성 샘플 → 00_setup.sql 로 복사해 사용
-   ├─ schema.sql            테이블 정의 16개 (MariaDB)
-   └─ seed.sql              기초 데이터(시드)
+   ├─ schema.sql            테이블 정의 17개 (MariaDB). 운영 중인 DB 에 다시 실행하면 전부 지워진다
+   ├─ seed.sql              기초 데이터(시드)
+   └─ migrations/           운영 중인 DB 에 한 번씩 적용하는 변경 SQL (새 DB 는 schema.sql 에 포함)
 ```
 
 ---
@@ -127,10 +129,12 @@ php/
 | 비회원 | `/guest/ticket`, `/guest/history` … | `/api/guest/ticket` ★ |
 | 회원·로그인 | `/member/login`, `/member/signup`, `/member/mileage` … | `/api/auth/login` ★, `/api/auth/signup`, `/api/auth/logout` |
 | 마이페이지 | `/mypage`, `/mypage/cart`, `/mypage/edit`, `/mypage/password` … | `/api/member/me`, `/api/member/cart`, `/api/member/mileage` |
-| 고객서비스 | `/customer/notice/{번호}`, `/customer/voc`, `/customer/lost/{번호}` … | `/api/customer/forms`, `/api/content/notices`, `/api/content/view` |
-| 이용안내·역·열차 | `/guide/faq`, `/station/info/{역}`, `/train/seatmap` … | — |
-| 회사·약관 | `/about`, `/travel/{번호}`, `/policy/terms` … | — |
-| 관리자 | `/admin/…` (서버가 그리는 별도 화면) | — |
+| 고객서비스 | `/customer/notice/{번호}`, `/customer/voc`, `/customer/lost/{번호}` … | `/api/customer/forms`, `/api/content/notices`, `/api/content/lost`, `/api/content/view` |
+| 이용안내·역·열차 | `/guide/faq/{번호}`, `/station/info/{역}`, `/train/seatmap` … | `/api/content/faqs` |
+| 회사·약관 | `/about`, `/travel/{번호}`, `/policy/terms` … | `/api/content/travel` |
+| 관리자 | `/admin/voc/{접수번호}` ★, `/admin/members`, `/admin/notices`, `/admin/content/…` (서버가 그리는 별도 화면) | — |
+
+공지·FAQ·유실물·여행상품은 관리자 페이지에서 고치면 `/api/content/*` 를 거쳐 일반 사이트에 바로 보입니다.
 
 ★ 의도적 취약점이 있는 곳. 예전 주소(`/api/login`, `/api/guest-ticket` 등)와 `/#book` 같은 해시 주소도
 당분간 받아 줍니다(API 는 로그에 `legacy=1`). 표는 `lib/pages.php` 의 `HB_API_LEGACY`.
@@ -142,12 +146,14 @@ php/
   `JSONB→JSON`, 부분 유니크 인덱스 → 생성컬럼(`live_key`)+UNIQUE,
   `ON CONFLICT→ON DUPLICATE KEY UPDATE`, `RETURNING`→UPDATE 후 SELECT, `ILIKE→LIKE`,
   `data->>'k'`→`JSON_UNQUOTE(JSON_EXTRACT())`.
-- **의도적 취약점 2곳**만 raw 헬퍼(`execute_raw_login`/`execute_raw_guest`)로 유지, 나머지는 전부 PDO 바인딩.
+- **SQL 주입 2곳**만 raw 헬퍼(`execute_raw_login`/`execute_raw_guest`)로 유지, 나머지는 전부 PDO 바인딩.
+- **저장형 XSS 1곳**: 관리자 문의 상세(`admin/views/voc_detail.php`)가 고객의 소리 본문을 이스케이프 없이 출력.
+  그 외 화면 출력은 전부 이스케이프(`admin_e`, 일반 사이트의 `esc`).
 
 ---
 
 ## 5. 범위 / 주의
 
-- 이 브랜치에는 **웹셸 업로드 취약면은 포함되지 않습니다.**
+- **파일 업로드 기능은 없습니다**(웹셸 업로드 취약점 미구현).
 - 실제 결제는 이뤄지지 않는 실습용입니다.
 - 외부 노출 금지: 필요 시 Apache를 `Listen 127.0.0.1:<port>` 로 제한하거나 방화벽으로 차단하세요.
