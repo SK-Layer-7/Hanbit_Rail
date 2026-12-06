@@ -10,7 +10,7 @@ $fields = static function (string $type, ?array $row) use ($cats, $stations): vo
 };
 ?>
 <p class="crumbs"><a class="back" href="<?= admin_e(admin_url('/content')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>목록으로</a>
-  <a class="btn add" href="<?= admin_e(admin_url('/content/' . rawurlencode($type) . '/new')) ?>"><?php if ($type === 'faqs'): ?><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><?= admin_e($meta['label']) ?><?php else: ?><?= admin_e($meta['label']) ?> 추가<?php endif; ?></a>
+  <a class="btn add" href="<?= admin_e(admin_url('/content/' . rawurlencode($type) . '/new')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><?= admin_e($meta['label']) ?></a>
 </p>
 
 <section class="card">
