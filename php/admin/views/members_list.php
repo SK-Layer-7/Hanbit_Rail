@@ -21,7 +21,7 @@ $roleUrl = static function (string $role) use ($filter): string {
   <input name="q" value="<?= admin_e($filter['q']) ?>" placeholder="아이디, 이름, 휴대폰, 이메일" maxlength="50">
   <select name="status">
     <option value="">상태 전체</option>
-<?php foreach (['ACTIVE' => '이용 중', 'SUSPENDED' => '이용 정지', 'WITHDRAWN' => '탈퇴'] as $value => $label): ?>
+<?php foreach (ADMIN_MEMBER_STATUS_LABELS as $value => $label): ?>
     <option value="<?= admin_e($value) ?>"<?= $filter['status'] === $value ? ' selected' : '' ?>><?= admin_e($label) ?></option>
 <?php endforeach; ?>
   </select>
@@ -50,8 +50,8 @@ $roleUrl = static function (string $role) use ($filter): string {
       <td><?= admin_e($m['phone']) ?></td>
       <td><?= admin_e($m['email']) ?></td>
       <td><?= admin_e($m['joined_on']) ?></td>
-      <td><span class="badge <?= ['ACTIVE' => 'done', 'SUSPENDED' => 'off'][$m['status']] ?? '' ?>"><?= admin_e(['ACTIVE' => '이용 중', 'SUSPENDED' => '이용 정지', 'WITHDRAWN' => '탈퇴'][$m['status']] ?? $m['status']) ?></span></td>
-      <td><?= $m['role'] === 'STAFF' ? '<span class="badge staff">직원</span>' : '일반 회원' ?></td>
+      <td><?= admin_member_status_badge($m['status']) ?></td>
+      <td><?= admin_member_role_badge($m['role']) ?></td>
     </tr>
 <?php endforeach; ?>
   </tbody>

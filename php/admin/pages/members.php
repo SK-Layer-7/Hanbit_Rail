@@ -125,7 +125,7 @@ function admin_page_member_status(array $p, ?array $staff): void {
     } catch (Throwable $e) {
         // SUSPENDED 는 002 마이그레이션 적용 전에는 CHECK 제약에 걸린다.
         error_log('[hanbit-admin] member.status: ' . $e->getMessage());
-        admin_flash('상태를 바꾸지 못했어요. (SUSPENDED 는 002 마이그레이션 적용 후 사용 가능)');
+        admin_flash('상태를 바꾸지 못했어요. (이용 정지는 db/migrations/002_admin.sql 적용 후 쓸 수 있어요)');
         admin_redirect('/members/' . rawurlencode($id), 303);
         return;
     }
@@ -135,7 +135,7 @@ function admin_page_member_status(array $p, ?array $staff): void {
     }
 
     admin_audit('member.status', 'member', $id, ['to' => $to]);
-    admin_flash('상태를 ' . $to . ' 로 바꿨어요.');
+    admin_flash('상태를 \'' . ADMIN_MEMBER_STATUS_LABELS[$to] . '\'(으)로 바꿨어요.');
     admin_redirect('/members/' . rawurlencode($id), 303);
 }
 
@@ -165,6 +165,6 @@ function admin_page_member_role(array $p, ?array $staff): void {
     }
 
     admin_audit('member.role', 'member', $id, ['to' => $to]);
-    admin_flash('권한을 ' . $to . ' 로 바꿨어요.');
+    admin_flash('권한을 \'' . ADMIN_MEMBER_ROLE_LABELS[$to] . '\'(으)로 바꿨어요.');
     admin_redirect('/members/' . rawurlencode($id), 303);
 }

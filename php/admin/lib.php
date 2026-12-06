@@ -144,6 +144,26 @@ function admin_pager(int $page, int $pages, callable $url): string {
     return $out;
 }
 
+// ---- 회원 상태 / 권한 표시 -----------------------------------------------
+// DB 값(ACTIVE, STAFF …)은 화면에 그대로 내보내지 않고 여기 표의 한글 이름으로 보여 준다.
+
+const ADMIN_MEMBER_STATUS_LABELS = ['ACTIVE' => '이용 중', 'SUSPENDED' => '이용 정지', 'WITHDRAWN' => '탈퇴'];
+const ADMIN_MEMBER_ROLE_LABELS = ['MEMBER' => '일반 회원', 'STAFF' => '직원'];
+
+/** 상태 표시: 이용 중=초록, 이용 정지=빨강, 탈퇴=회색. */
+function admin_member_status_badge(string $status): string {
+    $class = ['ACTIVE' => 'done', 'SUSPENDED' => 'off'][$status] ?? '';
+    return '<span class="badge ' . $class . '">' . admin_e(ADMIN_MEMBER_STATUS_LABELS[$status] ?? $status) . '</span>';
+}
+
+/** 권한 표시: 직원만 채운 색으로 눈에 띄게, 일반 회원은 글자만. */
+function admin_member_role_badge(string $role): string {
+    if ($role === 'STAFF') {
+        return '<span class="badge staff">직원</span>';
+    }
+    return admin_e(ADMIN_MEMBER_ROLE_LABELS[$role] ?? $role);
+}
+
 // ---- 권한 --------------------------------------------------------------
 
 /**
