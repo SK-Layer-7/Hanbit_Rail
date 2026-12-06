@@ -101,19 +101,6 @@ function require_member(): ?array {
     return $u;
 }
 
-/** 직원 전용. DB 의 role 이 STAFF 일 때만 통과. */
-function require_staff(): ?array {
-    $u = require_member();
-    if ($u === null) {
-        return null;
-    }
-    if (($u['role'] ?? '') !== 'STAFF') {
-        fail('FORBIDDEN', '직원만 이용할 수 있어요.', null, 403);
-        return null;
-    }
-    return $u;
-}
-
 /** 마이페이지 마일리지 계산 (app.py mileage_of). */
 function mileage_of(string $mid, int $donated): array {
     $row = execute_query(

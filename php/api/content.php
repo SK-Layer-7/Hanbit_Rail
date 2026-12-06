@@ -1,33 +1,112 @@
 <?php
 // =====================================================================
-// api/content.php — 게시 콘텐츠 공개 조회 (뼈대, 전부 501)
+// api/content.php — 게시 콘텐츠 공개 조회
 //
-// 관리자 페이지(/admin)에서 공지·FAQ 를 고치면 일반 사이트에 보이게 하려고
-// 만든 자리다. 지금 일반 사이트(SPA)는 hanbit_index.html 안의 JS 배열을
-// 쓰고 이 API 를 부르지 않는다. 그래서 아래를 구현하기 전까지 동작 변화는 없다.
+// 관리자 페이지(/admin)에서 고친 공지·FAQ·유실물·여행상품이 일반 사이트에
+// 보이게 하는 통로다. 일반 사이트(SPA)는 해당 화면을 열 때마다 여기서
+// 목록을 받아 그린다(화면 파일 안에 고정 목록을 두지 않는다).
 //
-//   GET /api/content/notices        공지 목록   (hb_notices)
+//   GET /api/content/notices        공지 목록        (hb_notices)
 //   GET /api/content/notices/{id}   공지 1건
-//   GET /api/content/faqs           자주 묻는 질문 (hb_faqs)
+//   GET /api/content/faqs           자주 묻는 질문   (hb_faqs)
+//   GET /api/content/lost           유실물           (hb_lost_items)
+//   GET /api/content/travel         여행상품         (hb_travel_packages)
 //
-// 구현 순서: 1) 아래 세 곳을 SELECT 로 채운다(로그인 불필요, PDO 바인딩).
-//            2) SPA 가 NOTICE / FAQ 배열 대신 이 API 를 부르게 바꾼다.
+// 로그인 없이 읽을 수 있다. 전부 고정 SQL + PDO 바인딩(의도적 취약점 없음).
+// 값은 원문 그대로 내려주고, HTML 이스케이프는 화면(JS 의 esc)이 한다.
 // =====================================================================
 declare(strict_types=1);
 
 require_once __DIR__ . '/../lib/http.php';
 
+function hb_notice_out(array $r): array {
+    return [
+        'id'       => (int) $r['notice_id'],
+        'category' => $r['category'],
+        'title'    => $r['title'],
+        'body'     => $r['body'],
+        'date'     => substr((string) $r['posted_on'], 0, 10),
+    ];
+}
+
 hb_route('GET', '/content/notices', function (): void {
-    // TODO: SELECT notice_id, category, title, posted_on FROM hb_notices ORDER BY posted_on DESC, notice_id DESC
-    fail('NOT_IMPLEMENTED', '아직 준비 중이에요.', null, 501);
+    $rows = execute_query(
+        'SELECT notice_id, category, title, body, posted_on FROM hb_notices '
+        . 'ORDER BY posted_on DESC, notice_id DESC', [], true);
+    ok(['items' => array_map('hb_notice_out', $rows)]);
 });
 
 hb_route('GET', '/content/notices/{id}', function (array $p): void {
-    // TODO: $p['id'] 가 숫자인지 확인 → SELECT ... WHERE notice_id=? → 없으면 404
-    fail('NOT_IMPLEMENTED', '아직 준비 중이에요.', null, 501);
+    $id = (string) ($p['id'] ?? '');
+    if (!ctype_digit($id) || strlen($id) > 9) {
+        fail('NOT_FOUND', '게시물을 찾을 수 없어요.', null, 404);
+        return;
+    }
+    $row = execute_query(
+        'SELECT notice_id, category, title, body, posted_on FROM hb_notices WHERE notice_id=?',
+        [(int) $id], true, true);
+    if (!$row) {
+        fail('NOT_FOUND', '게시물을 찾을 수 없어요.', null, 404);
+        return;
+    }
+    ok(['notice' => hb_notice_out($row)]);
 });
 
 hb_route('GET', '/content/faqs', function (): void {
-    // TODO: SELECT faq_no, category, question, answer FROM hb_faqs ORDER BY faq_no
-    fail('NOT_IMPLEMENTED', '아직 준비 중이에요.', null, 501);
+    $rows = execute_query(
+        'SELECT faq_no, category, question, answer FROM hb_faqs ORDER BY faq_no', [], true);
+    $items = [];
+    foreach ($rows as $r) {
+        $items[] = [
+            'no'       => (int) $r['faq_no'],
+            'category' => $r['category'],
+            'question' => $r['question'],
+            'answer'   => $r['answer'],
+        ];
+    }
+    ok(['items' => $items]);
+});
+
+hb_route('GET', '/content/lost', function (): void {
+    $rows = execute_query(
+        'SELECT item_id, category, description, station, found_on FROM hb_lost_items '
+        . 'ORDER BY found_on DESC, item_id', [], true);
+    $items = [];
+    foreach ($rows as $r) {
+        $items[] = [
+            'id'          => $r['item_id'],
+            'category'    => $r['category'],
+            'description' => $r['description'],
+            'station'     => $r['station'],
+            'date'        => substr((string) $r['found_on'], 0, 10),
+        ];
+    }
+    ok(['items' => $items]);
+});
+
+hb_route('GET', '/content/travel', function (): void {
+    $rows = execute_query(
+        'SELECT pkg_no, title, place, duration, price, itinerary, has_stay '
+        . 'FROM hb_travel_packages ORDER BY pkg_no', [], true);
+    $items = [];
+    foreach ($rows as $r) {
+        // itinerary 는 JSON 컬럼(문자열로 온다). 일정 한 줄씩의 배열만 내려준다.
+        $itin = is_string($r['itinerary']) ? json_decode($r['itinerary'], true) : $r['itinerary'];
+        $lines = [];
+        foreach (is_array($itin) ? $itin : [] as $line) {
+            if (is_scalar($line)) {
+                $lines[] = (string) $line;
+            }
+        }
+        $items[] = [
+            'no'        => (int) $r['pkg_no'],
+            'title'     => $r['title'],
+            'place'     => $r['place'],
+            'duration'  => $r['duration'],
+            'price'     => (int) $r['price'],
+            'itinerary' => $lines,
+            'stay'      => (bool) $r['has_stay'],
+        ];
+    }
+    ok(['items' => $items]);
 });

@@ -2,8 +2,8 @@
 // =====================================================================
 // admin/pages/voc.php — 문의 답변: 고객의 소리
 //
-// 같은 기능이 SPA 마이페이지(#staff-voc) + api/staff.php 에도 있다.
-// 쿼리와 검증을 api/staff.php(GET/POST /staff/voc*) 에서 그대로 옮겨왔다.
+// 예전에는 SPA 마이페이지(#staff-voc) + api/staff.php 에 같은 기능이 있었고,
+// 쿼리와 검증을 거기서 옮겨왔다. 그쪽은 제거되어 지금은 여기가 유일한 직원 화면이다.
 //   목록   → admin_page_voc_list
 //   상세   → admin_page_voc_detail
 //   답변   → admin_page_voc_reply

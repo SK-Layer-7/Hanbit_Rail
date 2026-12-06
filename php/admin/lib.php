@@ -162,9 +162,24 @@ function admin_flash_take(): ?string {
 /**
  * 관리자가 무엇을 바꿨는지 남긴다. 값을 바꾸는 모든 POST 처리에서 호출한다.
  *   admin_audit('member.status', 'member', $id, ['to' => 'SUSPENDED']);
- * 지금은 접근 로그(JSON 라인 → Splunk)에 필드로만 남는다.
- * TODO: db/migrations/002_admin_draft.sql 적용 후 hb_admin_audit 에도 INSERT.
+ * 두 곳에 남는다: 접근 로그(JSON 라인 → Splunk)의 필드, 그리고 DB 의 hb_admin_audit.
+ * DB 기록은 실패해도(예: db/migrations/002_admin.sql 미적용) 본 작업을 막지 않는다.
  */
 function admin_audit(string $action, string $targetType, string $targetId, array $detail = []): void {
     hb_access_note(['admin_action' => $action, 'admin_target' => $targetType . ':' . $targetId]);
+
+    $staffId = $_SESSION['member_id'] ?? null;
+    if (!is_string($staffId) || $staffId === '') {
+        return;
+    }
+    try {
+        execute_query(
+            'INSERT INTO hb_admin_audit (staff_id, action, target_type, target_id, detail, ip) '
+            . 'VALUES (?, ?, ?, ?, ?, ?)',
+            [$staffId, mb_substr($action, 0, 40), mb_substr($targetType, 0, 20), mb_substr($targetId, 0, 40),
+                $detail ? json_encode($detail, JSON_UNESCAPED_UNICODE) : null,
+                mb_substr((string) (hb_client_ip() ?? ''), 0, 45) ?: null]);
+    } catch (Throwable $e) {
+        error_log('[hanbit-admin] audit: ' . $e->getMessage());
+    }
 }

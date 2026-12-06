@@ -20,4 +20,4 @@
   </tbody>
 </table>
 
-<p class="muted">※ 일반 사이트 공지 목록은 아직 hanbit_index.html 의 배열에서 나옵니다. 여기 변경이 보이려면 GET /api/content/notices 구현 + SPA 수정이 필요합니다.</p>
+<p class="muted">※ 여기서 고친 공지는 일반 사이트의 첫 화면과 공지사항 목록에 바로 보입니다.</p>

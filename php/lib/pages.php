@@ -98,7 +98,6 @@ const HB_PAGES = [
     'member-edit'      => '/mypage/edit',
     'pw-change'        => '/mypage/password',
     'withdraw'         => '/mypage/withdraw',
-    'staff-voc'        => '/mypage/staff-voc',
 
     // ---- 회사·여행 (/about, /travel) ----
     'about'            => '/about',
@@ -115,7 +114,7 @@ const HB_PAGES = [
 ];
 
 // 주소 뒤에 대상(글 번호, 역 이름 등)을 한 칸 더 받는 화면.
-const HB_PAGE_DETAIL = ['notice', 'faq', 'stations', 'lost', 'travel', 'staff-voc'];
+const HB_PAGE_DETAIL = ['notice', 'faq', 'stations', 'lost', 'travel'];
 
 /**
  * 요청 경로가 어느 화면인지 찾는다.

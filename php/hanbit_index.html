@@ -69,7 +69,6 @@ label.f{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:14
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}.chip[aria-pressed=true]{border-color:var(--hi);color:var(--hi);background:var(--sel)}
-.rowlink{cursor:pointer}.rowlink:hover td{background:var(--soft)}
 .tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--sel);color:var(--hi);white-space:nowrap}.tag.ev{background:#fde8e9;color:var(--red)}
 .badge{display:inline-block;font-size:13px;font-weight:700;color:#fff;padding:2px 8px;border-radius:6px;margin-right:6px;white-space:nowrap}
 .empty{text-align:center;padding:36px 16px}
@@ -295,7 +294,7 @@ const PG={};
 const walkM=(items,trail,top)=>items.forEach(it=>{if(it.id)PG[it.id]={t:it.t,trail,top};if(it.c)walkM(it.c,[...trail,it.t],top)});
 MENU.forEach((m,i)=>walkM(m.c,[m.t],i));
 const EXTRA={search:['열차 조회',['승차권','예매'],'flow'],seat:['좌석 선택',['승차권','예매'],'flow'],pay:['결제',['승차권','예매'],'flow'],done:['예매 완료',['승차권','예매'],'flow'],
- login:['로그인',[],'plain'],mypage:['마이페이지',[],'my'],cart:['장바구니',['마이페이지'],'my'],'member-edit':['회원정보 수정',['마이페이지'],'my'],'pw-change':['비밀번호 변경',['마이페이지'],'my'],withdraw:['회원 탈퇴',['마이페이지'],'my'],'staff-voc':['고객의 소리 관리',['마이페이지'],'my'],
+ login:['로그인',[],'plain'],mypage:['마이페이지',[],'my'],cart:['장바구니',['마이페이지'],'my'],'member-edit':['회원정보 수정',['마이페이지'],'my'],'pw-change':['비밀번호 변경',['마이페이지'],'my'],withdraw:['회원 탈퇴',['마이페이지'],'my'],
  cs:['고객센터',[],'plain'],biz:['기업전용',[],'plain'],about:['한빛철도 소개',[],'plain'],travel:['기차여행',[],'plain'],carry:['열차 내 물품 휴대 기준',['고객서비스'],'plain'],
  terms:['이용약관',[],'plain'],'transport-terms':['여객운송약관 및 부속약관',[],'plain'],privacy:['개인정보처리방침',[],'plain'],'email-policy':['이메일무단수집거부',[],'plain'],copyright:['저작권정책',[],'plain'],browsers:['지원 브라우저 안내',[],'plain']};
 for(const[k,[t,trail,mode]]of Object.entries(EXTRA))PG[k]={t,trail,mode};
@@ -329,12 +328,9 @@ const remain=(tr,cls,bk)=>carsOf(tr,cls).reduce((a,c)=>a+remainCar(tr,c,cls,bk),
 /* ---------- 백엔드 연동 데이터 계층 ---------- */
 const LIVE=['결제대기','발권완료'];
 const fmtP=p=>String(p).replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
-let ME=null,RES=[],GRES=[],CART=[],MIL={earned:0,used:0,bal:0,coupons:[]},MINE={},LAST=null,SEARCHMETA=null,STAFFVOC=null;
+let ME=null,RES=[],GRES=[],CART=[],MIL={earned:0,used:0,bal:0,coupons:[]},MINE={},LAST=null,SEARCHMETA=null;
 const getMe=()=>ME;
-/* 직원(STAFF)에게만 보이는 마이페이지 메뉴. 화면 표시용일 뿐이고, 권한은 서버가 /api/staff/* 에서 확인한다. */
-const isStaff=()=>!!(ME&&ME.role==='STAFF');
-const SV=()=>S.sv||(S.sv={st:'wait',kind:'',q:'',page:1});
-const myItems=()=>isStaff()?[...MY,{t:'고객의 소리 관리',id:'staff-voc'}]:MY;
+const myItems=()=>MY;
 const allRes=()=>RES;
 const findRes=id=>RES.find(r=>r.id===id)||GRES.find(r=>r.id===id)||(LAST&&LAST.id===id?LAST:null);
 const mileageOf=()=>MIL;
@@ -346,12 +342,15 @@ async function loadMine(id){const j=await api('customer/forms/mine?formId='+enco
 async function loadSeats(train,cls,car){return api('ticket/seats?train='+encodeURIComponent(train)+'&cls='+encodeURIComponent(cls)+(car!=null?'&car='+car:''))}
 async function doSearch(){const q=S.q,leg=S.legs.length?2:1;const j=await api('ticket/search',{dep:q.dep,arr:q.arr,date:q.date,ret:q.trip==='round'?q.ret:null,trip:q.trip,pax:{ad:q.ad,ch:q.ch,se:q.se},leg,filt:S.filt||'all'});if(j.ok){LIST=j.data.trains;SEARCHMETA=j.data}else{LIST=[];if(j.error)toast(j.error.message)}return j}
 async function hydrate(v){
+ if(v==='home'||v==='notice'){await loadNotices();return}
+ if(v==='faq'){await loadFaqs();return}
+ if(v==='lost'){await loadLost();return}
+ if(v==='travel'){await loadTravel();return}
  if(v==='search'){await doSearch();return}
  if(['myticket','reserved','history','refund'].includes(v)){await loadRes('all');return}
  if(v==='mypage'){await Promise.all([loadMe(),loadRes('all'),loadMileage(),loadCart()]);return}
  if(v==='cart'){await loadCart();return}
  if(v==='done'){if(S.last&&!findRes(S.last)){const j=await api('ticket/reservations/'+encodeURIComponent(S.last));LAST=j.ok?j.data.reservation:null}return}
- if(v==='staff-voc'){await loadMe();const f=SV(),j=await api(ARG?'staff/voc/'+encodeURIComponent(ARG):'staff/voc?status='+f.st+'&kind='+encodeURIComponent(f.kind)+'&q='+encodeURIComponent(f.q)+'&page='+f.page);STAFFVOC={ok:j.ok,d:j.ok?j.data:null,code:j.error?j.error.code:''};return}
  if(v==='mileage'||v==='donate'){await loadMileage();return}
  if(v==='pay'){if(getMe())await loadMileage();return}
  if(typeof FORMS!=='undefined'&&FORMS[v]){await loadMine(v);return}
@@ -383,26 +382,19 @@ const HERO=`<svg viewBox="0 0 640 330" role="img" aria-label="고가 철로를 �
 <g class="trn"><ellipse cx="305" cy="250" rx="250" ry="5" fill="#000" opacity=".25"/><path d="M70 246V206q0-12 12-12h330q60 0 108 30q22 14 20 22z" fill="url(#hb)"/><path d="M70 230h420q20 6 30 16H70z" fill="#0b5fb0"/><path d="M70 224h405" stroke="#1aa3e8" stroke-width="3"/><rect x="90" y="203" width="300" height="12" rx="6" fill="#0f2a4a"/><path d="M440 200q40 4 68 26h-20q-24-16-48-18z" fill="#0f2a4a"/><path d="M196 196v50M302 196v50M408 198v48" stroke="#b5c9e0" stroke-width="1.5"/><path d="M82 195h330" stroke="#fff" stroke-width="2"/></g></svg>`;
 
 /* ---------- 콘텐츠 데이터 ---------- */
-const NOTICE=[
- {id:1,c:'공지',t:'연말연시 특별 수송 기간 승차권 예매 안내',d:'2026-11-25',b:'12월 20일부터 1월 4일까지 특별 수송 기간에는 HX·새빛 열차가 하루 24회 증편됩니다. 증편 열차는 출발 30일 전 오전 7시부터 예매할 수 있어요.'},
- {id:2,c:'공지',t:'홈페이지 정기 점검 안내 (12월 3일 02:00~05:00)',d:'2026-11-24',b:'점검 시간에는 승차권 예매·조회·반환을 포함한 모든 서비스가 일시 중단됩니다.'},
- {id:3,c:'이벤트',t:'첫 예매 고객 마일리지 2배 적립',d:'2026-11-20',b:'회원 가입 후 첫 승차권을 결제하시면 운임의 10%를 마일리지로 적립해 드립니다. 12월 31일 결제분까지 적용돼요.'},
- {id:4,c:'공지',t:'비회원 승차권 확인 방법 변경 안내',d:'2026-11-15',b:'비회원 승차권은 예약번호와 예매 시 입력한 4자리 비밀번호, 또는 이름·휴대폰 번호·비밀번호로 확인할 수 있습니다.'},
- {id:5,c:'이벤트',t:'겨울 동해 해돋이 여행상품 조기 예약 15% 할인',d:'2026-11-10',b:'12월 10일까지 동해 해돋이 기차여행 상품을 예약하시면 15% 할인된 가격으로 이용할 수 있어요.'},
- {id:6,c:'공지',t:'불법 매크로 예매 단속 강화 안내',d:'2026-11-05',b:'매크로 프로그램을 이용한 예매가 확인되면 해당 승차권은 취소되고 회원 자격이 제한됩니다. 의심 사례는 암표·매크로제보 메뉴로 알려 주세요.'},
- {id:7,c:'공지',t:'개인정보 처리방침 개정 안내',d:'2026-11-01',b:'개인정보 보유 기간과 처리 위탁 업체 정보가 변경되었습니다. 자세한 내용은 개인정보처리방침 전문을 확인해 주세요.'},
- {id:8,c:'공지',t:'열차 내 분실물 처리 절차 안내',d:'2026-10-28',b:'열차 내 분실물은 종착역 유실물센터에서 7일간 보관한 뒤 경찰서로 이관됩니다.'}];
-const FAQ=[['승차권','회원가입 없이도 예매할 수 있나요?','네. 결제 단계에서 이름, 휴대폰 번호, 숫자 4자리 비밀번호를 입력하면 비회원으로 예매돼요. 확인은 비회원서비스 > 승차권 확인에서 해요.'],['승차권','왕복 승차권은 어떻게 예매하나요?','예매 창에서 왕복을 고르고 오는 날을 입력하세요. 가는 열차와 좌석을 고른 뒤 오는 열차를 이어서 선택하면 한 번에 결제돼요.'],['승차권','예약만 하고 나중에 결제할 수 있나요?','철도회원은 결제 화면에서 "예약만 하기"를 누르면 20분 동안 좌석이 확보돼요. 예약승차권 조회·취소에서 기한 안에 결제하세요.'],['반환','반환 수수료는 얼마인가요?','출발 1일 전까지는 무료, 그 이후 출발 3시간 전까지는 5%, 출발 직전까지는 10%예요. 출발 후에는 역 창구에서만 반환할 수 있어요.'],['반환','역에서 산 승차권도 홈페이지에서 환불할 수 있나요?','반환 > 역구입 승차권 환불 신청에서 승차권 발행번호와 환불 계좌를 입력하면 돼요.'],['회원','아이디를 잊어버렸어요.','고객의 소리에 가입 시 이름과 휴대폰 번호를 남겨 주시면 확인해 드려요.'],['회원','마일리지는 어떻게 쌓이나요?','발권한 승차권 결제 금액의 5%가 HX 마일리지로 적립돼요. 반환하면 적립도 취소돼요.'],['결제','어떤 결제 수단을 쓸 수 있나요?','신용·체크카드, 간편결제, 계좌이체를 쓸 수 있어요. 이 사이트는 실습용이라 실제 결제는 이뤄지지 않아요.'],['기타','어린이 혼자 예매할 수 있나요?','어린이만 탑승하는 예매는 받지 않아요. 어른 또는 경로 승객이 1명 이상 함께 있어야 해요.'],['기타','열차에 자전거를 가지고 탈 수 있나요?','새빛·다솜 열차의 자전거 거치대 칸에 한해 접이식이 아닌 자전거도 실을 수 있어요. 자세한 기준은 열차 내 물품 휴대 기준을 확인하세요.']];
+/* 공지·FAQ·유실물·여행상품은 DB 에서 온다(관리자 페이지에서 고친 내용이 그대로 보인다).
+   해당 화면을 열 때 hydrate() 가 /api/content/* 로 받아 채운다. 값은 원문이므로 그릴 때 esc() 한다. */
+let NOTICE=[],FAQ=[],LOST=[],PKG=[];
+const PKGART=[['sea',['#f7b38a','#7fb5e6']],['sea',['#ffcf9e','#e8879a']],['hill',['#bfe3f7','#8fc9ec']],['roof',['#f6e2c0','#d9b98d']]];
+async function loadNotices(){const j=await api('content/notices');NOTICE=j.ok?j.data.items.map(x=>({id:x.id,c:x.category,t:x.title,d:x.date,b:x.body})):[]}
+async function loadFaqs(){const j=await api('content/faqs');FAQ=j.ok?j.data.items.map(x=>[x.category,x.question,x.answer,x.no]):[]}
+async function loadLost(){const j=await api('content/lost');LOST=j.ok?j.data.items.map(x=>({id:x.id,t:x.category,d:x.description,st:x.station,date:x.date,ago:Math.round((pd(TODAY)-pd(x.date))/864e5)})):[]}
+async function loadTravel(){const j=await api('content/travel');PKG=j.ok?j.data.items.map(x=>{const a=PKGART[x.no%PKGART.length]||PKGART[0];return{no:x.no,t:x.title,p:x.place,d:x.duration,pr:x.price,k:a[0],c:a[1],it:x.itinerary||[],stay:x.stay}}):[]}
 const DISC=[
  {t:'청춘한빛 할인',s:'만 19~29세 회원',d:'HX·새빛 일반실 운임 30% 할인 (월 4회)',k:'rail',c:['#0f2a4a','#1488d6']},
  {t:'가족 동반 할인',s:'3인 이상 가족 여행',d:'어른 운임 15% 할인, 어린이 운임 추가 10% 할인',k:'hill',c:['#bfe3f7','#8fc9ec']},
  {t:'주말 왕복 특가',s:'토·일 출발 왕복 예매',d:'오는 열차 운임 20% 할인',k:'sea',c:['#f7b38a','#7fb5e6']},
  {t:'한빛 자유여행 패스',s:'연속 3일 · 5일권',d:'기간 내 다솜·새빛 자유석 무제한, HX 2회 지정석',k:'city',c:['#3a5a8c','#1a2b45']}];
-const PKG=[
- {t:'동해 해돋이 기차여행',p:'강릉',d:'1박 2일',pr:129000,k:'sea',c:['#f7b38a','#7fb5e6'],it:['청량리역 출발 · 강릉 도착','강릉 시내 관광 후 숙소 체크인','새벽 정동진 해돋이 감상','경포 해변 산책 후 귀경'],stay:1},
- {t:'남도 미식 열차',p:'목포 · 여수엑스포',d:'2박 3일',pr:259000,k:'sea',c:['#ffcf9e','#e8879a'],it:['용산역 출발 · 목포 도착','목포 근대역사거리 산책 · 해산물 만찬','여수엑스포 이동 · 밤바다 야경','여수 수산시장 둘러보고 귀경'],stay:1},
- {t:'천년 고도 경주 산책',p:'신경주',d:'당일',pr:69000,k:'hill',c:['#bfe3f7','#8fc9ec'],it:['서울역 출발 · 신경주 도착','불국사 · 석굴암 관람','대릉원 · 첨성대 산책','신경주역 출발 귀경']},
- {t:'전주 한옥마을 하루',p:'전주',d:'당일',pr:59000,k:'roof',c:['#f6e2c0','#d9b98d'],it:['용산역 출발 · 전주 도착','한옥마을 · 경기전 둘러보기','전주 비빔밥 점심','전주역 출발 귀경']}];
 const BANKS=['KB국민은행','신한은행','우리은행','하나은행','NH농협은행','IBK기업은행','카카오뱅크','토스뱅크'];
 const REFUND_TBL=[['출발 1일 전까지','무료'],['출발 1일 전 ~ 3시간 전','결제 금액의 5%'],['출발 3시간 전 ~ 출발 전','결제 금액의 10%'],['출발 이후','역 창구에서만 반환 (온라인 불가)']];
 const sec=(h,b)=>`<h3>${h}</h3>${b}`;
@@ -506,7 +498,7 @@ V.home=()=>`<section class="hero"><div class="wrap hwrap">
  </div><div class="bookbar"><div class="wrap">${bookForm('card')}</div></div></section>
  <section class="band"><div class="wrap"><div class="sech"><h2>다양한 할인상품으로 고객에게 다가갑니다</h2><a href="#discount-items">할인상품 전체</a></div><div class="dc">${DISC.map(discCard).join('')}</div></div></section>
  <section class="band soft"><div class="wrap"><div class="sech"><h2>종합이용 가이드</h2></div><nav class="guide" aria-label="이용 가이드">${[['guide-ticket','ticket','승차권 구매/환불'],['discounts','tag','할인제도 안내'],['timetable','clock','열차운임/시간표'],['stations','pin','역 안내'],['seatmap','seat','열차 좌석배치도'],['lost','search','유실물 찾기'],['accessibility','heart','교통약자 배려'],['faq','faq','자주찾는 질문']].map(([h,i,t])=>`<a href="#${h}">${icon(IC[i])}${t}</a>`).join('')}</nav></div></section>
- <section class="band"><div class="wrap split"><div><div class="sech"><h2>공지사항</h2><a href="#notice">더보기</a></div><ul class="nlist">${NOTICE.slice(0,5).map(n=>`<li><a href="#notice/${n.id}"><span class="tag${n.c==='이벤트'?' ev':''}">${n.c}</span><span class="t">${n.t}</span><span class="date">${n.d.slice(5).replace('-','.')}</span></a></li>`).join('')}</ul></div>
+ <section class="band"><div class="wrap split"><div><div class="sech"><h2>공지사항</h2><a href="#notice">더보기</a></div><ul class="nlist">${NOTICE.slice(0,5).map(n=>`<li><a href="#notice/${n.id}"><span class="tag${n.c==='이벤트'?' ev':''}">${n.c}</span><span class="t">${esc(n.t)}</span><span class="date">${n.d.slice(5).replace('-','.')}</span></a></li>`).join('')}</ul></div>
  <div class="csw"><div class="sech"><h2>철도고객센터</h2><a href="#cs">고객센터 바로가기</a></div><div class="csbox">
  <div class="cst"><div><small>상담 시간</small><b>매일 07:00 ~ 22:00</b></div><div><small>이메일 문의</small><b>help@hanbitrail.test</b></div><div><small>청각장애인 문자 상담</small><b>평일 09:00 ~ 18:00</b></div><div><small>유실물센터</small><b>각 역 고객지원실</b></div></div>
  <nav class="csl" aria-label="고객센터 바로가기">${[['voc','head','고객의 소리'],['faq','faq','자주찾는 질문'],['lost','search','유실물 찾기'],['guide-ticket','won','반환 위약금']].map(([h,i,t])=>`<a href="#${h}">${icon(IC[i])}${t}</a>`).join('')}</nav></div></div></div></section>`;
@@ -612,16 +604,14 @@ V.seatmap=()=>{const sm=S.sm||{k:'HX',cls:'일반'};const T=TT[sm.k];
  <div class="coach"><div class="dir">← 진행 방향 · ${sm.car}호차 ${sm.cls==='특실'?'특실':'일반실'} 좌석 배치</div>${seatGrid({layout:L,car:sm.car,cls:sm.cls,taken:[],seats:[],cars:[]},1)}</div>`};
 
 const LOSTT=['지갑','휴대폰','가방','우산','의류','전자기기','도서','기타'];
-const LOST=(()=>{const r=rng(hash('lost-items')),out=[],D={지갑:['검정 가죽 반지갑','갈색 장지갑','카드지갑'],휴대폰:['검정 스마트폰 (투명 케이스)','흰색 스마트폰','접이식 스마트폰'],가방:['남색 백팩','검정 서류가방','베이지 에코백'],우산:['검정 장우산','남색 접이식 우산','투명 비닐우산'],의류:['회색 롱패딩','검정 목도리','남색 니트 모자'],전자기기:['무선 이어폰 (흰색)','노트북 (회색)','보조배터리'],도서:['소설책','전공 서적','다이어리'],기타:['안경','장난감 기차','텀블러']};
- for(let i=0;i<40;i++){const t=LOSTT[Math.floor(r()*8)],ago=Math.floor(r()*30);out.push({id:'L'+(2600+i),t,d:D[t][Math.floor(r()*3)],st:NAMES[Math.floor(r()*NAMES.length)],date:addD(TODAY,-ago),ago})}return out.sort((a,b)=>a.ago-b.ago)})();
 V.lost=()=>{if(ARG){const idx=LOST.findIndex(y=>y.id===ARG),x=LOST[idx];if(!x)return notFound('lost','유실물');
-  const [prev,next]=nb(LOST,idx,y=>[`#lost/${y.id}`,`${y.id} · ${y.d}`]);
-  return postView({tag:`<span class="tag">${x.t}</span>`,title:esc(x.d),meta:[['관리번호',x.id],['습득일',x.date],['상태',x.ago>7?'경찰서 이관':'보관 중']],body:tbl(['구분','내용'],[['물품',x.d],['종류',x.t],['습득일',x.date],['습득역',x.st+'역'],['보관 장소',x.ago>7?'관할 경찰서':x.st+'역 유실물센터'],['보관 기한',x.ago>7?'경찰서 이관 완료':addD(x.date,7)+'까지']])+note('신분증을 가지고 보관 장소를 방문하면 본인 확인 후 돌려받을 수 있어요.'),prev,next,list:'lost',actions:btnTo('voc','고객의 소리로 문의',1)})}
- const l=S.lq||{from:addD(TODAY,-30),to:TODAY,st:'',t:'',kw:''};const list=LOST.filter(x=>x.date>=l.from&&x.date<=l.to&&(!l.st||x.st===l.st)&&(!l.t||x.t===l.t)&&(!l.kw||x.d.includes(l.kw)));
+  const [prev,next]=nb(LOST,idx,y=>[`#lost/${encodeURIComponent(y.id)}`,`${esc(y.id)} · ${esc(y.d)}`]);
+  return postView({tag:`<span class="tag">${x.t}</span>`,title:esc(x.d),meta:[['관리번호',esc(x.id)],['습득일',x.date],['상태',x.ago>7?'경찰서 이관':'보관 중']],body:tbl(['구분','내용'],[['물품',esc(x.d)],['종류',x.t],['습득일',x.date],['습득역',esc(x.st)+'역'],['보관 장소',x.ago>7?'관할 경찰서':esc(x.st)+'역 유실물센터'],['보관 기한',x.ago>7?'경찰서 이관 완료':addD(x.date,7)+'까지']])+note('신분증을 가지고 보관 장소를 방문하면 본인 확인 후 돌려받을 수 있어요.'),prev,next,list:'lost',actions:btnTo('voc','고객의 소리로 문의',1)})}
+ const l=S.lq||{from:addD(TODAY,-90),to:TODAY,st:'',t:'',kw:''};const list=LOST.filter(x=>x.date>=l.from&&x.date<=l.to&&(!l.st||x.st===l.st)&&(!l.t||x.t===l.t)&&(!l.kw||x.d.includes(l.kw)));
  return `<form class="box" data-form="lost" novalidate><div class="two"><div><label class="f" for="lf">습득 기간 (시작)</label><input class="in" type="date" id="lf" name="from" value="${l.from}"></div><div><label class="f" for="lt">습득 기간 (끝)</label><input class="in" type="date" id="lt" name="to" value="${l.to}"></div>
  <div><label class="f" for="lst">습득역</label><select class="in" id="lst" name="st"><option value="">전체</option>${NAMES.map(n=>`<option${n===l.st?' selected':''}>${n}</option>`).join('')}</select></div><div><label class="f" for="ltp">물품 종류</label><select class="in" id="ltp" name="t"><option value="">전체</option>${LOSTT.map(n=>`<option${n===l.t?' selected':''}>${n}</option>`).join('')}</select></div>
  <div><label class="f" for="lkw">물품명</label><input class="in" id="lkw" name="kw" value="${esc(l.kw)}" placeholder="예: 우산"></div></div><div class="row" style="margin-top:14px"><button class="btn">검색</button></div></form>
- <p>검색 결과 <b>${list.length}</b>건</p>${list.length?tbl(['관리번호','습득일','습득역','종류','물품','상태'],list.map(x=>[x.id,x.date,x.st,x.t,`<a class="lnk" href="#lost/${x.id}">${x.d}</a>`,x.ago>7?'경찰서 이관':'보관 중'])):'<div class="box empty">조건에 맞는 유실물이 없어요.</div>'}`};
+ <p>검색 결과 <b>${list.length}</b>건</p>${list.length?tbl(['관리번호','습득일','습득역','종류','물품','상태'],list.map(x=>[esc(x.id),x.date,esc(x.st),x.t,`<a class="lnk" href="#lost/${encodeURIComponent(x.id)}">${esc(x.d)}</a>`,x.ago>7?'경찰서 이관':'보관 중'])):'<div class="box empty">조건에 맞는 유실물이 없어요.</div>'}`};
 
 V['delay-cert']=()=>`<p>열차가 지연되어 출근·등교에 늦었다면 지연증명서를 바로 발급받을 수 있어요.</p><form class="box narrow" data-form="cert" novalidate style="margin-top:14px"><label class="f" for="cid">예약번호</label><input class="in" id="cid" name="cid" placeholder="HB로 시작하는 번호" autocomplete="off"><div class="err" id="cerr" role="alert"></div><button class="btn block">지연증명서 조회</button></form><div id="certout"></div>`;
 
@@ -649,34 +639,21 @@ V.notice=()=>{
  <p class="mute" style="margin-bottom:8px"><small>전체 <b>${list.length}</b>건</small></p>
  ${list.length?`<div class="scroll"><table class="board"><thead><tr><th class="c hm">번호</th><th class="c">분류</th><th>제목</th><th class="c">등록일</th><th class="c hm">조회</th></tr></thead><tbody>${list.map(n=>`<tr><td class="c hm">${NOTICE.length-NOTICE.indexOf(n)}</td><td class="c"><span class="tag${n.c==='이벤트'?' ev':''}">${n.c}</span></td><td><a href="#notice/${n.id}">${esc(n.t)}</a></td><td class="c">${n.d}</td><td class="c hm">${viewsOf('notice',n.id).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`:'<div class="box empty">검색 결과가 없어요.</div>'}`};
 V.faq=()=>{
- if(ARG){const idx=+ARG-1,x=FAQ[idx];if(!x||!/^\d+$/.test(ARG))return notFound('faq','질문');
-  const [prev,next]=nb(FAQ,idx,y=>[`#faq/${FAQ.indexOf(y)+1}`,esc(y[1])]);
-  return postView({tag:`<span class="tag">${x[0]}</span>`,title:`Q. ${esc(x[1])}`,meta:[['분류',x[0]],['조회',viewsOf('faq',idx+1).toLocaleString()]],body:`<p><b style="color:var(--hi)">A.</b> ${esc(x[2])}</p>`,prev,next,list:'faq',actions:`<span class="mute">원하는 답이 없나요?</span>${btnTo('voc','고객의 소리 남기기',1)}`})}
- const f=S.ff||'전체',k=(S.fq||'').trim();const list=FAQ.map((x,i)=>[...x,i+1]).filter(x=>(f==='전체'||x[0]===f)&&(!k||x[1].includes(k)||x[2].includes(k)));
+ if(ARG){const idx=FAQ.findIndex(y=>String(y[3])===ARG),x=FAQ[idx];if(!x)return notFound('faq','질문');
+  const [prev,next]=nb(FAQ,idx,y=>[`#faq/${y[3]}`,esc(y[1])]);
+  return postView({tag:`<span class="tag">${x[0]}</span>`,title:`Q. ${esc(x[1])}`,meta:[['분류',x[0]],['조회',viewsOf('faq',x[3]).toLocaleString()]],body:`<p><b style="color:var(--hi)">A.</b> ${esc(x[2])}</p>`,prev,next,list:'faq',actions:`<span class="mute">원하는 답이 없나요?</span>${btnTo('voc','고객의 소리 남기기',1)}`})}
+ const f=S.ff||'전체',k=(S.fq||'').trim();const list=FAQ.filter(x=>(f==='전체'||x[0]===f)&&(!k||x[1].includes(k)||x[2].includes(k)));
  return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div class="chips" style="margin:0" role="group" aria-label="분류">${['전체','승차권','반환','회원','결제','기타'].map(x=>`<button class="chip" data-act="ff" data-v="${x}" aria-pressed="${f===x}">${x}</button>`).join('')}</div><div class="row"><input class="in" id="fq" placeholder="궁금한 내용 검색" value="${esc(k)}" style="width:220px" aria-label="FAQ 검색"><button class="btn sm" data-act="fq">검색</button></div></div>
  <p class="mute" style="margin-bottom:8px"><small>전체 <b>${list.length}</b>건</small></p>
  ${list.length?`<div class="scroll"><table class="board"><thead><tr><th class="c hm">번호</th><th class="c">분류</th><th>질문</th></tr></thead><tbody>${list.map(([c,q,a,no])=>`<tr><td class="c hm">${no}</td><td class="c"><span class="tag">${c}</span></td><td><a href="#faq/${no}">${esc(q)}</a></td></tr>`).join('')}</tbody></table></div>`:'<div class="box empty">검색 결과가 없어요.</div>'}
  <div class="row" style="margin-top:20px"><span class="mute">원하는 답이 없나요?</span>${btnTo('voc','고객의 소리 남기기',1)}</div>`};
 V.cs=()=>`<div class="cards">${[['faq','faq','자주찾는 질문','많이 묻는 질문을 먼저 확인하세요.'],['voc','head','고객의 소리','칭찬·불편·건의를 접수해요.'],['lost','search','유실물 찾기','잃어버린 물건을 검색해요.'],['notice','tag','공지사항','새 소식과 이벤트를 알려드려요.'],['guide-ticket','won','반환 위약금','반환 시점별 위약금을 확인해요.'],['callcenter','clock','철도고객센터','상담 시간과 연락 방법이에요.']].map(([h,i,t,d])=>`<a class="box" href="#${h}">${icon(IC[i],30)}<b style="display:block;margin-top:8px;font-size:17px">${t}</b><p class="mute" style="margin:4px 0 0">${d}</p></a>`).join('')}</div>`;
-V.travel=()=>{if(ARG){const idx=/^\d+$/.test(ARG)?+ARG:-1,p=PKG[idx];if(!p)return notFound('travel','상품');
-  const [prev,next]=nb(PKG,idx,x=>[`#travel/${PKG.indexOf(x)}`,esc(x.t)]);
-  return postView({title:esc(p.t),meta:[['여행지',p.p],['일정',p.d],['가격',won(p.pr)+'~']],body:`<div style="border-radius:16px;overflow:hidden;max-width:640px;margin-bottom:20px">${art(p.k,p.c[0],p.c[1])}</div><h3 style="font-size:18px">여행 일정</h3>${steps(p.it)}<h3 style="font-size:18px;margin-top:24px">포함 사항</h3>${ul(['왕복 승차권 (HX · 새빛 일반실)',...(p.stay?['숙박 (2인 1실 기준)']:[]),'현지 관광지 입장료','여행자 보험'])}${note('상품과 가격은 실습용 예시예요. 출발일과 인원을 고객의 소리에 남겨 주시면 안내해 드릴게요.')}`,prev,next,list:'travel',actions:btnTo('voc','상품 문의하기')})}
- return `<p>한빛열차로 떠나는 기차여행 패키지예요. 승차권과 숙박·관광을 한 번에 예약할 수 있어요.</p><div class="dc" style="margin-top:16px">${PKG.map((p,i)=>`<article>${art(p.k,p.c[0],p.c[1])}<div class="bd"><small class="mute">${p.p} · ${p.d}</small><h3><a href="#travel/${i}">${p.t}</a></h3><b style="font-size:19px">${won(p.pr)}~</b><a class="btn ghost sm" href="#travel/${i}">상품 자세히 보기</a></div></article>`).join('')}</div>${note('상품과 가격은 실습용 예시예요.')}`};
+V.travel=()=>{if(ARG){const idx=PKG.findIndex(x=>String(x.no)===ARG),p=PKG[idx];if(!p)return notFound('travel','상품');
+  const [prev,next]=nb(PKG,idx,x=>[`#travel/${x.no}`,esc(x.t)]);
+  return postView({title:esc(p.t),meta:[['여행지',esc(p.p)],['일정',esc(p.d)],['가격',won(p.pr)+'~']],body:`<div style="border-radius:16px;overflow:hidden;max-width:640px;margin-bottom:20px">${art(p.k,p.c[0],p.c[1])}</div><h3 style="font-size:18px">여행 일정</h3>${steps(p.it.map(esc))}<h3 style="font-size:18px;margin-top:24px">포함 사항</h3>${ul(['왕복 승차권 (HX · 새빛 일반실)',...(p.stay?['숙박 (2인 1실 기준)']:[]),'현지 관광지 입장료','여행자 보험'])}${note('상품과 가격은 실습용 예시예요. 출발일과 인원을 고객의 소리에 남겨 주시면 안내해 드릴게요.')}`,prev,next,list:'travel',actions:btnTo('voc','상품 문의하기')})}
+ return `<p>한빛열차로 떠나는 기차여행 패키지예요. 승차권과 숙박·관광을 한 번에 예약할 수 있어요.</p><div class="dc" style="margin-top:16px">${PKG.map(p=>`<article>${art(p.k,p.c[0],p.c[1])}<div class="bd"><small class="mute">${esc(p.p)} · ${esc(p.d)}</small><h3><a href="#travel/${p.no}">${esc(p.t)}</a></h3><b style="font-size:19px">${won(p.pr)}~</b><a class="btn ghost sm" href="#travel/${p.no}">상품 자세히 보기</a></div></article>`).join('')}</div>${note('상품과 가격은 실습용 예시예요.')}`};
 V.cart=()=>{const c=CART;return `<p class="mute">장바구니는 좌석을 확보하지 않아요. 결제할 때 이미 예약된 좌석이면 다시 골라야 해요.</p>${c.length?c.map(it=>`<div class="box"><div class="resh"><b>${it.legs.map(l=>`${esc(l.tr.dep)} → ${esc(l.tr.arr)}`).join(' / ')}</b><span class="mute">${fmtDT(it.at)} 담음</span></div>${it.legs.map(l=>`<div class="leg">${badge(l.tr.k)}${esc(l.tr.no)} · ${fmtD(l.tr.date)} ${hm(l.tr.t)} · ${l.cls==='특실'?'특실':'일반실'} · ${esc(seatTxt(l.seats))}</div>`).join('')}<div class="row" style="justify-content:space-between;margin-top:10px"><b>${won(it.legs.reduce((s,l)=>s+legFare(l.fare,it.q),0))} · ${paxTxt(it.q)}</b><div class="row"><button class="btn sm" data-act="cartPay" data-v="${it.id}">결제하기</button><button class="btn ghost sm" data-act="cartDel" data-v="${it.id}">삭제</button></div></div></div>`).join(''):`<div class="box empty"><h3>장바구니가 비어 있어요</h3><p class="mute">좌석 선택 화면에서 "장바구니 담기"를 눌러 보세요.</p>${btnTo('book','승차권 예매하기')}</div>`}`};
 
-V['staff-voc']=()=>{const me=getMe();if(!me)return needLogin('staff-voc');const R=STAFFVOC;
- if(!R||(!R.ok&&R.code!=='NOT_FOUND'))return `<div class="box empty"><h3>직원만 이용할 수 있어요</h3><p class="mute">이 메뉴는 직원 계정으로 로그인했을 때만 볼 수 있어요.</p></div>`;
- if(ARG){const x=R.d;if(!x||!x.no)return notFound('staff-voc','접수 건');const d=x.data||{};
-  return `<div class="box" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;align-items:center"><span><span class="tag">${esc(d.kind||'-')}</span> <b>${esc(x.no)}</b></span><span class="stt">${esc(x.status)}</span></div>
-  <h3 style="margin:12px 0 6px">${esc(d.title||x.summary)}</h3><p class="mute">작성자 ${esc(d.name||'-')} (${esc(x.member||'비회원')})${d.email?' · '+esc(d.email):''} · 접수 ${fmtDT(x.at)}</p>
-  <div style="white-space:pre-wrap;margin-top:14px">${esc(d.body||'')}</div></div>
-  <div class="box">${x.reply?replyBox(x.reply,x.repliedAt,x.repliedBy):''}<label class="f" for="vr-${esc(x.no)}"${x.reply?' style="margin-top:14px"':''}>${x.reply?'답변 수정':'답변 작성'}</label><textarea class="in" id="vr-${esc(x.no)}" maxlength="2000" style="min-height:160px" placeholder="고객에게 전달할 답변을 입력하세요.">${esc(x.reply||'')}</textarea>
-  <div class="row" style="margin-top:10px"><button class="btn sm" data-act="vreply" data-v="${esc(x.no)}">${x.reply?'답변 수정':'답변 등록'}</button><a class="btn ghost sm" href="#staff-voc">목록으로</a></div></div>`}
- const D=R.d;if(!D||!D.items)return '';const f=SV(),c=D.counts;
- return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div class="chips" style="margin:0" role="group" aria-label="처리 상태">${[['wait','답변 대기'],['done','답변 완료'],['all','전체']].map(([k,t])=>`<button class="chip" data-act="svf" data-v="${k}" aria-pressed="${f.st===k}">${t} ${c[k]}</button>`).join('')}</div><div class="row"><select class="in" id="svk" style="width:auto;min-width:150px;flex:none" aria-label="유형">${['','칭찬','불편','건의','문의'].map(k=>`<option value="${k}"${f.kind===k?' selected':''}>${k||'전체 유형'}</option>`).join('')}</select><input class="in" id="svq" placeholder="접수번호·제목·내용·작성자" value="${esc(f.q)}" style="width:220px" aria-label="고객의 소리 검색"><button class="btn sm" data-act="svq">검색</button></div></div>
- <p class="mute" style="margin-bottom:8px"><small>${D.total}건 중 ${D.items.length?(D.page-1)*D.size+1:0}–${(D.page-1)*D.size+D.items.length}</small></p>
- ${D.items.length?`<div class="scroll"><table class="board"><thead><tr><th class="c">접수번호</th><th class="c">유형</th><th>제목</th><th class="c hm">작성자</th><th class="c">접수일시</th><th class="c">상태</th></tr></thead><tbody>${D.items.map(x=>`<tr class="rowlink" data-act="svo" data-v="${esc(x.no)}"><td class="c">${esc(x.no)}</td><td class="c"><span class="tag">${esc(x.kind||'-')}</span></td><td><a href="#staff-voc/${encodeURIComponent(x.no)}">${esc(x.title)}</a></td><td class="c hm">${esc(x.name||'-')}<div class="mute"><small>${esc(x.member||'비회원')}</small></div></td><td class="c">${fmtDT(x.at)}</td><td class="c"><span class="stt">${esc(x.status)}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="box empty">해당하는 고객의 소리가 없어요.</div>'}
- ${D.pages>1?`<div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost sm" data-act="svp" data-v="${D.page-1}"${D.page<=1?' disabled':''}>이전</button><span class="mute">${D.page} / ${D.pages}</span><button class="btn ghost sm" data-act="svp" data-v="${D.page+1}"${D.page>=D.pages?' disabled':''}>다음</button></div>`:''}`};
 V.mypage=()=>{const me=getMe();if(!me)return needLogin('mypage');const all=allRes().filter(r=>r.owner===me.id),m=mileageOf();
  return `<div class="box" style="background:var(--navy);color:#fff;border:0"><h2>${esc(me.name)} 님, 반가워요</h2><p style="color:#c9dbef;margin-top:6px">${esc(me.id)} · ${esc(fmtP(me.phone))} · ${esc(me.email)}</p></div>
  <div class="cards">${[['myticket','발권 승차권',all.filter(r=>r.status==='발권완료').length+'건'],['reserved','결제 대기',all.filter(r=>r.status==='결제대기').length+'건'],['cart','장바구니',CART.length+'건'],['mileage','HX 마일리지',m.bal.toLocaleString()+'점']].map(([h,t,v])=>`<a class="box" href="#${h}"><small class="mute">${t}</small><div style="font-size:26px;font-weight:900">${v}</div></a>`).join('')}</div>
@@ -718,7 +695,7 @@ const GUARD={search:()=>S.q,seat:()=>S.cur&&S.q,pay:()=>S.q&&S.legs.length>=need
 let slideIdx=0;
 function draw(){$('#app').innerHTML=CUR==='home'?V.home():page(CUR);document.title=(CUR==='home'?'':(ARG?'상세 보기 - ':'')+PG[CUR].t+' | ')+'한빛철도 승차권예매';
  if(CUR==='home'){const s=$('#slides');if(s)s.addEventListener('scroll',()=>{const i=Math.round(s.scrollLeft/s.clientWidth);const e=$('#sidx');if(e)e.textContent=`${i+1} / 3`},{passive:true})}}
-const DETAIL=['notice','faq','stations','lost','travel','staff-voc'];
+const DETAIL=['notice','faq','stations','lost','travel'];
 /* 화면 주소: 화면마다 분류별 실제 경로가 있다(표는 서버 lib/pages.php → HB.pages).
    U('book') → '/ticket/book', U('notice/3') → '/customer/notice/3'. 화면을 옮기면 서버에 새로 요청한다. */
 const BYPATH={};for(const k in HB.pages)BYPATH[HB.pages[k]]=k;
@@ -738,7 +715,7 @@ async function route(){
  if(v!=='guest-ticket'){S.glist=null}if(v!=='guest-history')S.ghist=null;
  if(GUARD[v]&&!GUARD[v]()){location.replace(U('home'));return}
  try{await hydrate(v)}catch(e){}
- if(ARG&&v!=='staff-voc')api('content/view',{type:v,id:ARG});
+ if(ARG)api('content/view',{type:v,id:ARG});
  CUR=v;draw();util();$('#smap').hidden=true;closeM();window.scrollTo(0,0);
  if(S.focus&&(v==='home'||v==='book')){S.focus=0;setTimeout(()=>{const b=$('#book');if(b){b.scrollIntoView({block:'center'});$('#dep').focus()}},30)}}
 const go=v=>{save();location.assign(U(v))};
@@ -799,11 +776,6 @@ document.addEventListener('click',e=>{
  case 'smk':S.sm={cls:(S.sm&&S.sm.cls)||'일반',k:v};draw();break;
  case 'smcar':{const T=TT[(S.sm&&S.sm.k)||'HX'],c=T.cars.find(x=>x[0]===+v);if(c){S.sm={k:(S.sm&&S.sm.k)||'HX',car:c[0],cls:c[1]};draw()}break}
  case 'smc':{const k=(S.sm&&S.sm.k)||'HX';S.sm={k,cls:v,car:(TT[k].cars.find(c=>c[1]===v)||[])[0]};draw();break}
- case 'svo':{save();location.assign(U('staff-voc/'+encodeURIComponent(v)));break}
- case 'svf':{const f=SV();f.st=v;f.page=1;route();break}
- case 'svq':{const f=SV();f.q=$('#svq').value.trim();f.kind=$('#svk').value;f.page=1;route();break}
- case 'svp':{SV().page=+v||1;route();break}
- case 'vreply':{(async()=>{const t=document.getElementById('vr-'+v);if(!t)return;const reply=t.value.trim();if(!reply){toast('답변 내용을 입력해 주세요.');t.focus();return}b.disabled=true;const j=await api('staff/voc/'+encodeURIComponent(v)+'/reply',{reply});if(j.ok){toast('답변을 등록했어요.');route()}else{b.disabled=false;toast(j.error?j.error.message:'답변을 등록하지 못했어요.')}})();break}
  case 'vlook':{(async()=>{const q=$('#vq').value.trim().toUpperCase(),j=await api('customer/forms/'+encodeURIComponent(q));$('#vout').innerHTML=j.ok?`<div class="kv"><span>접수번호</span><b>${esc(j.data.no)}</b></div><div class="kv"><span>제목</span><span>${esc(j.data.summary)}</span></div><div class="kv"><span>접수일시</span><span>${fmtDT(j.data.at)}</span></div><div class="kv"><span>처리 상태</span><span class="stt">${esc(j.data.status)}</span></div>${j.data.reply?replyBox(j.data.reply,j.data.repliedAt):''}`:'<p class="mute">해당 접수번호를 찾을 수 없어요.</p>'})();break}
  case 'busbook':modal('공항버스 예매','<p>공항버스 예매는 연계 운송사 시스템에서 진행돼요.</p><p class="mute">실습 환경에서는 외부 연계가 준비되지 않았어요.</p>');break;
  case 'mb':{const f=MB[+v]&&MB[+v].fn;closeM();if(f)f();break}}});
@@ -868,6 +840,8 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
    await loadMine(id);draw();modal('접수되었어요',`<p>접수번호 <b>${esc(j.data.no)}</b></p><p class="mute">${F0.lookup?'접수번호로 처리 상태를 조회할 수 있어요. ':''}실습 환경에서는 실제 답변이 발송되지 않아요.</p>`)})()}});
 addEventListener('pagehide',save);
 addEventListener('pageshow',e=>{if(e.persisted){S=SS.get('hb_s',{});S.legs=S.legs||[];(async()=>{await loadMe();route()})()}});
+/* 사이트를 보던 중에 주소창에서 예전 주소(/#reserved)로 바꿔도 새 주소로 넘긴다. */
+addEventListener('hashchange',()=>{const h=location.hash.slice(1),hv=h.split('/')[0];if(h&&(hv==='home'||PG[hv])){save();location.replace(U(h))}});
 buildNav();fixLinks(document.body);
 {const t=S._t;S._t=null;if(t&&Date.now()-t[1]<4000)setTimeout(()=>toast(t[0],1),300)}
 (async()=>{await loadMe();route()})();

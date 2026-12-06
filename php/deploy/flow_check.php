@@ -10,7 +10,6 @@
 //   - 첫 /api/member/me, 마지막 /api/member/me : LOGIN_REQUIRED (로그인 전·후 확인)
 //   - 두 번째 로그인 줄 : INVALID_CREDENTIALS (틀린 비밀번호)
 //   - 세 번째 결제 줄 : SEAT_TAKEN (같은 좌석 재결제)
-//   - /api/staff/voc : FORBIDDEN (일반 회원)
 //   - 비회원 조회 둘째 줄 : WRONG_PASSWORD
 // 그 외에 ERR 나 500 이 보이면 /var/log/hanbit/apache_error.log 를 본다.
 //
@@ -65,9 +64,11 @@ $f = call('POST', '/api/customer/forms', ['formId' => 'voc', 'data' => ['kind' =
 echo "   form=", json_encode($f, JSON_UNESCAPED_UNICODE), "\n";
 call('GET', '/api/customer/forms/mine?formId=voc');
 if (!empty($f['no'])) call('GET', '/api/customer/forms/' . $f['no']);
-call('GET', '/api/staff/voc');                 // 일반 회원 → FORBIDDEN 기대
 call('PUT', '/api/member/me', ['name' => '김한빛', 'phone' => '01012345678', 'email' => 'hanbit@example.com', 'pw' => 'hanbit1234']);
-call('GET', '/api/content/notices');           // 뼈대 → 501 기대
+call('GET', '/api/content/notices');           // 공지 목록(DB)
+call('GET', '/api/content/faqs');
+call('GET', '/api/content/lost');
+call('GET', '/api/content/travel');
 call('POST', '/api/auth/logout', new stdClass());
 call('GET', '/api/member/me');
 

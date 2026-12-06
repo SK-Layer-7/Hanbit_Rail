@@ -10,6 +10,7 @@ USE hanbit;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS
+  hb_admin_audit,
   hb_reservation_seats, hb_reservation_legs, hb_reservations,
   hb_member_coupons, hb_cart_items, hb_form_submissions, hb_page_views,
   hb_members, hb_coupons, hb_train_cars, hb_train_types, hb_stations,
@@ -61,7 +62,7 @@ CREATE TABLE hb_members (
     updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     role           VARCHAR(10)  NOT NULL DEFAULT 'MEMBER',
     CONSTRAINT hb_mem_pts_chk    CHECK (donated_points >= 0),
-    CONSTRAINT hb_mem_status_chk CHECK (status IN ('ACTIVE','WITHDRAWN')),
+    CONSTRAINT hb_mem_status_chk CHECK (status IN ('ACTIVE','WITHDRAWN','SUSPENDED')),
     CONSTRAINT hb_mem_role_chk   CHECK (role IN ('MEMBER','STAFF'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -220,6 +221,8 @@ CREATE TABLE hb_notices (
     title       VARCHAR(200) NOT NULL,
     body        TEXT         NOT NULL,
     posted_on   DATE         NOT NULL,
+    author_id   VARCHAR(16)  NULL,
+    updated_at  DATETIME     NULL,
     CONSTRAINT hb_notice_cat_chk CHECK (category IN ('공지','이벤트'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -250,4 +253,20 @@ CREATE TABLE hb_travel_packages (
     price       INT          NOT NULL,
     itinerary   JSON         NOT NULL,
     has_stay    TINYINT(1)   NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 6. 관리자 작업 기록 ---------------------------------------------------
+--    누가 언제 무엇을 바꿨는지 남긴다(admin/lib.php 의 admin_audit 이 INSERT 한다).
+CREATE TABLE hb_admin_audit (
+    audit_id     BIGINT       AUTO_INCREMENT PRIMARY KEY,
+    staff_id     VARCHAR(16)  NOT NULL,
+    action       VARCHAR(40)  NOT NULL,          -- 예: voc.reply, member.status, notice.create
+    target_type  VARCHAR(20)  NOT NULL,          -- 예: voc, member, notice, faqs
+    target_id    VARCHAR(40)  NOT NULL,
+    detail       JSON         NULL,              -- 바꾼 값(비밀번호 등 민감값은 넣지 않는다)
+    ip           VARCHAR(45)  NULL,
+    created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT hb_audit_staff_fk FOREIGN KEY (staff_id) REFERENCES hb_members(member_id),
+    INDEX hb_audit_time_idx   (created_at),
+    INDEX hb_audit_target_idx (target_type, target_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
