@@ -51,7 +51,7 @@ $roleUrl = static function (string $role) use ($filter): string {
       <td><?= admin_e($m['email']) ?></td>
       <td><?= admin_e($m['joined_on']) ?></td>
       <td><span class="badge <?= ['ACTIVE' => 'done', 'SUSPENDED' => 'off'][$m['status']] ?? '' ?>"><?= admin_e(['ACTIVE' => '이용 중', 'SUSPENDED' => '이용 정지', 'WITHDRAWN' => '탈퇴'][$m['status']] ?? $m['status']) ?></span></td>
-      <td><?= $m['role'] === 'STAFF' ? '<span class="badge kind">직원</span>' : '일반 회원' ?></td>
+      <td><?= $m['role'] === 'STAFF' ? '<span class="badge staff">직원</span>' : '일반 회원' ?></td>
     </tr>
 <?php endforeach; ?>
   </tbody>

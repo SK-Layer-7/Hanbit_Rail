@@ -158,6 +158,8 @@ dl.kv dd { margin: 0; }
 .badge.wait { background: #fff1d6; color: #8a5300; }
 .badge.done { background: #e3f4e8; color: #1f6b3a; }
 .badge.off  { background: #fde8e6; color: #a5281b; }
+/* 직원: 목록을 넘기다가도 바로 눈에 띄게 채운 색으로 */
+.badge.staff { background: var(--accent); color: #fff; }
 
 /* 목록 위 요약(전체 / 일반 회원 / 직원). 누르면 그 조건으로 걸러 본다 */
 .summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
