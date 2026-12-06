@@ -136,12 +136,12 @@ function admin_page_member_manage(array $p, ?array $staff): void {
         if ($toStatus !== $cur['status']) {
             execute_query('UPDATE hb_members SET status=? WHERE member_id=?', [$toStatus, $id]);
             admin_audit('member.status', 'member', $id, ['to' => $toStatus]);
-            $done[] = "상태를 '" . ADMIN_MEMBER_STATUS_LABELS[$toStatus] . "'(으)로";
+            $done[] = 'status';
         }
         if ($toRole !== $cur['role']) {
             execute_query('UPDATE hb_members SET role=? WHERE member_id=?', [$toRole, $id]);
             admin_audit('member.role', 'member', $id, ['to' => $toRole]);
-            $done[] = "권한을 '" . ADMIN_MEMBER_ROLE_LABELS[$toRole] . "'(으)로";
+            $done[] = 'role';
         }
     } catch (Throwable $e) {
         error_log('[hanbit-admin] member.manage: ' . $e->getMessage());
@@ -150,7 +150,7 @@ function admin_page_member_manage(array $p, ?array $staff): void {
         return;
     }
 
-    admin_flash($done ? implode(', ', $done) . ' 바꿨어요.' : '바뀐 내용이 없어요.');
+    admin_flash($done ? '변경 내용을 저장했어요.' : '바뀐 내용이 없어요.');
     admin_redirect($back, 303);
 }
 

@@ -42,12 +42,13 @@ $flash = admin_flash_take();
     </form>
   </header>
   <main>
-<?php if ($flash !== null): ?>
-    <p class="flash"><?= admin_e($flash) ?></p>
-<?php endif; ?>
 <?php require $viewFile; ?>
   </main>
 </div>
+<?php if ($flash !== null): ?>
+<?php // 처리 결과 알림: 화면 가운데에 잠깐 떴다가 사라진다(자리를 차지하지 않는다). ?>
+<div class="toast" role="status"><?= admin_e($flash) ?></div>
+<?php endif; ?>
 <script>
 // 페이지 번호를 눌러 옮겨도 보고 있던 화면 위치를 유지한다.
 (function () {
