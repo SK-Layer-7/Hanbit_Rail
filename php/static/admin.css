@@ -102,6 +102,16 @@ input, select, textarea {
   font: inherit;
 }
 textarea { resize: vertical; margin-bottom: 12px; }
+/* 선택 상자의 화살표: 브라우저 기본 화살표는 오른쪽 끝에 붙어서, 직접 그려 안쪽으로 들인다 */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7686' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 10px 6px;
+}
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin: 20px 0 8px; }
 .pager a, .pager span { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 6px; color: var(--ink); }
 .pager a:hover { background: #e4e9f1; text-decoration: none; }
