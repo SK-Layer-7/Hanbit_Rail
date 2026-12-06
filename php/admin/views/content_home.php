@@ -8,4 +8,4 @@
 <?php endforeach; ?>
 </div>
 
-<p class="muted">※ 일반 사이트는 아직 이 내용을 DB 가 아니라 hanbit_index.html 안의 배열에서 읽습니다. 관리자에서 고친 내용이 공개 화면에 보이려면 공개 조회 API + SPA 수정이 필요합니다.</p>
+<p class="muted">※ 여기서 고친 내용은 일반 사이트의 해당 화면을 다시 열면 바로 보입니다.</p>

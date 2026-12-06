@@ -2,10 +2,8 @@
 // =====================================================================
 // admin/pages/notices.php — 공지사항 작성 / 수정 / 삭제
 //
-// 주의: 지금 일반 사이트의 공지 목록은 DB 가 아니라 hanbit_index.html 안의
-// JS 배열(const NOTICE=[...])에서 나온다. 여기서 hb_notices 를 고쳐도
-// 일반 사이트에는 아직 반영되지 않는다(GET /api/content/notices + SPA 수정 필요).
-// 관리자 화면에서의 공지 CRUD 자체는 여기서 동작한다.
+// 일반 사이트의 공지 목록은 GET /api/content/notices (api/content.php)로
+// hb_notices 를 읽어 그린다. 여기서 고치면 일반 사이트에 바로 반영된다.
 //
 // author_id / updated_at 컬럼은 db/migrations/002_admin_draft.sql 에서 추가되므로
 // 기본 스키마에서도 돌도록 여기서는 category/title/body/posted_on 만 읽고 쓴다.

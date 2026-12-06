@@ -132,7 +132,7 @@ if ($page !== null) {
     require_once $APP_DIR . '/api/forms.php';
     require_once $APP_DIR . '/api/staff.php';
     require_once $APP_DIR . '/api/mileage.php';
-    require_once $APP_DIR . '/api/content.php';         // 공지·FAQ 공개 조회(뼈대, 501)
+    require_once $APP_DIR . '/api/content.php';         // 공지·FAQ·유실물·여행상품 공개 조회
     $apiPath = substr($reqPath, strlen('/api'));        // 예: "/auth/login", "/member/me/password"
     // 예전 주소(/api/login 등)는 새 주소로 바꿔서 처리하고, 로그에 legacy=1 로 표시한다.
     $newPath = hb_api_legacy($apiPath);
