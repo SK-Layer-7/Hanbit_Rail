@@ -46,14 +46,4 @@ $pageUrl = static fn(int $n): string => admin_url('/members') . '?' . http_build
 <p class="muted">전체 <?= admin_e($total) ?>명</p>
 <?php endif; ?>
 
-<?php if ($pages > 1): ?>
-<nav class="pager">
-<?php if ($filter['page'] > 1): ?>
-  <a class="btn" href="<?= admin_e($pageUrl($filter['page'] - 1)) ?>">← 이전</a>
-<?php endif; ?>
-  <span><?= admin_e($filter['page']) ?> / <?= admin_e($pages) ?></span>
-<?php if ($filter['page'] < $pages): ?>
-  <a class="btn" href="<?= admin_e($pageUrl($filter['page'] + 1)) ?>">다음 →</a>
-<?php endif; ?>
-</nav>
-<?php endif; ?>
+<?= admin_pager($filter['page'], $pages, $pageUrl) ?>

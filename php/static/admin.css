@@ -13,9 +13,9 @@
   --warn-line: #e6c75a;
 }
 * { box-sizing: border-box; }
-html, body { height: 100%; }
 body {
   margin: 0;
+  min-height: 100vh;
   display: flex;
   background: var(--bg);
   color: var(--ink);
@@ -31,6 +31,12 @@ h2 small { color: var(--muted); font-weight: 400; margin-left: 6px; }
 /* 왼쪽 메뉴 */
 .side {
   flex: 0 0 210px;
+  /* 본문을 스크롤해도 메뉴는 화면에 붙어 있다 */
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   background: var(--side);
@@ -96,8 +102,12 @@ input, select, textarea {
   font: inherit;
 }
 textarea { resize: vertical; margin-bottom: 12px; }
-.pager { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
-.pager span { color: var(--muted); font-size: 14px; }
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin: 20px 0 8px; }
+.pager a, .pager span { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 6px; color: var(--ink); }
+.pager a:hover { background: #e4e9f1; text-decoration: none; }
+.pager .on { background: var(--accent); color: #fff; font-weight: 700; }
+.pager .off { color: #c3cad4; }
+.pager .total { min-width: 0; margin-left: 10px; color: var(--muted); font-size: 13px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .filters input, .filters select { width: auto; margin: 0; }
 .filters input { flex: 1 1 240px; }
@@ -180,7 +190,7 @@ body.bare { align-items: center; justify-content: center; }
 
 @media (max-width: 720px) {
   body { flex-direction: column; }
-  .side { flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px; }
+  .side { position: static; height: auto; align-self: auto; overflow: visible; flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px; }
   .side .brand { padding: 4px 10px; }
   .side nav { flex-direction: row; flex-wrap: wrap; }
   .side .to-site { margin: 0 0 0 auto; }

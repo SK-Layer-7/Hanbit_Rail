@@ -50,14 +50,4 @@ $listUrl = static fn(array $over): string => admin_url('/voc') . '?' . http_buil
   </tbody>
 </table>
 
-<?php if ($pages > 1): ?>
-<nav class="pager">
-<?php if ($filter['page'] > 1): ?>
-  <a class="btn ghost" href="<?= admin_e($listUrl(['page' => $filter['page'] - 1])) ?>">← 이전</a>
-<?php endif; ?>
-  <span><?= admin_e($filter['page']) ?> / <?= admin_e($pages) ?></span>
-<?php if ($filter['page'] < $pages): ?>
-  <a class="btn ghost" href="<?= admin_e($listUrl(['page' => $filter['page'] + 1])) ?>">다음 →</a>
-<?php endif; ?>
-</nav>
-<?php endif; ?>
+<?= admin_pager($filter['page'], $pages, static fn(int $n): string => $listUrl(['page' => $n])) ?>
