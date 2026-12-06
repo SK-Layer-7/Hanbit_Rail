@@ -15,9 +15,10 @@ $resBadge = ['발권완료' => 'done', '결제대기' => 'wait'];
 </section>
 
 <section class="card">
-  <h2>관리</h2>
   <form method="post" action="<?= admin_e(admin_url('/members/' . rawurlencode($id) . '/manage')) ?>">
     <?= admin_csrf_field() ?>
+    <?php // 제목 옆의 저장 버튼은 아래 선택 상자와 왼쪽 끝을 맞춘다(같은 2칸 격자). ?>
+    <div class="kv-head"><h2>관리</h2><div><button class="btn">변경 저장</button></div></div>
     <dl class="kv form">
       <dt><label for="m-status">상태</label></dt>
       <dd>
@@ -36,7 +37,6 @@ $resBadge = ['발권완료' => 'done', '결제대기' => 'wait'];
         </select>
       </dd>
     </dl>
-    <div class="form-foot start"><button class="btn">변경 저장</button></div>
   </form>
 </section>
 
