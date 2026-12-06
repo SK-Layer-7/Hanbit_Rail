@@ -28,7 +28,7 @@ $listUrl = static fn(array $over): string => admin_url('/voc') . '?' . http_buil
 
 <p class="muted count"><?= admin_e($statusLabels[$filter['status']]) ?> <?= admin_e($total ?? count($items)) ?>건</p>
 
-<table class="list">
+<table class="list fixed t-voc">
   <thead>
     <tr><th>상태</th><th>유형</th><th>제목</th><th>작성자</th><th>접수일시</th><th>답변</th></tr>
   </thead>

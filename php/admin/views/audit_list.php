@@ -23,7 +23,7 @@ $pageUrl = static fn(int $n): string => admin_url('/audit') . '?' . http_build_q
 
 <p class="muted count">전체 <?= admin_e($total) ?>건 · 최신순</p>
 
-<table class="list">
+<table class="list fixed t-audit">
   <thead>
     <tr><th>시각</th><th>직원</th><th>작업</th><th>대상</th><th>바꾼 값</th><th>접속 IP</th></tr>
   </thead>

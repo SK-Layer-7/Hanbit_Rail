@@ -105,7 +105,7 @@ function admin_dt(?string $v): ?string {
 }
 
 /**
- * 번호식 페이지 이동. 10쪽씩 묶어 보여 준다:  « 11 12 … 20 »
+ * 번호식 페이지 이동. 10쪽씩 묶어 보여 주고, 그 아래에 '현재 / 전체' 를 적는다:  « 11 12 … 20 »
  *   « »  10쪽 앞/뒤 (끝을 넘으면 첫 쪽/마지막 쪽으로). 한 쪽씩은 번호를 눌러 옮긴다.
  * $url 은 쪽 번호를 받아 그 쪽의 주소를 돌려주는 함수. 한 쪽뿐이면 아무것도 그리지 않는다.
  */
@@ -125,15 +125,22 @@ function admin_pager(int $page, int $pages, callable $url): string {
         return '<a href="' . admin_e($url($to)) . '" aria-label="' . admin_e($label) . '">' . $mark . '</a>';
     };
 
-    $out = '<nav class="pager" aria-label="페이지 이동">';
+    // 번호 칸은 항상 10개를 그린다(마지막 묶음이 짧아도 빈 칸으로 채워 « » 위치가 움직이지 않는다).
+    $out = '<nav class="pager" aria-label="페이지 이동"><div class="nums">';
     $out .= $step(max(1, $page - 10), '&laquo;', '10쪽 앞으로', $page > 1);
-    for ($n = $start; $n <= $end; $n++) {
-        $out .= $n === $page
-            ? '<span class="on" aria-current="page">' . $n . '</span>'
-            : '<a href="' . admin_e($url($n)) . '">' . $n . '</a>';
+    for ($n = $start; $n < $start + 10; $n++) {
+        if ($n > $end) {
+            $out .= '<span class="blank" aria-hidden="true"></span>';
+        } elseif ($n === $page) {
+            $out .= '<span class="on" aria-current="page">' . $n . '</span>';
+        } else {
+            $out .= '<a href="' . admin_e($url($n)) . '">' . $n . '</a>';
+        }
     }
     $out .= $step(min($pages, $page + 10), '&raquo;', '10쪽 뒤로', $page < $pages);
-    $out .= '<span class="total">' . $page . ' / ' . $pages . '쪽</span></nav>';
+    // 현재 쪽 / 전체 쪽. 현재 쪽 칸은 전체 쪽 자릿수만큼 폭을 잡고 오른쪽 맞춤 → 자릿수가 늘어도 '/' 가 움직이지 않는다.
+    $out .= '</div><div class="total"><span class="cur" style="width:' . strlen((string) $pages) . 'ch">'
+        . $page . '</span> / ' . $pages . '</div></nav>';
     return $out;
 }
 

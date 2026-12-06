@@ -33,7 +33,7 @@ $roleUrl = static function (string $role) use ($filter): string {
 <p class="muted count">검색 결과 <?= admin_e(number_format($total ?? 0)) ?>명</p>
 <?php endif; ?>
 
-<table class="list">
+<table class="list fixed t-members">
   <thead>
     <tr><th>아이디</th><th>이름</th><th>휴대폰</th><th>이메일</th><th>가입일</th><th>상태</th><th>권한</th></tr>
   </thead>
