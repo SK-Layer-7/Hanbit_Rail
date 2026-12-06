@@ -148,6 +148,12 @@ form.row-edit { display: flex; align-items: center; gap: 10px; padding: 10px 0; 
 .btn.block { display: block; width: 100%; }
 
 /* 상세 */
+/* 항목 표: 왼쪽 칸이 항목 이름(진하게), 오른쪽 칸이 값 */
+table.kvt { width: 100%; max-width: 640px; border-collapse: collapse; border: 1px solid var(--line); }
+table.kvt th, table.kvt td { padding: 9px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+table.kvt tr:last-child th, table.kvt tr:last-child td { border-bottom: 0; }
+table.kvt th { width: 130px; background: #f8f9fb; border-right: 1px solid var(--line); color: var(--ink); font-weight: 700; }
+table.kvt td { overflow-wrap: anywhere; }
 dl.kv { display: grid; grid-template-columns: 90px 1fr; gap: 8px 12px; margin: 0; }
 dl.kv dt { color: var(--muted); }
 dl.kv dd { margin: 0; }

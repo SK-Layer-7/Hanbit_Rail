@@ -5,13 +5,16 @@ $resBadge = ['발권완료' => 'done', '결제대기' => 'wait'];
 
 <?php // 상태·권한은 아래 '관리'의 선택 상자가 현재 값을 보여 주므로 여기에 다시 적지 않는다. ?>
 <section class="card">
-  <h2 class="voc-title"><?= admin_e($member['name'] ?? '—') ?> <small><?= admin_e($id) ?></small></h2>
-  <dl class="kv">
-    <dt>휴대폰</dt><dd><?= admin_e($member['phone'] ?? '—') ?></dd>
-    <dt>이메일</dt><dd><?= admin_e($member['email'] ?? '—') ?></dd>
-    <dt>가입일</dt><dd><?= admin_e($member['joined_on'] ?? '—') ?></dd>
-    <dt>기부 포인트</dt><dd><?= admin_e(number_format((int) ($member['donated_points'] ?? 0))) ?>점</dd>
-  </dl>
+  <h2 class="voc-title"><?= admin_e($id) ?></h2>
+  <table class="kvt">
+    <tbody>
+      <tr><th scope="row">이름</th><td><?= admin_e($member['name'] ?? '—') ?></td></tr>
+      <tr><th scope="row">휴대폰</th><td><?= admin_e($member['phone'] ?? '—') ?></td></tr>
+      <tr><th scope="row">이메일</th><td><?= admin_e($member['email'] ?? '—') ?></td></tr>
+      <tr><th scope="row">가입일</th><td><?= admin_e($member['joined_on'] ?? '—') ?></td></tr>
+      <tr><th scope="row">기부 포인트</th><td><?= admin_e(number_format((int) ($member['donated_points'] ?? 0))) ?>점</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section class="card">
