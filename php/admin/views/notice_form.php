@@ -6,6 +6,9 @@ $action = $isNew ? admin_url('/notices') : admin_url('/notices/' . rawurlencode(
 <p><a href="<?= admin_e(admin_url('/notices')) ?>">← 목록으로</a></p>
 
 <section class="card">
+<?php if (!$isNew): ?>
+  <p class="muted hint" style="margin-top:0">공지 <?= admin_e($notice['notice_id']) ?>번 · 작성 <?= admin_e($notice['author_id'] ?? '—') ?> · 마지막 수정 <?= admin_e($notice['updated_at'] ?? '—') ?></p>
+<?php endif; ?>
   <form method="post" action="<?= admin_e($action) ?>">
     <?= admin_csrf_field() ?>
     <label>분류

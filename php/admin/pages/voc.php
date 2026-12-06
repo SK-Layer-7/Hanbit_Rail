@@ -72,7 +72,8 @@ function admin_page_voc_list(array $p, ?array $staff): void {
     $limit = (int) ADMIN_VOC_PAGE_SIZE;
     $offset = (int) (($page - 1) * ADMIN_VOC_PAGE_SIZE);
     $rows = execute_query(
-        'SELECT submission_no, summary, data, member_id, status, created_at, replied_at '
+        'SELECT submission_no, summary, data, member_id, status, created_at, replied_at, replied_by, '
+        . '(reply IS NOT NULL) AS answered '
         . 'FROM hb_form_submissions WHERE ' . $where . ADMIN_VOC_STATUS_SQL[$status]
         . " ORDER BY created_at DESC, submission_no LIMIT $limit OFFSET $offset",
         $params, true);
@@ -85,12 +86,15 @@ function admin_page_voc_list(array $p, ?array $staff): void {
             'title' => ($dd['title'] ?? null) ?: $r['summary'], 'name' => $dd['name'] ?? null,
             'member' => $r['member_id'], 'status' => $r['status'],
             'at' => admin_dt($r['created_at']),
+            'answered' => (bool) $r['answered'],
+            'repliedAt' => admin_dt($r['replied_at']), 'repliedBy' => $r['replied_by'],
         ];
     }
 
     admin_render('voc_list', [
         'title' => '문의 답변', 'active' => 'voc', 'staff' => $staff,
         'filter' => $filter, 'items' => $items, 'counts' => $counts, 'pages' => $pages,
+        'total' => $total,
     ]);
 }
 
@@ -114,6 +118,8 @@ function admin_page_voc_detail(array $p, ?array $staff): void {
         'kind' => $dd['kind'] ?? null,
         'title' => ($dd['title'] ?? null) ?: $r['summary'],
         'name' => $dd['name'] ?? null,
+        'email' => $dd['email'] ?? null,
+        'phone' => $dd['phone'] ?? null,
         'body' => $dd['body'] ?? '',
         'member' => $r['member_id'],
         'status' => $r['status'],
@@ -123,9 +129,19 @@ function admin_page_voc_detail(array $p, ?array $staff): void {
         'repliedBy' => $r['replied_by'],
     ];
 
+    // 이 건 말고 답변을 기다리는 문의: 건수와, 바로 넘어갈 가장 오래된 한 건.
+    $waitCount = (int) execute_query(
+        "SELECT COUNT(*) c FROM hb_form_submissions WHERE form_id='voc' AND reply IS NULL AND submission_no<>?",
+        [$no], true, true)['c'];
+    $next = execute_query(
+        "SELECT submission_no FROM hb_form_submissions WHERE form_id='voc' AND reply IS NULL AND submission_no<>? "
+        . 'ORDER BY created_at, submission_no LIMIT 1', [$no], true, true);
+
     admin_render('voc_detail', [
         'title' => '문의 ' . $no, 'active' => 'voc', 'staff' => $staff,
         'no' => $no, 'voc' => $voc,
+        'waitCount' => $waitCount, 'nextNo' => $next ? $next['submission_no'] : null,
+        'replyMax' => ADMIN_VOC_REPLY_MAX,
     ]);
 }
 

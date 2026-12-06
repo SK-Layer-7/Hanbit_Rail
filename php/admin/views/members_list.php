@@ -35,7 +35,7 @@ $pageUrl = static fn(int $n): string => admin_url('/members') . '?' . http_build
       <td><?= admin_e($m['phone']) ?></td>
       <td><?= admin_e($m['email']) ?></td>
       <td><?= admin_e($m['joined_on']) ?></td>
-      <td><?= admin_e($m['status']) ?></td>
+      <td><span class="badge <?= ['ACTIVE' => 'done', 'SUSPENDED' => 'off'][$m['status']] ?? '' ?>"><?= admin_e(['ACTIVE' => '이용 중', 'SUSPENDED' => '이용 정지', 'WITHDRAWN' => '탈퇴'][$m['status']] ?? $m['status']) ?></span></td>
       <td><?= admin_e($m['role']) ?></td>
     </tr>
 <?php endforeach; ?>

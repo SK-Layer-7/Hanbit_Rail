@@ -1,31 +1,69 @@
-<?php // 문의 상세 + 답변. 변수: $no(접수번호), $voc(행 또는 null) ?>
-<p><a href="<?= admin_e(admin_url('/voc')) ?>">← 목록으로</a></p>
+<?php
+// 문의 상세 + 답변. 변수: $no(접수번호), $voc(행), $waitCount(이 건 외 대기 건수), $nextNo(다음 대기 건 또는 null), $replyMax
+$answered = ($voc['reply'] ?? null) !== null && $voc['reply'] !== '';
+$replyUrl = admin_url('/voc/' . rawurlencode($no) . '/reply');
+?>
+<p class="crumbs">
+  <a href="<?= admin_e(admin_url('/voc')) ?>">← 목록으로</a>
+<?php if (!empty($nextNo)): ?>
+  <a href="<?= admin_e(admin_url('/voc/' . rawurlencode($nextNo))) ?>">다음 대기 문의 → <span class="muted">(남은 <?= admin_e($waitCount) ?>건)</span></a>
+<?php endif; ?>
+</p>
 
 <section class="card">
-  <h2>접수 내용 <small><?= admin_e($no) ?></small></h2>
-  <dl class="kv">
-    <dt>유형</dt><dd><?= admin_e($voc['kind'] ?? '—') ?></dd>
-    <dt>제목</dt><dd><?= admin_e($voc['title'] ?? '—') ?></dd>
-    <dt>작성자</dt><dd><?= admin_e($voc['name'] ?? '—') ?><?= !empty($voc['member']) ? ' (' . admin_e($voc['member']) . ')' : '' ?></dd>
-    <dt>접수일</dt><dd><?= admin_e($voc['at'] ?? '—') ?></dd>
-    <dt>상태</dt><dd><?= admin_e($voc['status'] ?? '—') ?></dd>
+  <div class="voc-head">
+    <span class="badge <?= $answered ? 'done' : 'wait' ?>"><?= $answered ? '답변 완료' : '답변 대기' ?></span>
+    <span class="badge kind"><?= admin_e($voc['kind'] ?? '—') ?></span>
+    <span class="muted"><?= admin_e($no) ?></span>
+  </div>
+  <h2 class="voc-title"><?= admin_e($voc['title'] ?? '—') ?></h2>
+  <dl class="meta">
+    <div><dt>작성자</dt><dd><?= admin_e($voc['name'] ?? '—') ?>
+<?php if (!empty($voc['member'])): ?>
+      <a href="<?= admin_e(admin_url('/members/' . rawurlencode($voc['member']))) ?>">(<?= admin_e($voc['member']) ?>)</a>
+<?php else: ?>
+      <span class="muted">(비회원)</span>
+<?php endif; ?>
+    </dd></div>
+    <div><dt>이메일</dt><dd><?= admin_e($voc['email'] ?? '—') ?></dd></div>
+    <div><dt>휴대폰</dt><dd><?= admin_e(($voc['phone'] ?? '') !== '' ? $voc['phone'] : '—') ?></dd></div>
+    <div><dt>접수일시</dt><dd><?= admin_e($voc['at'] ?? '—') ?></dd></div>
   </dl>
-  <?php
-  // ★★★ [의도적 취약점: 저장형 XSS - 훈련용] ★★★
-  //   고객이 고객의 소리 본문(POST /api/customer/forms 의 data.body)에 심은 스크립트를,
-  //   직원(관리자)이 이 상세 화면을 열 때 admin_e 없이 그대로 출력한다 → 관리자 브라우저에서 실행.
-  //   서버 렌더 페이지라 <script> 와 <img onerror=...> 둘 다 동작한다.
-  //   이 한 곳만 의도적으로 연다. 같은 파일의 제목·작성자·답변 등 나머지 출력은 전부 admin_e 로 막는다.
-  //   방어 복원: 아래 줄을 nl2br(admin_e($voc['body'] ?? '')) 로 되돌리면 된다.
-  ?>
-  <div class="body"><?= nl2br($voc['body'] ?? '') ?></div>
+
+  <div class="msg customer">
+    <div class="who">고객 문의</div>
+    <?php
+    // ★★★ [의도적 취약점: 저장형 XSS - 훈련용] ★★★
+    //   고객이 고객의 소리 본문(POST /api/customer/forms 의 data.body)에 심은 스크립트를,
+    //   직원(관리자)이 이 상세 화면을 열 때 admin_e 없이 그대로 출력한다 → 관리자 브라우저에서 실행.
+    //   서버 렌더 페이지라 <script> 와 <img onerror=...> 둘 다 동작한다.
+    //   이 한 곳만 의도적으로 연다. 같은 파일의 제목·작성자·답변 등 나머지 출력은 전부 admin_e 로 막는다.
+    //   방어 복원: 아래 줄을 nl2br(admin_e($voc['body'] ?? '')) 로 되돌리면 된다.
+    ?>
+    <div class="body"><?= nl2br($voc['body'] ?? '') ?></div>
+  </div>
+
+<?php if ($answered): ?>
+  <div class="msg staff">
+    <div class="who">한빛철도 답변 <span class="muted">· <?= admin_e($voc['repliedAt'] ?? '') ?><?= !empty($voc['repliedBy']) ? ' · ' . admin_e($voc['repliedBy']) : '' ?></span></div>
+    <div class="body"><?= nl2br(admin_e($voc['reply'])) ?></div>
+  </div>
+<?php endif; ?>
 </section>
 
 <section class="card">
-  <h2>답변<?= !empty($voc['repliedAt']) ? ' <small>' . admin_e($voc['repliedAt']) . ($voc['repliedBy'] ? ' · ' . admin_e($voc['repliedBy']) : '') . '</small>' : '' ?></h2>
-  <form method="post" action="<?= admin_e(admin_url('/voc/' . rawurlencode($no) . '/reply')) ?>">
+  <h2><?= $answered ? '답변 수정' : '답변 작성' ?></h2>
+  <p class="muted hint"><?= $answered
+      ? '수정하면 고객이 보는 답변이 바로 바뀌어요.'
+      : '등록하면 고객의 "내 접수 내역"에 답변이 표시되고 상태가 답변 완료로 바뀌어요.' ?></p>
+  <form method="post" action="<?= admin_e($replyUrl) ?>">
     <?= admin_csrf_field() ?>
-    <textarea name="reply" rows="8" maxlength="2000" required><?= admin_e($voc['reply'] ?? '') ?></textarea>
-    <button class="btn">답변 등록</button>
+    <textarea name="reply" id="reply" rows="8" maxlength="<?= admin_e($replyMax) ?>" required
+      placeholder="고객에게 전달할 답변을 입력하세요."
+      oninput="document.getElementById('reply-n').textContent=this.value.length"><?= admin_e($voc['reply'] ?? '') ?></textarea>
+    <div class="form-foot">
+      <span class="muted"><span id="reply-n"><?= admin_e(mb_strlen((string) ($voc['reply'] ?? ''))) ?></span> / <?= admin_e($replyMax) ?>자</span>
+      <button class="btn"><?= $answered ? '답변 수정' : '답변 등록' ?></button>
+    </div>
   </form>
 </section>

@@ -136,10 +136,9 @@ cd /var/www/hanbit && php -r 'require "db.php"; var_dump(check_db());'
 
 ## 7. PostgreSQL 정리
 
-MariaDB로 전환이 확인되어 PostgreSQL은 더 쓰지 않습니다. 정리 항목:
-
-- PostgreSQL 서비스 중지·비활성화, 5432 방화벽 허용 삭제
-- DB `hanbit`와 PostgreSQL 쪽 `hanbit_app` 계정은 백업 없이 삭제해도 됨(팀 결정)
+**→ 완료 (2026-12-06).** db-server에서 PostgreSQL 16 패키지와 데이터·설정 폴더를 백업 없이 지웠고(팀 결정),
+방화벽의 5432 허용 규칙도 삭제했습니다. 방화벽에는 22(점프 호스트)와 3306(was-server)만 남아 있습니다.
+부속 라이브러리(`libpq5` 등)는 해가 없어 그대로 두었습니다.
 
 ## 8. 알아 둘 것 (앞으로 스키마 변경 시)
 

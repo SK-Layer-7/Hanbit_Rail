@@ -5,8 +5,9 @@
 // 일반 사이트의 공지 목록은 GET /api/content/notices (api/content.php)로
 // hb_notices 를 읽어 그린다. 여기서 고치면 일반 사이트에 바로 반영된다.
 //
-// author_id / updated_at 컬럼은 db/migrations/002_admin.sql 에서 추가되므로
-// 기본 스키마에서도 돌도록 여기서는 category/title/body/posted_on 만 읽고 쓴다.
+// author_id(처음 등록한 직원) / updated_at(마지막 수정 시각)도 함께 기록한다.
+// 두 컬럼은 schema.sql 에 있고, 예전에 만든 DB 는 db/migrations/002_admin.sql 로 추가한다.
+// 관리자 페이지가 생기기 전의 공지(기초 데이터)는 둘 다 비어 있다.
 // =====================================================================
 declare(strict_types=1);
 
@@ -16,8 +17,12 @@ const ADMIN_NOTICE_TITLE_MAX = 200;
 
 function admin_page_notice_list(array $p, ?array $staff): void {
     $items = execute_query(
-        'SELECT notice_id, category, title, posted_on FROM hb_notices '
+        'SELECT notice_id, category, title, posted_on, author_id, updated_at FROM hb_notices '
         . 'ORDER BY posted_on DESC, notice_id DESC', [], true);
+    foreach ($items as &$n) {
+        $n['updated_at'] = admin_dt($n['updated_at']);
+    }
+    unset($n);
 
     admin_render('notices_list', [
         'title' => '공지사항', 'active' => 'notices', 'staff' => $staff,
@@ -40,12 +45,13 @@ function admin_page_notice_edit(array $p, ?array $staff): void {
         return;
     }
     $notice = execute_query(
-        'SELECT notice_id, category, title, body, posted_on FROM hb_notices WHERE notice_id=?',
-        [(int) $id], true, true);
+        'SELECT notice_id, category, title, body, posted_on, author_id, updated_at '
+        . 'FROM hb_notices WHERE notice_id=?', [(int) $id], true, true);
     if (!$notice) {
         admin_error(404, '해당 공지를 찾을 수 없어요.');
         return;
     }
+    $notice['updated_at'] = admin_dt($notice['updated_at']);
 
     admin_render('notice_form', [
         'title' => '공지 수정', 'active' => 'notices', 'staff' => $staff,
@@ -84,8 +90,8 @@ function admin_page_notice_create(array $p, ?array $staff): void {
         return;
     }
     execute_query(
-        'INSERT INTO hb_notices (category, title, body, posted_on) VALUES (?, ?, ?, ?)',
-        [$v['category'], $v['title'], $v['body'], $v['posted_on']]);
+        'INSERT INTO hb_notices (category, title, body, posted_on, author_id) VALUES (?, ?, ?, ?, ?)',
+        [$v['category'], $v['title'], $v['body'], $v['posted_on'], $staff['member_id']]);
     $newId = (string) hb_db()->lastInsertId();
 
     admin_audit('notice.create', 'notice', $newId);
@@ -106,7 +112,7 @@ function admin_page_notice_update(array $p, ?array $staff): void {
         return;
     }
     $n = execute_query(
-        'UPDATE hb_notices SET category=?, title=?, body=?, posted_on=? WHERE notice_id=?',
+        'UPDATE hb_notices SET category=?, title=?, body=?, posted_on=?, updated_at=now() WHERE notice_id=?',
         [$v['category'], $v['title'], $v['body'], $v['posted_on'], (int) $id]);
     if ($n === 0) {
         // 값이 그대로여도 rowCount 가 0 일 수 있어, 존재 여부를 따로 확인.

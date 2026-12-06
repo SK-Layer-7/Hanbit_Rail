@@ -3,18 +3,20 @@
 
 <table class="list">
   <thead>
-    <tr><th>번호</th><th>분류</th><th>제목</th><th>게시일</th></tr>
+    <tr><th>번호</th><th>분류</th><th>제목</th><th>게시일</th><th>작성</th><th>마지막 수정</th></tr>
   </thead>
   <tbody>
 <?php if (!$items): ?>
-    <tr><td colspan="4" class="empty">표시할 공지가 없어요.</td></tr>
+    <tr><td colspan="6" class="empty">표시할 공지가 없어요.</td></tr>
 <?php endif; ?>
 <?php foreach ($items as $n): ?>
     <tr>
       <td><?= admin_e($n['notice_id']) ?></td>
-      <td><?= admin_e($n['category']) ?></td>
-      <td><a href="<?= admin_e(admin_url('/notices/' . rawurlencode((string) $n['notice_id']))) ?>"><?= admin_e($n['title']) ?></a></td>
+      <td><span class="badge kind"><?= admin_e($n['category']) ?></span></td>
+      <td class="main"><a href="<?= admin_e(admin_url('/notices/' . rawurlencode((string) $n['notice_id']))) ?>"><?= admin_e($n['title']) ?></a></td>
       <td><?= admin_e($n['posted_on']) ?></td>
+      <td><?= admin_e($n['author_id'] ?? '—') ?></td>
+      <td><?= admin_e($n['updated_at'] ?? '—') ?></td>
     </tr>
 <?php endforeach; ?>
   </tbody>
