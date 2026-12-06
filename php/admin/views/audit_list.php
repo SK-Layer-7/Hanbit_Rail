@@ -45,5 +45,3 @@ $pageUrl = static fn(int $n): string => admin_url('/audit') . '?' . http_build_q
 </table>
 
 <?= admin_pager($filter['page'], $pages, $pageUrl) ?>
-
-<p class="muted">※ 기록은 읽기 전용이에요. 같은 내용이 접근 로그(Splunk)에도 <code>admin_action</code> · <code>admin_target</code> 필드로 남아요.</p>

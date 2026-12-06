@@ -23,9 +23,16 @@ const ADMIN_FAQ_CATS  = ['승차권', '반환', '회원', '결제', '기타'];
 const ADMIN_LOST_CATS = ['지갑', '휴대폰', '가방', '우산', '의류', '전자기기', '도서', '기타'];
 
 function admin_page_content_home(array $p, ?array $staff): void {
+    // 일반 사이트에 나가는 내용 네 가지. 공지사항은 화면이 따로 있고(pages/notices.php), 나머지는 이 파일.
+    $count = static fn(string $table): int => (int) execute_query(
+        'SELECT COUNT(*) c FROM ' . $table, [], true, true)['c'];   // $table 은 아래에 적은 고정 이름만
+    $kinds = [['label' => '공지사항', 'path' => '/notices', 'count' => $count('hb_notices')]];
+    foreach (ADMIN_CONTENT_TYPES as $key => $meta) {
+        $kinds[] = ['label' => $meta['label'], 'path' => '/content/' . $key, 'count' => $count($meta['table'])];
+    }
     admin_render('content_home', [
         'title' => '콘텐츠 관리', 'active' => 'content', 'staff' => $staff,
-        'types' => ADMIN_CONTENT_TYPES,
+        'kinds' => $kinds,
     ]);
 }
 

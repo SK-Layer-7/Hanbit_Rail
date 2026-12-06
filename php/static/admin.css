@@ -84,6 +84,7 @@ main { padding: 16px 24px 16px; }
 .card.stat:hover { border-color: var(--accent); text-decoration: none; }
 .card.stat .label { display: block; color: var(--muted); font-size: 13px; }
 .card.stat strong { font-size: 24px; }
+.card.stat strong.name { display: block; font-size: 17px; margin-bottom: 2px; }
 
 /* 표 */
 table.list { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); margin-bottom: 16px; }

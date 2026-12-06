@@ -14,7 +14,6 @@ $fields = static function (string $type, ?array $row) use ($cats, $stations): vo
 </p>
 
 <section class="card">
-  <h2><?= admin_e($meta['label']) ?> <small><?= admin_e($meta['table']) ?></small></h2>
 <?php if (!$items): ?>
   <p class="empty">표시할 내용이 없어요.</p>
 <?php endif; ?>

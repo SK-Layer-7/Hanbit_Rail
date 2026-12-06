@@ -25,14 +25,14 @@ function admin_page_notice_list(array $p, ?array $staff): void {
     unset($n);
 
     admin_render('notices_list', [
-        'title' => '공지사항', 'active' => 'notices', 'staff' => $staff,
+        'title' => '공지사항', 'active' => 'content', 'staff' => $staff,
         'items' => $items,
     ]);
 }
 
 function admin_page_notice_new(array $p, ?array $staff): void {
     admin_render('notice_form', [
-        'title' => '공지 작성', 'active' => 'notices', 'staff' => $staff,
+        'title' => '공지 작성', 'active' => 'content', 'staff' => $staff,
         'notice' => null,                               // null 이면 새 글
         'categories' => ADMIN_NOTICE_CATEGORIES,
     ]);
@@ -54,7 +54,7 @@ function admin_page_notice_edit(array $p, ?array $staff): void {
     $notice['updated_at'] = admin_dt($notice['updated_at']);
 
     admin_render('notice_form', [
-        'title' => '공지 수정', 'active' => 'notices', 'staff' => $staff,
+        'title' => '공지 수정', 'active' => 'content', 'staff' => $staff,
         'notice' => $notice,
         'categories' => ADMIN_NOTICE_CATEGORIES,
     ]);

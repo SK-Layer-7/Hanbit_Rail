@@ -1,5 +1,8 @@
 <?php // 공지 목록. 변수: $items(행 배열) ?>
-<p class="actions"><a class="btn" href="<?= admin_e(admin_url('/notices/new')) ?>">공지 작성</a></p>
+<p class="crumbs">
+  <a class="back" href="<?= admin_e(admin_url('/content')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>목록으로</a>
+  <a class="btn add" href="<?= admin_e(admin_url('/notices/new')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>공지사항</a>
+</p>
 
 <table class="list">
   <thead>
@@ -21,5 +24,3 @@
 <?php endforeach; ?>
   </tbody>
 </table>
-
-<p class="muted">※ 여기서 고친 공지는 일반 사이트의 첫 화면과 공지사항 목록에 바로 보입니다.</p>
