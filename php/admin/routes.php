@@ -28,6 +28,7 @@ return [
     // ---- 회원 관리 ----
     ['GET',  '/members',              'members',   'admin_page_member_list'],
     ['GET',  '/members/{id}',         'members',   'admin_page_member_detail'],
+    ['POST', '/members/{id}/manage',  'members',   'admin_page_member_manage'],   // 상세 화면의 '변경 저장'(상태+권한)
     ['POST', '/members/{id}/status',  'members',   'admin_page_member_status'],
     ['POST', '/members/{id}/role',    'members',   'admin_page_member_role'],
 

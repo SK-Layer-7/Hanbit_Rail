@@ -100,6 +100,60 @@ function admin_page_member_detail(array $p, ?array $staff): void {
     ]);
 }
 
+/**
+ * 상세 화면의 '변경 저장': 상태와 권한을 한 번에 받아 바뀐 것만 고친다.
+ * 작업 기록은 상태·권한을 따로 남긴다(member.status / member.role).
+ */
+function admin_page_member_manage(array $p, ?array $staff): void {
+    $id = $p['id'];
+    if (!preg_match(ADMIN_RE_MEMBER_ID, $id)) {
+        admin_error(404, '아이디 형식을 확인해 주세요.');
+        return;
+    }
+    $back = '/members/' . rawurlencode($id);
+    $toStatus = $_POST['status'] ?? '';
+    $toRole = $_POST['role'] ?? '';
+    if (!is_string($toStatus) || !in_array($toStatus, ADMIN_MEMBER_STATUSES, true)
+        || !is_string($toRole) || !in_array($toRole, ADMIN_MEMBER_ROLES, true)) {
+        admin_flash('상태와 권한 값을 확인해 주세요.');
+        admin_redirect($back, 303);
+        return;
+    }
+    $cur = execute_query('SELECT status, role FROM hb_members WHERE member_id=?', [$id], true, true);
+    if (!$cur) {
+        admin_error(404, '해당 회원을 찾을 수 없어요.');
+        return;
+    }
+    // 자기 자신은 정지·탈퇴시키거나 직원 권한을 뺄 수 없다(스스로를 잠그는 것 방지).
+    if ($id === $staff['member_id'] && ($toStatus !== 'ACTIVE' || $toRole !== 'STAFF')) {
+        admin_flash('자기 자신의 상태나 직원 권한은 바꿀 수 없어요.');
+        admin_redirect($back, 303);
+        return;
+    }
+
+    $done = [];
+    try {
+        if ($toStatus !== $cur['status']) {
+            execute_query('UPDATE hb_members SET status=? WHERE member_id=?', [$toStatus, $id]);
+            admin_audit('member.status', 'member', $id, ['to' => $toStatus]);
+            $done[] = "상태를 '" . ADMIN_MEMBER_STATUS_LABELS[$toStatus] . "'(으)로";
+        }
+        if ($toRole !== $cur['role']) {
+            execute_query('UPDATE hb_members SET role=? WHERE member_id=?', [$toRole, $id]);
+            admin_audit('member.role', 'member', $id, ['to' => $toRole]);
+            $done[] = "권한을 '" . ADMIN_MEMBER_ROLE_LABELS[$toRole] . "'(으)로";
+        }
+    } catch (Throwable $e) {
+        error_log('[hanbit-admin] member.manage: ' . $e->getMessage());
+        admin_flash('저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요.');
+        admin_redirect($back, 303);
+        return;
+    }
+
+    admin_flash($done ? implode(', ', $done) . ' 바꿨어요.' : '바뀐 내용이 없어요.');
+    admin_redirect($back, 303);
+}
+
 function admin_page_member_status(array $p, ?array $staff): void {
     $id = $p['id'];
     if (!preg_match(ADMIN_RE_MEMBER_ID, $id)) {

@@ -4,7 +4,7 @@ $answered = ($voc['reply'] ?? null) !== null && $voc['reply'] !== '';
 $replyUrl = admin_url('/voc/' . rawurlencode($no) . '/reply');
 ?>
 <p class="crumbs">
-  <a class="back" href="<?= admin_e(admin_url('/voc')) ?>">← 목록으로</a>
+  <a class="back" href="<?= admin_e(admin_url('/voc')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>목록으로</a>
 <?php if (!empty($nextNo)): ?>
   <a href="<?= admin_e(admin_url('/voc/' . rawurlencode($nextNo))) ?>">다음 대기 문의 → <span class="muted">(남은 <?= admin_e($waitCount) ?>건)</span></a>
 <?php endif; ?>

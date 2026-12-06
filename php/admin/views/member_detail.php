@@ -1,7 +1,7 @@
 <?php // 회원 상세 + 관리. 변수: $id(아이디), $member(행), $reservations(행 배열)
 $resBadge = ['발권완료' => 'done', '결제대기' => 'wait'];
 ?>
-<p class="crumbs"><a class="back" href="<?= admin_e(admin_url('/members')) ?>">← 목록으로</a></p>
+<p class="crumbs"><a class="back" href="<?= admin_e(admin_url('/members')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>목록으로</a></p>
 
 <?php // 상태·권한은 아래 '관리'의 선택 상자가 현재 값을 보여 주므로 여기에 다시 적지 않는다. ?>
 <section class="card">
@@ -16,31 +16,28 @@ $resBadge = ['발권완료' => 'done', '결제대기' => 'wait'];
 
 <section class="card">
   <h2>관리</h2>
-  <div class="manage">
-    <form class="inline" method="post" action="<?= admin_e(admin_url('/members/' . rawurlencode($id) . '/status')) ?>">
-      <?= admin_csrf_field() ?>
-      <label>상태
-        <select name="status">
+  <form method="post" action="<?= admin_e(admin_url('/members/' . rawurlencode($id) . '/manage')) ?>">
+    <?= admin_csrf_field() ?>
+    <dl class="kv form">
+      <dt><label for="m-status">상태</label></dt>
+      <dd>
+        <select name="status" id="m-status">
 <?php foreach (ADMIN_MEMBER_STATUS_LABELS as $v => $l): ?>
           <option value="<?= admin_e($v) ?>"<?= ($member['status'] ?? '') === $v ? ' selected' : '' ?>><?= admin_e($l) ?></option>
 <?php endforeach; ?>
         </select>
-      </label>
-      <button class="btn">상태 변경</button>
-    </form>
-    <form class="inline" method="post" action="<?= admin_e(admin_url('/members/' . rawurlencode($id) . '/role')) ?>">
-      <?= admin_csrf_field() ?>
-      <label>권한
-        <select name="role">
+      </dd>
+      <dt><label for="m-role">권한</label></dt>
+      <dd>
+        <select name="role" id="m-role">
 <?php foreach (ADMIN_MEMBER_ROLE_LABELS as $v => $l): ?>
           <option value="<?= admin_e($v) ?>"<?= ($member['role'] ?? '') === $v ? ' selected' : '' ?>><?= admin_e($l) ?></option>
 <?php endforeach; ?>
         </select>
-      </label>
-      <button class="btn">권한 변경</button>
-    </form>
-  </div>
-  <p class="muted hint" style="margin:12px 0 0">이용 정지나 탈퇴로 바꾸면 그 회원은 바로 로그인할 수 없어요. 직원은 이 관리자 페이지에 들어올 수 있어요.</p>
+      </dd>
+    </dl>
+    <div class="form-foot end"><button class="btn">변경 저장</button></div>
+  </form>
 </section>
 
 <section class="card">

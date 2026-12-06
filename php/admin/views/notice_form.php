@@ -3,7 +3,7 @@
 $isNew = $notice === null;
 $action = $isNew ? admin_url('/notices') : admin_url('/notices/' . rawurlencode((string) $notice['notice_id']));
 ?>
-<p class="crumbs"><a class="back" href="<?= admin_e(admin_url('/notices')) ?>">← 목록으로</a></p>
+<p class="crumbs"><a class="back" href="<?= admin_e(admin_url('/notices')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>목록으로</a></p>
 
 <section class="card">
 <?php if (!$isNew): ?>
