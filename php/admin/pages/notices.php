@@ -5,7 +5,7 @@
 // 일반 사이트의 공지 목록은 GET /api/content/notices (api/content.php)로
 // hb_notices 를 읽어 그린다. 여기서 고치면 일반 사이트에 바로 반영된다.
 //
-// author_id / updated_at 컬럼은 db/migrations/002_admin_draft.sql 에서 추가되므로
+// author_id / updated_at 컬럼은 db/migrations/002_admin.sql 에서 추가되므로
 // 기본 스키마에서도 돌도록 여기서는 category/title/body/posted_on 만 읽고 쓴다.
 // =====================================================================
 declare(strict_types=1);

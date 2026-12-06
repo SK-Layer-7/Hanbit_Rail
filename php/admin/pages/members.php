@@ -3,7 +3,7 @@
 // admin/pages/members.php — 회원 관리
 //
 // hb_members.status 는 기본 스키마에서 ACTIVE / WITHDRAWN 두 값만 허용한다.
-// '이용 정지(SUSPENDED)'는 db/migrations/002_admin_draft.sql 를 적용해야
+// '이용 정지(SUSPENDED)'는 db/migrations/002_admin.sql 를 적용해야
 // 쓸 수 있다. 미적용 상태에서 SUSPENDED 로 바꾸면 CHECK 제약에 걸리므로,
 // 저장 실패를 잡아 안내 문구를 보여준다(500 로 떨어지지 않게).
 // 로그인·권한 쿼리가 전부 status='ACTIVE' 조건이라, 정지하면 바로 막힌다.

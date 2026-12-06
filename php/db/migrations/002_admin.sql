@@ -1,10 +1,12 @@
 -- =====================================================================
--- 002_admin_draft.sql — 관리자 페이지(/admin)용 DB 변경 [초안]
+-- 002_admin.sql — 관리자 페이지(/admin)용 DB 변경
 --
--- ⚠️ 초안입니다. 아직 어디에도 적용되지 않았고, 관리자 페이지 뼈대는
---    이 파일 없이도 열립니다. 팀에서 내용을 확정한 뒤 적용하세요.
+--    이미 운영 중인 DB 에 한 번 적용한다. 새로 만드는 DB 는 schema.sql 에
+--    같은 내용이 들어 있으므로 이 파일이 필요 없다.
 --    대상: MariaDB 10.5+ (IF EXISTS / IF NOT EXISTS 사용. 여러 번 실행해도 안전)
---    실행: mysql -u root --default-character-set=utf8mb4 hanbit < db/migrations/002_admin_draft.sql
+--    실행: db-server 에서 root 로 (앱 계정 hanbit_app 은 테이블 변경 권한이 없다)
+--          mysql -u root --default-character-set=utf8mb4 hanbit < db/migrations/002_admin.sql
+--    기존 데이터는 지우지 않는다(제약 교체, 테이블·컬럼 추가만).
 -- =====================================================================
 SET NAMES utf8mb4;
 
@@ -16,7 +18,7 @@ ALTER TABLE hb_members
     ADD CONSTRAINT hb_mem_status_chk CHECK (status IN ('ACTIVE','WITHDRAWN','SUSPENDED'));
 
 -- 2) 관리자 작업 기록 ---------------------------------------------------
---    누가 언제 무엇을 바꿨는지 남긴다(admin/lib.php 의 admin_audit 이 INSERT 할 곳).
+--    누가 언제 무엇을 바꿨는지 남긴다(admin/lib.php 의 admin_audit 이 INSERT 한다).
 CREATE TABLE IF NOT EXISTS hb_admin_audit (
     audit_id     BIGINT       AUTO_INCREMENT PRIMARY KEY,
     staff_id     VARCHAR(16)  NOT NULL,
@@ -32,6 +34,7 @@ CREATE TABLE IF NOT EXISTS hb_admin_audit (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 3) 공지: 작성자 / 수정 시각 -------------------------------------------
+--    자리만 만든다. 관리자 공지 화면은 아직 이 두 컬럼을 쓰지 않는다.
 ALTER TABLE hb_notices
     ADD COLUMN IF NOT EXISTS author_id  VARCHAR(16) NULL,
     ADD COLUMN IF NOT EXISTS updated_at DATETIME    NULL;

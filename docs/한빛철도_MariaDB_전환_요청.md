@@ -67,11 +67,11 @@ PostgreSQL의 기존 데이터는 **옮기지 않습니다**(백업도 필요 �
 
 ```bash
 mysql -u root -p < php/db/00_setup.sql                                   # DB·계정
-mysql -u root --default-character-set=utf8mb4 hanbit < php/db/schema.sql # 테이블 16개 (DDL)
+mysql -u root --default-character-set=utf8mb4 hanbit < php/db/schema.sql # 테이블 17개 (DDL)
 mysql -u root --default-character-set=utf8mb4 hanbit < php/db/seed.sql   # 기초 데이터
 ```
 
-- `schema.sql`은 맨 앞에서 `hb_` 테이블 16개를 전부 지우고 다시 만듭니다(DDL만, 데이터 없음).
+- `schema.sql`은 맨 앞에서 `hb_` 테이블 17개를 전부 지우고 다시 만듭니다(DDL만, 데이터 없음).
   **처음 한 번만.** 운영 중 다시 실행하면 회원·예약이 사라집니다.
 - `seed.sql`에 기초 데이터가 모여 있습니다(역/열차종/호차/쿠폰/체험계정/공지/FAQ/여행상품/**유실물 40건**).
 - `--default-character-set=utf8mb4`를 빼면 한글 기초 데이터가 깨집니다.
@@ -82,14 +82,13 @@ mysql -u root --default-character-set=utf8mb4 hanbit < php/db/seed.sql   # 기�
 
 ### 3-5. 적용하지 말 것
 
-- `php/db/migrations/002_admin_draft.sql`: 관리자 페이지용 변경 **초안**. 팀 확정 전까지 적용하지 않습니다.
 - 저장소 루트의 `db/`(`db/schema.sql`, `db/seed/…`, `db/migrations/…`)는 **PostgreSQL 판 잔여물**입니다.
   MariaDB에는 적용하지 않습니다(혼동 방지용으로만 남겨 둠).
 
 ## 4. 확인 (db-server에서) — 통과
 
 ```sql
-SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='hanbit';   -- 16
+SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='hanbit';   -- 17 (002_admin.sql 적용 전의 운영 DB는 16)
 SELECT COUNT(*) FROM hanbit.hb_stations;      -- 20
 SELECT COUNT(*) FROM hanbit.hb_train_types;   -- 3
 SELECT COUNT(*) FROM hanbit.hb_train_cars;    -- 19
@@ -154,9 +153,9 @@ MariaDB로 전환이 확인되어 PostgreSQL은 더 쓰지 않습니다. 정리 
 | 파일 | 내용 |
 | --- | --- |
 | `php/db/00_setup.sample.sql` | DB·계정 생성 샘플 (`00_setup.sql`로 복사 후 비밀번호 입력) |
-| `php/db/schema.sql` | MariaDB 스키마 (테이블 16개, DDL) |
+| `php/db/schema.sql` | MariaDB 스키마 (테이블 17개, DDL) |
 | `php/db/seed.sql` | 기초 데이터 (유실물 40건 포함) |
-| `php/db/migrations/002_admin_draft.sql` | 관리자 페이지용 초안 (미적용) |
+| `php/db/migrations/002_admin.sql` | 관리자 페이지용 변경(이용 정지 상태, 작업 기록 테이블). 운영 DB에 한 번 적용, 새 DB는 `schema.sql`에 포함 |
 | `php/db.php` | 앱의 DB 연결 방식, `check_db()` |
 | `php/.env.sample` | 접속 설정 샘플. `.env`로 복사해 채움(실제 `.env`는 git 제외) |
 | `php/config.php` | `.env`를 읽어 `HB_DB_*` 등으로 넘기는 설정 로더 |
