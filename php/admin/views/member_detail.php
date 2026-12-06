@@ -1,20 +1,16 @@
 <?php // 회원 상세 + 관리. 변수: $id(아이디), $member(행), $reservations(행 배열)
 $resBadge = ['발권완료' => 'done', '결제대기' => 'wait'];
 ?>
-<p class="crumbs"><a href="<?= admin_e(admin_url('/members')) ?>">← 목록으로</a></p>
+<p class="crumbs"><a class="back" href="<?= admin_e(admin_url('/members')) ?>">← 목록으로</a></p>
 
+<?php // 상태·권한은 아래 '관리'의 선택 상자가 현재 값을 보여 주므로 여기에 다시 적지 않는다. ?>
 <section class="card">
-  <div class="voc-head">
-    <?= admin_member_status_badge($member['status'] ?? '') ?>
-    <?= admin_member_role_badge($member['role'] ?? '') ?>
-    <span class="muted"><?= admin_e($id) ?></span>
-  </div>
-  <h2 class="voc-title"><?= admin_e($member['name'] ?? '—') ?></h2>
-  <dl class="meta last">
-    <div><dt>휴대폰</dt><dd><?= admin_e($member['phone'] ?? '—') ?></dd></div>
-    <div><dt>이메일</dt><dd><?= admin_e($member['email'] ?? '—') ?></dd></div>
-    <div><dt>가입일</dt><dd><?= admin_e($member['joined_on'] ?? '—') ?></dd></div>
-    <div><dt>기부 포인트</dt><dd><?= admin_e(number_format((int) ($member['donated_points'] ?? 0))) ?>점</dd></div>
+  <h2 class="voc-title"><?= admin_e($member['name'] ?? '—') ?> <small><?= admin_e($id) ?></small></h2>
+  <dl class="kv">
+    <dt>휴대폰</dt><dd><?= admin_e($member['phone'] ?? '—') ?></dd>
+    <dt>이메일</dt><dd><?= admin_e($member['email'] ?? '—') ?></dd>
+    <dt>가입일</dt><dd><?= admin_e($member['joined_on'] ?? '—') ?></dd>
+    <dt>기부 포인트</dt><dd><?= admin_e(number_format((int) ($member['donated_points'] ?? 0))) ?>점</dd>
   </dl>
 </section>
 

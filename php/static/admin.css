@@ -148,7 +148,7 @@ form.row-edit { display: flex; align-items: center; gap: 10px; padding: 10px 0; 
 .btn.block { display: block; width: 100%; }
 
 /* 상세 */
-dl.kv { display: grid; grid-template-columns: 90px 1fr; gap: 6px 12px; margin: 0 0 12px; }
+dl.kv { display: grid; grid-template-columns: 90px 1fr; gap: 8px 12px; margin: 0; }
 dl.kv dt { color: var(--muted); }
 dl.kv dd { margin: 0; }
 .body { white-space: normal; border-top: 1px solid var(--line); padding-top: 12px; }
@@ -209,12 +209,14 @@ table.list tbody tr:hover td { background: #fafbfd; }
 .btn.sm { padding: 4px 10px; font-size: 13px; }
 
 /* 문의 상세: 문의와 답변을 대화처럼 보여 준다 */
-.crumbs { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+.crumbs { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+/* '목록으로' 는 버튼 모양(요약 버튼과 같은 옅은 그림자) */
+a.back { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); font-size: 13px; box-shadow: 0 1px 2px rgba(24, 33, 45, .08), 0 2px 5px rgba(24, 33, 45, .05); transition: box-shadow .12s, transform .12s; }
+a.back:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; box-shadow: 0 2px 4px rgba(24, 33, 45, .10), 0 4px 10px rgba(24, 33, 45, .08); transform: translateY(-1px); }
 .voc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .voc-title { font-size: 19px; margin-bottom: 12px; overflow-wrap: anywhere; }
 dl.meta { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 dl.meta div { display: flex; gap: 8px; }
-dl.meta.last { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
 .manage { display: flex; flex-wrap: wrap; gap: 12px 32px; }
 .manage form.inline { margin: 0; }
 .manage select { min-width: 130px; }

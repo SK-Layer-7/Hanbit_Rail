@@ -95,7 +95,7 @@ function admin_page_member_detail(array $p, ?array $staff): void {
     unset($r);
 
     admin_render('member_detail', [
-        'title' => '회원 ' . $id, 'active' => 'members', 'staff' => $staff,
+        'title' => '회원 관리', 'active' => 'members', 'staff' => $staff,
         'id' => $id, 'member' => $member, 'reservations' => $reservations,
     ]);
 }
