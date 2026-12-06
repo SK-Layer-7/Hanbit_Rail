@@ -43,6 +43,7 @@ return [
     // ---- 콘텐츠 관리 (FAQ / 유실물 / 여행상품) ----
     ['GET',  '/content',              'content',   'admin_page_content_home'],
     ['GET',  '/content/{type}',       'content',   'admin_page_content_list'],
+    ['GET',  '/content/{type}/new',   'content',   'admin_page_content_new'],
     ['POST', '/content/{type}/{id}',  'content',   'admin_page_content_save'],
 
     // ---- 작업 기록 (hb_admin_audit, 읽기 전용) ----

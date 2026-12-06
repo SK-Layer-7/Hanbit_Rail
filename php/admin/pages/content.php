@@ -76,6 +76,26 @@ function admin_page_content_list(array $p, ?array $staff): void {
     ]);
 }
 
+/** 추가 화면(목록 오른쪽 위의 추가 버튼). 저장은 POST /content/{type}/new → admin_page_content_save. */
+function admin_page_content_new(array $p, ?array $staff): void {
+    $type = $p['type'];
+    if (!array_key_exists($type, ADMIN_CONTENT_TYPES)) {
+        admin_error(404, '페이지를 찾을 수 없어요.');
+        return;
+    }
+    $extra = [];
+    if ($type === 'faqs') {
+        $extra = ['cats' => ADMIN_FAQ_CATS];
+    } elseif ($type === 'lost') {
+        $stations = execute_query('SELECT station_name FROM hb_stations ORDER BY sort_order', [], true);
+        $extra = ['cats' => ADMIN_LOST_CATS, 'stations' => array_column($stations, 'station_name')];
+    }
+    admin_render('content_new', [
+        'title' => ADMIN_CONTENT_TYPES[$type]['label'], 'active' => 'content', 'staff' => $staff,
+        'type' => $type, 'meta' => ADMIN_CONTENT_TYPES[$type], 'extra' => $extra,
+    ]);
+}
+
 function admin_page_content_save(array $p, ?array $staff): void {
     $type = $p['type'];
     $id = $p['id'];                       // 'new' 면 추가, 그 외에는 해당 행 수정
