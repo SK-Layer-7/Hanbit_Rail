@@ -13,8 +13,9 @@
   --warn-line: #e6c75a;
 }
 * { box-sizing: border-box; }
-/* 세로 스크롤 막대 자리를 항상 잡아 둔다(내용이 짧은 쪽에서 막대가 사라지며 화면 폭이 바뀌는 것 방지) */
-html { overflow-y: scroll; }
+/* 세로 스크롤 막대의 자리만 항상 잡아 둔다. 막대 자체는 내용이 화면보다 길 때만 나타난다
+   (막대가 생겼다 없어져도 화면 폭이 그대로라 표가 좌우로 밀리지 않는다) */
+html { scrollbar-gutter: stable; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -67,7 +68,7 @@ h2 small { color: var(--muted); font-weight: 400; margin-left: 6px; }
 .top h1 { font-size: 18px; }
 .top form { display: flex; align-items: center; gap: 10px; margin: 0; }
 .top .who { color: var(--muted); }
-main { padding: 24px; }
+main { padding: 16px 24px 16px; }
 
 /* 카드 */
 .card {
@@ -114,7 +115,8 @@ select {
   background-position: right 13px center;
   background-size: 10px 6px;
 }
-.pager { margin: 20px 0 8px; font-variant-numeric: tabular-nums; }
+.pager { margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+table.list:has(+ .pager) { margin-bottom: 0; }
 .pager .nums { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
 .pager .nums a, .pager .nums span { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 34px; border-radius: 6px; color: var(--ink); }
 .pager .nums a:hover { background: #e4e9f1; text-decoration: none; }
