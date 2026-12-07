@@ -31,7 +31,7 @@ $noun = $meta['noun'];
         <td><?= $used > 0 ? admin_e(number_format($used)) . '건' : '<span class="muted">없음</span>' ?></td>
         <td>
           <?php // 글이 쓰고 있는 분류는 지울 수 없다 → 버튼은 두되 누를 수 없게 한다(서버도 다시 막는다). ?>
-          <form method="post" action="<?= admin_e($base . '/delete') ?>" data-confirm="이 <?= admin_e($noun) ?>을(를) 삭제할까요?">
+          <form method="post" action="<?= admin_e($base . '/delete') ?>" data-confirm="'<?= admin_e($c['name']) ?>' <?= admin_e($noun) ?>, 삭제할까요?">
             <?= admin_csrf_field() ?>
             <input type="hidden" name="name" value="<?= admin_e($c['name']) ?>">
             <button class="btn danger sm"<?= $used > 0 ? ' disabled' : '' ?>>삭제</button>
