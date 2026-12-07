@@ -24,7 +24,7 @@ $author = $isNew ? ($staff['member_id'] ?? '') : ($notice['author_id'] ?? '—')
   <form id="notice-form" class="frm" method="post" novalidate action="<?= admin_e($action) ?>">
     <?= admin_csrf_field() ?>
     <?= admin_flabel('제목', 'f-title') ?>
-    <div class="fv wide"><input id="f-title" name="title" data-need="제목을 입력해 주세요." value="<?= admin_e($notice['title'] ?? '') ?>" maxlength="200"></div>
+    <div class="fv wide"><input id="f-title" name="title" placeholder="제목" data-need="제목을 입력해 주세요." value="<?= admin_e($notice['title'] ?? '') ?>" maxlength="200"></div>
     <?= admin_flabel('분류', 'f-category') ?>
     <div class="fv">
       <select id="f-category" name="category" data-need="분류를 선택해 주세요.">

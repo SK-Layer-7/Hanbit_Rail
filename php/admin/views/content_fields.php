@@ -22,7 +22,7 @@ function admin_content_fields(string $type, ?array $row, array $cats, array $sta
         case 'faqs':
             ?>
     <?= admin_flabel('질문', 'f-question') ?>
-    <div class="fv wide"><input id="f-question" name="question" data-need="질문을 입력해 주세요." maxlength="300" value="<?= admin_e($row['question'] ?? '') ?>"></div>
+    <div class="fv wide"><input id="f-question" name="question" placeholder="질문" data-need="질문을 입력해 주세요." maxlength="300" value="<?= admin_e($row['question'] ?? '') ?>"></div>
     <?= admin_flabel('분류', 'f-category') ?>
     <div class="fv">
       <select id="f-category" name="category" data-need="분류를 선택해 주세요.">
@@ -40,7 +40,7 @@ function admin_content_fields(string $type, ?array $row, array $cats, array $sta
         case 'lost':
             ?>
     <?= admin_flabel('물품', 'f-description') ?>
-    <div class="fv wide"><input id="f-description" name="description" data-need="물품을 입력해 주세요." maxlength="100" placeholder="예: 검정 장우산" value="<?= admin_e($row['description'] ?? '') ?>"></div>
+    <div class="fv wide"><input id="f-description" name="description" data-need="물품을 입력해 주세요." maxlength="100" placeholder="물품" value="<?= admin_e($row['description'] ?? '') ?>"></div>
     <?= admin_flabel('종류', 'f-category') ?>
     <div class="fv">
       <select id="f-category" name="category" data-need="종류를 선택해 주세요.">
@@ -68,16 +68,16 @@ function admin_content_fields(string $type, ?array $row, array $cats, array $sta
         case 'travel':
             ?>
     <?= admin_flabel('상품명', 'f-title') ?>
-    <div class="fv wide"><input id="f-title" name="title" data-need="상품명을 입력해 주세요." maxlength="100" value="<?= admin_e($row['title'] ?? '') ?>"></div>
+    <div class="fv wide"><input id="f-title" name="title" placeholder="상품명" data-need="상품명을 입력해 주세요." maxlength="100" value="<?= admin_e($row['title'] ?? '') ?>"></div>
     <?= admin_flabel('여행지', 'f-place') ?>
-    <div class="fv"><input id="f-place" name="place" data-need="여행지를 입력해 주세요." maxlength="50" placeholder="예: 강릉" value="<?= admin_e($row['place'] ?? '') ?>"></div>
+    <div class="fv"><input id="f-place" name="place" data-need="여행지를 입력해 주세요." maxlength="50" value="<?= admin_e($row['place'] ?? '') ?>"></div>
     <?= admin_flabel('기간', 'f-duration') ?>
-    <div class="fv"><input id="f-duration" name="duration" data-need="기간을 입력해 주세요." maxlength="20" placeholder="예: 1박 2일" value="<?= admin_e($row['duration'] ?? '') ?>"></div>
+    <div class="fv"><input id="f-duration" name="duration" data-need="기간을 입력해 주세요." maxlength="20" value="<?= admin_e($row['duration'] ?? '') ?>"></div>
     <?= admin_flabel('가격', 'f-price') ?>
     <div class="fv"><input id="f-price" name="price" data-need="가격을 입력해 주세요." type="number" min="0" step="1000" placeholder="원" value="<?= admin_e($row['price'] ?? '') ?>"></div>
     <?= admin_flabel('숙박') ?>
     <div class="fv"><label class="check"><input name="has_stay" type="checkbox"<?= !empty($row['has_stay']) ? ' checked' : '' ?>> 숙박 포함</label></div>
-    <div class="fv full"><textarea name="itinerary" data-need="일정을 한 줄 이상 입력해 주세요." rows="10" placeholder="일정을 한 줄에 하나씩 입력하세요.&#10;서울역 출발 · 강릉 도착&#10;강릉 시내 관광"><?= admin_e($row['itinerary'] ?? '') ?></textarea></div>
+    <div class="fv full"><textarea name="itinerary" data-need="일정을 한 줄 이상 입력해 주세요." rows="10" placeholder="일정을 한 줄에 하나씩 입력하세요."><?= admin_e($row['itinerary'] ?? '') ?></textarea></div>
             <?php
             break;
     }
