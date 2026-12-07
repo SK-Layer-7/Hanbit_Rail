@@ -6,7 +6,7 @@ $editUrl = static fn($id): string => $base . '/' . rawurlencode((string) $id);
 $pageUrl = static fn(int $n): string => $base . '?' . http_build_query(['page' => $n]);
 ?>
 <p class="crumbs">
-  <a class="back" href="<?= admin_e(admin_url('/content')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>목록으로</a>
+  <a class="back" href="<?= admin_e(admin_url('/content')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>콘텐츠 목록</a>
   <a class="btn add" href="<?= admin_e($base . '/new') ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><?= admin_e($meta['label']) ?></a>
 </p>
 
