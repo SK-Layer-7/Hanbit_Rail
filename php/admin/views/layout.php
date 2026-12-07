@@ -57,6 +57,7 @@ $flash = admin_flash_take();
 <?php // 처리 결과 알림: 화면 가운데에 잠깐 떴다가 사라진다(자리를 차지하지 않는다). ?>
 <div class="toast" role="status"><?= admin_e($flash) ?></div>
 <?php endif; ?>
+<script src="<?= admin_e(admin_asset('md.js')) ?>"></script>
 <script>
 // 페이지 번호를 눌러 옮겨도 보고 있던 화면 위치를 유지한다.
 (function () {
@@ -79,6 +80,9 @@ document.addEventListener('submit', function (e) {
   for (var i = 0; i < els.length; i++) {
     if (String(els[i].value).trim() === '') {
       e.preventDefault();
+      // 미리보기 중이면 원문 칸이 숨어 있다 → 원문으로 돌려놓고 커서를 준다.
+      var ed = els[i].closest('.md-edit');
+      if (ed && els[i].hidden) ed.querySelector('[data-md-tab=raw]').click();
       var old = document.querySelector('.toast');
       if (old) old.remove();
       var t = document.createElement('div');
@@ -109,6 +113,30 @@ document.addEventListener('submit', function (e) {
   ask.addEventListener('click', function (e) {
     if (e.target.closest('[data-yes]') && pending) { var f = pending; pending = null; ask.close(); f.submit(); return; }
     if (e.target.closest('[data-no]') || e.target === ask) { pending = null; ask.close(); }
+  });
+})();
+// 마크다운: (1) 저장된 글(data-md-src)을 변환해 그리고, (2) 입력칸(.md-edit)의 [원문]/[미리보기]를 바꾼다.
+(function () {
+  if (!window.hbMarkdown) return;
+  var srcs = document.querySelectorAll('[data-md-src]');
+  for (var i = 0; i < srcs.length; i++) {
+    srcs[i].innerHTML = hbMarkdown(srcs[i].textContent);
+    srcs[i].removeAttribute('data-md-src');
+  }
+  document.addEventListener('click', function (e) {
+    var tab = e.target.closest ? e.target.closest('[data-md-tab]') : null;
+    if (!tab) return;
+    var ed = tab.closest('.md-edit'), ta = ed.querySelector('textarea[data-md]'), view = ed.querySelector('.md-view');
+    var show = tab.getAttribute('data-md-tab') === 'view';
+    if (show) {
+      view.style.minHeight = ta.offsetHeight + 'px';
+      view.innerHTML = ta.value.trim() === '' ? '<p class="muted">아직 쓴 내용이 없어요.</p>' : hbMarkdown(ta.value);
+    }
+    ta.hidden = show;
+    view.hidden = !show;
+    var tabs = ed.querySelectorAll('[data-md-tab]');
+    for (var k = 0; k < tabs.length; k++) tabs[k].classList.toggle('on', tabs[k] === tab);
+    if (!show) ta.focus();
   });
 })();
 </script>

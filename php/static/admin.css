@@ -276,7 +276,10 @@ dl.meta dd { margin: 0; }
 code.detail { font: 12px/1.5 ui-monospace, Consolas, monospace; color: #4a5565; overflow-wrap: anywhere; }
 
 /* 글 작성·수정 화면: 위에 제목과 삭제/저장 버튼, 아래에 '이름 칸 | 입력 칸' 줄 */
-.card.panel { max-width: 900px; }
+/* 흰 바탕은 본문 폭 전체, 안의 내용(제목 줄과 입력 줄)은 가운데에 적당한 폭으로 */
+.card.panel { max-width: none; }
+.card.panel > .panel-head, .card.panel > form.frm { max-width: 980px; margin-left: auto; margin-right: auto; }
+.card.panel.wide > .panel-head { max-width: none; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .panel-head h2 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
 .panel-head .acts { display: flex; gap: 8px; flex: none; }
@@ -319,8 +322,32 @@ table.t-cats td:nth-child(1) { padding-right: 0; }
 /* 숫자 칸은 오른쪽, 버튼 칸은 가운데 맞춤(제목 포함) */
 table.list th.num, table.list td.num { text-align: right; font-variant-numeric: tabular-nums; }
 table.list th.mid, table.list td.mid { text-align: center; }
-.card.panel.wide { max-width: none; }
 table.t-cats form { margin: 0; }
+
+/* 마크다운 입력칸: [원문] / [미리보기] */
+.md-edit { display: block; width: 100%; }
+.frm .fv.md-edit { display: block; }
+.md-tabs { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+.md-tabs button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.md-tabs button.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.md-tabs .muted { margin-left: 8px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-view { padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fcfcfd; }
+[hidden] { display: none !important; }
+/* 변환된 글 */
+.md { line-height: 1.7; overflow-wrap: anywhere; }
+.md[data-md-src] { white-space: pre-wrap; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p { margin: 0 0 10px; }
+.md h3 { font-size: 17px; margin: 16px 0 8px; }
+.md h4 { font-size: 15px; margin: 14px 0 6px; }
+.md h5 { font-size: 14px; margin: 12px 0 6px; }
+.md ul, .md ol { margin: 0 0 10px; padding-left: 22px; }
+.md blockquote { margin: 0 0 10px; padding: 6px 12px; border-left: 3px solid var(--line); color: var(--muted); }
+.md code { padding: 1px 5px; border-radius: 4px; background: #eef1f5; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+.md pre { margin: 0 0 10px; padding: 10px 12px; border-radius: 6px; background: #eef1f5; overflow-x: auto; }
+.md pre code { padding: 0; background: none; }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 
 /* 처리 결과 알림: 화면 가운데에 잠깐 떴다가 사라진다 */
 .toast {
