@@ -21,14 +21,14 @@ $noun = $meta['noun'];
   </div>
 
   <table class="list fixed t-cats">
-    <thead><tr><th><?= admin_e($noun) ?> 이름</th><th>사용 중인 글</th><th>이름 변경</th><th>삭제</th></tr></thead>
+    <thead><tr><th><?= admin_e($noun) ?> 이름</th><th>사용 중인 글</th><th>삭제</th></tr></thead>
     <tbody>
 <?php foreach ($items as $c): ?>
 <?php $used = (int) $c['used']; ?>
       <tr>
-        <td class="main"><?= admin_e($c['name']) ?></td>
+        <?php // 이름 칸의 폭이 고정이라(이름은 10자까지) 이름 길이가 달라도 버튼이 같은 세로 줄에 선다. ?>
+        <td><div class="cat-name"><strong><?= admin_e($c['name']) ?></strong><button type="button" class="btn ghost sm" data-rename="<?= admin_e($c['name']) ?>">이름 변경</button></div></td>
         <td><?= $used > 0 ? admin_e(number_format($used)) . '건' : '<span class="muted">없음</span>' ?></td>
-        <td><button type="button" class="btn ghost sm" data-rename="<?= admin_e($c['name']) ?>">이름 변경</button></td>
         <td>
           <?php // 글이 쓰고 있는 분류는 지울 수 없다 → 버튼은 두되 누를 수 없게 한다(서버도 다시 막는다). ?>
           <form method="post" action="<?= admin_e($base . '/delete') ?>" onsubmit="return confirm('이 <?= admin_e($noun) ?>을(를) 삭제할까요?');">
@@ -51,10 +51,11 @@ $noun = $meta['noun'];
     <?= admin_csrf_field() ?>
     <input type="hidden" name="old" value="">
     <h3><?= admin_e($noun) ?> 이름 변경</h3>
-    <input name="name" maxlength="<?= admin_e($max) ?>" data-need="<?= admin_e($noun) ?> 이름을 입력해 주세요." aria-label="새 <?= admin_e($noun) ?> 이름">
+    <?php // 알림은 띄우지 않는다: 이름이 비었거나 그대로면 '수정' 버튼이 눌리지 않는다(서버도 다시 확인). ?>
+    <input name="name" maxlength="<?= admin_e($max) ?>" aria-label="새 <?= admin_e($noun) ?> 이름">
     <div class="modal-foot">
       <button type="button" class="btn ghost" data-close>취소</button>
-      <button class="btn">수정</button>
+      <button class="btn" data-ok>수정</button>
     </div>
   </form>
 </dialog>
@@ -62,13 +63,16 @@ $noun = $meta['noun'];
 (function () {
   var dlg = document.getElementById('cat-rename');
   if (!dlg || !dlg.showModal) return;
+  var input = dlg.querySelector('input[name=name]'), old = dlg.querySelector('input[name=old]'), ok = dlg.querySelector('[data-ok]');
+  var sync = function () { var v = input.value.trim(); ok.disabled = v === '' || v === old.value; };
+  input.addEventListener('input', sync);
   document.addEventListener('click', function (e) {
     var open = e.target.closest ? e.target.closest('[data-rename]') : null;
     if (open) {
       var name = open.getAttribute('data-rename');
-      dlg.querySelector('input[name=old]').value = name;
-      var input = dlg.querySelector('input[name=name]');
+      old.value = name;
       input.value = name;
+      sync();
       dlg.showModal();
       input.focus();
       input.select();
