@@ -232,6 +232,7 @@ CREATE TABLE hb_faqs (
     category    VARCHAR(10)  NOT NULL,
     question    VARCHAR(300) NOT NULL,
     answer      TEXT         NOT NULL,
+    author_id   VARCHAR(16)  NULL,
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT hb_faq_cat_chk CHECK (category IN ('승차권','반환','회원','결제','기타'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

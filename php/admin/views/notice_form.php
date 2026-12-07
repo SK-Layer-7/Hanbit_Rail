@@ -21,13 +21,14 @@ $author = $isNew ? ($staff['member_id'] ?? '') : ($notice['author_id'] ?? '—')
       <button class="btn ic" form="notice-form"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><?= $isNew ? '등록' : '저장' ?></button>
     </div>
   </div>
-  <form id="notice-form" class="frm" method="post" action="<?= admin_e($action) ?>">
+  <form id="notice-form" class="frm" method="post" novalidate action="<?= admin_e($action) ?>">
     <?= admin_csrf_field() ?>
-    <?= admin_flabel('제목', 'f-title', true) ?>
-    <div class="fv wide"><input id="f-title" name="title" value="<?= admin_e($notice['title'] ?? '') ?>" maxlength="200" required></div>
+    <?= admin_flabel('제목', 'f-title') ?>
+    <div class="fv wide"><input id="f-title" name="title" data-need="제목을 입력해 주세요." value="<?= admin_e($notice['title'] ?? '') ?>" maxlength="200"></div>
     <?= admin_flabel('분류', 'f-category') ?>
     <div class="fv">
-      <select id="f-category" name="category">
+      <select id="f-category" name="category" data-need="분류를 선택해 주세요.">
+        <option value="">- 선택 -</option>
 <?php foreach ($categories as $c): ?>
         <option<?= ($notice['category'] ?? '') === $c ? ' selected' : '' ?>><?= admin_e($c) ?></option>
 <?php endforeach; ?>
@@ -37,7 +38,7 @@ $author = $isNew ? ($staff['member_id'] ?? '') : ($notice['author_id'] ?? '—')
     <div class="fv"><input value="<?= admin_e($edited ? $notice['updated_at'] . ' (수정)' : ($notice['created_at'] ?? date('Y-m-d H:i'))) ?>" readonly tabindex="-1"></div>
     <?= admin_flabel('작성자') ?>
     <div class="fv wide"><input value="<?= admin_e($author) ?>" readonly tabindex="-1"></div>
-    <div class="fv full"><textarea name="body" rows="14" required placeholder="공지 내용을 입력하세요."><?= admin_e($notice['body'] ?? '') ?></textarea></div>
+    <div class="fv full"><textarea name="body" rows="14" data-need="내용을 입력해 주세요." placeholder="공지 내용을 입력하세요."><?= admin_e($notice['body'] ?? '') ?></textarea></div>
   </form>
 <?php if (!$isNew): ?>
   <form id="notice-delete" method="post" action="<?= admin_e($action . '/delete') ?>" onsubmit="return confirm('이 공지를 삭제할까요? 일반 사이트에서도 바로 사라져요.');">

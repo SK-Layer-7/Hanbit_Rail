@@ -66,11 +66,11 @@ function admin_page_notice_edit(array $p, ?array $staff): void {
 function admin_notice_validate(): array {
     $category = $_POST['category'] ?? '';
     if (!is_string($category) || !in_array($category, ADMIN_NOTICE_CATEGORIES, true)) {
-        return ['error' => '분류를 확인해 주세요.'];
+        return ['error' => '분류를 선택해 주세요.'];
     }
     $title = trim(is_string($_POST['title'] ?? null) ? $_POST['title'] : '');
     if ($title === '' || mb_strlen($title) > ADMIN_NOTICE_TITLE_MAX) {
-        return ['error' => '제목은 1~' . ADMIN_NOTICE_TITLE_MAX . '자로 입력해 주세요.'];
+        return ['error' => '제목을 입력해 주세요. (' . ADMIN_NOTICE_TITLE_MAX . '자까지)'];
     }
     $body = trim(is_string($_POST['body'] ?? null) ? $_POST['body'] : '');
     if ($body === '') {

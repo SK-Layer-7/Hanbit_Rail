@@ -38,6 +38,9 @@ function admin_page_content_home(array $p, ?array $staff): void {
 
 const ADMIN_CONTENT_PAGE_SIZE = 10;
 
+/** 입력이 빠졌거나 잘못됐을 때 던진다. 메시지는 그대로 화면 알림으로 나간다. */
+final class AdminInputError extends RuntimeException {}
+
 /** 입력 화면에 필요한 선택지(분류, 역 이름). */
 function admin_content_extra(string $type): array {
     if ($type === 'faqs') {
@@ -120,7 +123,8 @@ function admin_page_content_edit(array $p, ?array $staff): void {
     switch ($type) {
         case 'faqs':
             $row = execute_query(
-                'SELECT faq_no, category, question, answer FROM hb_faqs WHERE faq_no=?', [(int) $id], true, true);
+                'SELECT faq_no, category, question, answer, author_id FROM hb_faqs WHERE faq_no=?',
+                [(int) $id], true, true);
             break;
         case 'lost':
             $row = execute_query(
@@ -178,6 +182,11 @@ function admin_page_content_save(array $p, ?array $staff): void {
             default:
                 $savedId = admin_content_save_travel($id, $isNew);
         }
+    } catch (AdminInputError $e) {
+        // 빠진 입력: 무엇이 빠졌는지 그대로 알려 주고 입력하던 화면으로 돌려보낸다.
+        admin_flash($e->getMessage());
+        admin_redirect('/content/' . rawurlencode($type) . '/' . rawurlencode($id), 303);
+        return;
     } catch (Throwable $e) {
         // CHECK/FK/형식 위반 등은 500 대신 안내로. 입력하던 화면으로 돌려보낸다.
         error_log('[hanbit-admin] content.save: ' . $e->getMessage());
@@ -199,18 +208,56 @@ function admin_page_content_delete(array $p, ?array $staff): void {
         return;
     }
     $meta = ADMIN_CONTENT_TYPES[$type];
-    // 표·키 이름은 ADMIN_CONTENT_TYPES 에 적힌 고정값, 값은 ? 바인딩.
-    $n = execute_query(
-        'DELETE FROM ' . $meta['table'] . ' WHERE ' . $meta['key'] . '=?',
-        [$type === 'lost' ? $id : (int) $id]);
-    if ($n === 0) {
-        admin_error(404, '해당 항목을 찾을 수 없어요.');
-        return;
+    if ($type === 'faqs') {
+        // 자주 묻는 질문은 지운 뒤 뒤쪽 번호를 하나씩 당긴다(항상 1부터 빈틈없이).
+        if (!admin_faq_delete_and_shift((int) $id)) {
+            admin_error(404, '해당 항목을 찾을 수 없어요.');
+            return;
+        }
+    } else {
+        // 표·키 이름은 ADMIN_CONTENT_TYPES 에 적힌 고정값, 값은 ? 바인딩.
+        $n = execute_query(
+            'DELETE FROM ' . $meta['table'] . ' WHERE ' . $meta['key'] . '=?',
+            [$type === 'lost' ? $id : (int) $id]);
+        if ($n === 0) {
+            admin_error(404, '해당 항목을 찾을 수 없어요.');
+            return;
+        }
+        admin_forget_views($type, $id);
     }
-    admin_forget_views(['faqs' => 'faq', 'lost' => 'lost', 'travel' => 'travel'][$type], $id);
     admin_audit('content.delete', $type, $id);
     admin_flash('삭제했어요.');
     admin_redirect('/content/' . rawurlencode($type), 303);
+}
+
+/**
+ * 자주 묻는 질문 한 건을 지우고, 그 뒤 번호를 하나씩 당긴다(조회수도 같이 옮긴다).
+ * 한 트랜잭션으로 처리한다. 번호가 바뀌므로 일반 사이트의 /guide/faq/{번호} 주소도 함께 당겨진다.
+ * @return bool 지운 행이 있었는지
+ */
+function admin_faq_delete_and_shift(int $no): bool {
+    $pdo = hb_db();
+    $pdo->beginTransaction();
+    try {
+        $del = $pdo->prepare('DELETE FROM hb_faqs WHERE faq_no=?');
+        $del->execute([$no]);
+        if ($del->rowCount() === 0) {
+            $pdo->rollBack();
+            return false;
+        }
+        $pdo->prepare("DELETE FROM hb_page_views WHERE view_type='faq' AND target_id=?")->execute([(string) $no]);
+        // 작은 번호부터 차례로 당겨야 기본키가 겹치지 않는다(ORDER BY).
+        $pdo->prepare('UPDATE hb_faqs SET faq_no=faq_no-1 WHERE faq_no>? ORDER BY faq_no')->execute([$no]);
+        $pdo->prepare(
+            "UPDATE hb_page_views SET target_id=CAST(target_id AS UNSIGNED)-1 "
+            . "WHERE view_type='faq' AND target_id REGEXP '^[0-9]+$' AND CAST(target_id AS UNSIGNED)>? "
+            . 'ORDER BY CAST(target_id AS UNSIGNED)')->execute([$no]);
+        $pdo->commit();
+        return true;
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
 }
 
 // ---- 종류별 저장 -------------------------------------------------------
@@ -219,18 +266,22 @@ function admin_page_content_delete(array $p, ?array $staff): void {
 function admin_content_save_faq(string $id, bool $isNew): string {
     $category = $_POST['category'] ?? '';
     if (!in_array($category, ADMIN_FAQ_CATS, true)) {
-        throw new RuntimeException('faq category');
+        throw new AdminInputError('분류를 선택해 주세요.');
     }
     $question = trim((string) ($_POST['question'] ?? ''));
     $answer = trim((string) ($_POST['answer'] ?? ''));
-    if ($question === '' || mb_strlen($question) > 300 || $answer === '') {
-        throw new RuntimeException('faq fields');
+    if ($question === '' || mb_strlen($question) > 300) {
+        throw new AdminInputError('질문을 입력해 주세요. (300자까지)');
+    }
+    if ($answer === '') {
+        throw new AdminInputError('답변을 입력해 주세요.');
     }
     if ($isNew) {
         $no = admin_lowest_free_no(array_column(
             execute_query('SELECT faq_no FROM hb_faqs', [], true), 'faq_no'), 1);
-        execute_query('INSERT INTO hb_faqs (faq_no, category, question, answer) VALUES (?, ?, ?, ?)',
-            [$no, $category, $question, $answer]);
+        // 작성자 = 등록한 직원(입력으로 받지 않는다).
+        execute_query('INSERT INTO hb_faqs (faq_no, category, question, answer, author_id) VALUES (?, ?, ?, ?, ?)',
+            [$no, $category, $question, $answer, $_SESSION['member_id'] ?? null]);
         return (string) $no;
     }
     execute_query('UPDATE hb_faqs SET category=?, question=?, answer=? WHERE faq_no=?',
@@ -242,15 +293,20 @@ function admin_content_save_faq(string $id, bool $isNew): string {
 function admin_content_save_lost(string $id, bool $isNew): string {
     $category = $_POST['category'] ?? '';
     if (!in_array($category, ADMIN_LOST_CATS, true)) {
-        throw new RuntimeException('lost category');
+        throw new AdminInputError('종류를 선택해 주세요.');
     }
     $description = trim((string) ($_POST['description'] ?? ''));
     $station = trim((string) ($_POST['station'] ?? ''));
     $found = trim((string) ($_POST['found_on'] ?? ''));
     $d = DateTime::createFromFormat('Y-m-d', $found);
-    if ($description === '' || mb_strlen($description) > 100 || $station === ''
-        || !$d || $d->format('Y-m-d') !== $found) {
-        throw new RuntimeException('lost fields');
+    if ($description === '' || mb_strlen($description) > 100) {
+        throw new AdminInputError('물품을 입력해 주세요. (100자까지)');
+    }
+    if ($station === '') {
+        throw new AdminInputError('습득역을 선택해 주세요.');
+    }
+    if (!$d || $d->format('Y-m-d') !== $found) {
+        throw new AdminInputError('습득일을 선택해 주세요.');
     }
     if ($isNew) {
         // 관리번호는 'L' + 숫자(2600 부터). 비어 있는 가장 작은 번호를 쓴다.
@@ -279,10 +335,10 @@ function admin_content_save_travel(string $id, bool $isNew): string {
 
     if ($title === '' || mb_strlen($title) > 100 || $place === '' || mb_strlen($place) > 50
         || $duration === '' || mb_strlen($duration) > 20) {
-        throw new RuntimeException('travel fields');
+        throw new AdminInputError('상품명, 여행지, 기간을 입력해 주세요.');
     }
     if (!ctype_digit((string) $priceRaw)) {
-        throw new RuntimeException('travel price');
+        throw new AdminInputError('가격을 숫자로 입력해 주세요.');
     }
     $price = (int) $priceRaw;
     // 일정: 화면에서는 한 줄에 하나씩 적고, DB 에는 JSON 배열로 넣는다.
@@ -294,7 +350,7 @@ function admin_content_save_travel(string $id, bool $isNew): string {
         }
     }
     if (!$lines || count($lines) > 20) {
-        throw new RuntimeException('travel itinerary');
+        throw new AdminInputError('일정을 한 줄 이상 입력해 주세요.');
     }
     $itin = json_encode($lines, JSON_UNESCAPED_UNICODE);
 
