@@ -223,6 +223,7 @@ CREATE TABLE hb_notices (
     posted_on   DATE         NOT NULL,
     author_id   VARCHAR(16)  NULL,
     updated_at  DATETIME     NULL,
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT hb_notice_cat_chk CHECK (category IN ('공지','이벤트'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -231,6 +232,7 @@ CREATE TABLE hb_faqs (
     category    VARCHAR(10)  NOT NULL,
     question    VARCHAR(300) NOT NULL,
     answer      TEXT         NOT NULL,
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT hb_faq_cat_chk CHECK (category IN ('승차권','반환','회원','결제','기타'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -240,6 +242,7 @@ CREATE TABLE hb_lost_items (
     description VARCHAR(100) NOT NULL,
     station     VARCHAR(20)  NOT NULL,
     found_on    DATE         NOT NULL,
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT hb_lost_cat_chk CHECK (category IN ('지갑','휴대폰','가방','우산','의류','전자기기','도서','기타')),
     CONSTRAINT hb_lost_station_fk FOREIGN KEY (station) REFERENCES hb_stations(station_name),
     INDEX hb_lost_search_idx (found_on, station, category)
@@ -252,7 +255,8 @@ CREATE TABLE hb_travel_packages (
     duration    VARCHAR(20)  NOT NULL,
     price       INT          NOT NULL,
     itinerary   JSON         NOT NULL,
-    has_stay    TINYINT(1)   NOT NULL DEFAULT 0
+    has_stay    TINYINT(1)   NOT NULL DEFAULT 0,
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 6. 관리자 작업 기록 ---------------------------------------------------

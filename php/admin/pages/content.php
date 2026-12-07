@@ -73,18 +73,18 @@ function admin_page_content_list(array $p, ?array $staff): void {
     switch ($type) {
         case 'faqs':
             $items = execute_query(
-                "SELECT faq_no, category, question FROM hb_faqs ORDER BY faq_no LIMIT $limit OFFSET $offset",
+                "SELECT faq_no, category, question FROM hb_faqs ORDER BY created_at DESC, faq_no LIMIT $limit OFFSET $offset",
                 [], true);
             break;
         case 'lost':
             $items = execute_query(
                 'SELECT item_id, category, description, station, found_on FROM hb_lost_items '
-                . "ORDER BY found_on DESC, item_id LIMIT $limit OFFSET $offset", [], true);
+                . "ORDER BY found_on DESC, created_at DESC, item_id LIMIT $limit OFFSET $offset", [], true);
             break;
         default:
             $items = execute_query(
                 'SELECT pkg_no, title, place, duration, price, has_stay FROM hb_travel_packages '
-                . "ORDER BY pkg_no LIMIT $limit OFFSET $offset", [], true);
+                . "ORDER BY created_at DESC, pkg_no LIMIT $limit OFFSET $offset", [], true);
     }
 
     admin_render('content_list', [
@@ -207,6 +207,7 @@ function admin_page_content_delete(array $p, ?array $staff): void {
         admin_error(404, '해당 항목을 찾을 수 없어요.');
         return;
     }
+    admin_forget_views(['faqs' => 'faq', 'lost' => 'lost', 'travel' => 'travel'][$type], $id);
     admin_audit('content.delete', $type, $id);
     admin_flash('삭제했어요.');
     admin_redirect('/content/' . rawurlencode($type), 303);
@@ -226,9 +227,11 @@ function admin_content_save_faq(string $id, bool $isNew): string {
         throw new RuntimeException('faq fields');
     }
     if ($isNew) {
-        execute_query('INSERT INTO hb_faqs (category, question, answer) VALUES (?, ?, ?)',
-            [$category, $question, $answer]);
-        return (string) hb_db()->lastInsertId();
+        $no = admin_lowest_free_no(array_column(
+            execute_query('SELECT faq_no FROM hb_faqs', [], true), 'faq_no'), 1);
+        execute_query('INSERT INTO hb_faqs (faq_no, category, question, answer) VALUES (?, ?, ?, ?)',
+            [$no, $category, $question, $answer]);
+        return (string) $no;
     }
     execute_query('UPDATE hb_faqs SET category=?, question=?, answer=? WHERE faq_no=?',
         [$category, $question, $answer, (int) $id]);
@@ -250,11 +253,11 @@ function admin_content_save_lost(string $id, bool $isNew): string {
         throw new RuntimeException('lost fields');
     }
     if ($isNew) {
-        // 관리번호는 'L' + 숫자. 지금 가장 큰 숫자 다음으로 자동 부여한다.
-        $max = (int) execute_query(
-            "SELECT COALESCE(MAX(CAST(SUBSTRING(item_id, 2) AS UNSIGNED)), 2599) n FROM hb_lost_items "
-            . "WHERE item_id REGEXP '^L[0-9]+$'", [], true, true)['n'];
-        $itemId = 'L' . ($max + 1);
+        // 관리번호는 'L' + 숫자(2600 부터). 비어 있는 가장 작은 번호를 쓴다.
+        $used = array_column(execute_query(
+            "SELECT CAST(SUBSTRING(item_id, 2) AS UNSIGNED) n FROM hb_lost_items WHERE item_id REGEXP '^L[0-9]+$'",
+            [], true), 'n');
+        $itemId = 'L' . admin_lowest_free_no($used, 2600);
         execute_query(
             'INSERT INTO hb_lost_items (item_id, category, description, station, found_on) '
             . 'VALUES (?, ?, ?, ?, ?)', [$itemId, $category, $description, $station, $found]);
@@ -296,9 +299,9 @@ function admin_content_save_travel(string $id, bool $isNew): string {
     $itin = json_encode($lines, JSON_UNESCAPED_UNICODE);
 
     if ($isNew) {
-        // 상품 번호는 지금 가장 큰 번호 다음으로 자동 부여한다.
-        $next = (int) execute_query(
-            'SELECT COALESCE(MAX(pkg_no), -1) + 1 n FROM hb_travel_packages', [], true, true)['n'];
+        // 상품 번호는 비어 있는 가장 작은 번호를 쓴다(0 부터).
+        $next = admin_lowest_free_no(array_column(
+            execute_query('SELECT pkg_no FROM hb_travel_packages', [], true), 'pkg_no'), 0);
         execute_query(
             'INSERT INTO hb_travel_packages (pkg_no, title, place, duration, price, itinerary, has_stay) '
             . 'VALUES (?, ?, ?, ?, ?, ?, ?)',

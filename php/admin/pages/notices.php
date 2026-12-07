@@ -18,7 +18,7 @@ const ADMIN_NOTICE_TITLE_MAX = 200;
 function admin_page_notice_list(array $p, ?array $staff): void {
     $items = execute_query(
         'SELECT notice_id, category, title, posted_on, author_id, updated_at FROM hb_notices '
-        . 'ORDER BY posted_on DESC, notice_id DESC', [], true);
+        . 'ORDER BY posted_on DESC, created_at DESC, notice_id DESC', [], true);
     foreach ($items as &$n) {
         $n['updated_at'] = admin_dt($n['updated_at']);
     }
@@ -89,10 +89,12 @@ function admin_page_notice_create(array $p, ?array $staff): void {
         admin_redirect('/notices/new', 303);
         return;
     }
+    // 번호는 비어 있는 가장 작은 번호를 쓴다(지운 번호를 다시 채운다).
+    $newId = (string) admin_lowest_free_no(array_column(
+        execute_query('SELECT notice_id FROM hb_notices', [], true), 'notice_id'), 1);
     execute_query(
-        'INSERT INTO hb_notices (category, title, body, posted_on, author_id) VALUES (?, ?, ?, ?, ?)',
-        [$v['category'], $v['title'], $v['body'], $v['posted_on'], $staff['member_id']]);
-    $newId = (string) hb_db()->lastInsertId();
+        'INSERT INTO hb_notices (notice_id, category, title, body, posted_on, author_id) VALUES (?, ?, ?, ?, ?, ?)',
+        [(int) $newId, $v['category'], $v['title'], $v['body'], $v['posted_on'], $staff['member_id']]);
 
     admin_audit('notice.create', 'notice', $newId);
     admin_flash('공지를 등록했어요.');
@@ -140,6 +142,7 @@ function admin_page_notice_delete(array $p, ?array $staff): void {
         return;
     }
 
+    admin_forget_views('notice', (string) $id);
     admin_audit('notice.delete', 'notice', $id);
     admin_flash('공지를 삭제했어요.');
     admin_redirect('/notices', 303);

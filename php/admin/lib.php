@@ -143,6 +143,31 @@ function admin_pager(int $page, int $pages, callable $url): string {
     return $out;
 }
 
+// ---- 콘텐츠 번호 ---------------------------------------------------------
+
+/**
+ * 새 글에 줄 번호: 쓰이지 않는 가장 작은 번호($start 부터).
+ * 지운 번호를 다시 채워서, 추가·삭제를 반복해도 번호가 글 수를 크게 넘지 않는다.
+ * @param int[] $used 지금 쓰이고 있는 번호들
+ */
+function admin_lowest_free_no(array $used, int $start): int {
+    $taken = array_flip(array_map('intval', $used));
+    $n = $start;
+    while (isset($taken[$n])) {
+        $n++;
+    }
+    return $n;
+}
+
+/** 글을 지울 때 그 번호의 조회수도 지운다(같은 번호를 물려받는 새 글이 0 에서 시작하게). */
+function admin_forget_views(string $viewType, string $targetId): void {
+    try {
+        execute_query('DELETE FROM hb_page_views WHERE view_type=? AND target_id=?', [$viewType, $targetId]);
+    } catch (Throwable $e) {
+        error_log('[hanbit-admin] forget views: ' . $e->getMessage());
+    }
+}
+
 // ---- 회원 상태 / 권한 표시 -----------------------------------------------
 // DB 값(ACTIVE, STAFF …)은 화면에 그대로 내보내지 않고 여기 표의 한글 이름으로 보여 준다.
 
