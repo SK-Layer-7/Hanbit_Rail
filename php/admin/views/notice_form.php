@@ -1,42 +1,46 @@
 <?php
-// 공지 작성 / 수정 (같은 화면). 변수: $notice(행, 새 글이면 null), $categories(분류 목록)
+// 공지 작성 / 수정 (같은 화면). 변수: $notice(행, 새 글이면 null), $categories(분류 목록), $staff(로그인한 직원)
+require_once __DIR__ . '/content_fields.php';     // admin_flabel
 $isNew = $notice === null;
 $action = $isNew ? admin_url('/notices') : admin_url('/notices/' . rawurlencode((string) $notice['notice_id']));
+// 작성자는 고르는 값이 아니다: 새 글은 지금 로그인한 직원, 기존 글은 처음 등록한 직원.
+$author = $isNew ? ($staff['member_id'] ?? '') : ($notice['author_id'] ?? '—');
 ?>
 <p class="crumbs"><a class="back" href="<?= admin_e(admin_url('/notices')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>목록으로</a></p>
 
-<section class="card">
+<section class="card panel">
+  <div class="panel-head">
+    <h2><?= $isNew ? '공지사항 추가' : admin_e($notice['title']) ?></h2>
+    <div class="acts">
 <?php if (!$isNew): ?>
-  <p class="muted hint" style="margin-top:0">공지 <?= admin_e($notice['notice_id']) ?>번 · 작성 <?= admin_e($notice['author_id'] ?? '—') ?> · 마지막 수정 <?= admin_e($notice['updated_at'] ?? '—') ?></p>
+      <button class="btn danger ic" form="notice-delete"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.6 8.5h6.8l.6-8.5M6.6 7v4M9.4 7v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>삭제</button>
 <?php endif; ?>
-  <form method="post" action="<?= admin_e($action) ?>">
+      <button class="btn ic" form="notice-form"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><?= $isNew ? '등록' : '저장' ?></button>
+    </div>
+  </div>
+  <form id="notice-form" class="frm" method="post" action="<?= admin_e($action) ?>">
     <?= admin_csrf_field() ?>
-    <label>분류
-      <select name="category">
+    <?= admin_flabel('제목', 'f-title', true) ?>
+    <div class="fv wide"><input id="f-title" name="title" value="<?= admin_e($notice['title'] ?? '') ?>" maxlength="200" required></div>
+    <?= admin_flabel('분류', 'f-category') ?>
+    <div class="fv">
+      <select id="f-category" name="category">
 <?php foreach ($categories as $c): ?>
         <option<?= ($notice['category'] ?? '') === $c ? ' selected' : '' ?>><?= admin_e($c) ?></option>
 <?php endforeach; ?>
       </select>
-    </label>
-    <label>제목
-      <input name="title" value="<?= admin_e($notice['title'] ?? '') ?>" maxlength="200" required>
-    </label>
-    <label>게시일
-      <input name="posted_on" type="date" value="<?= admin_e($notice['posted_on'] ?? '') ?>" required>
-    </label>
-    <label>내용
-      <textarea name="body" rows="12" required><?= admin_e($notice['body'] ?? '') ?></textarea>
-    </label>
-    <button class="btn"><?= $isNew ? '등록' : '수정' ?></button>
+    </div>
+    <?= admin_flabel('게시일', 'f-posted', true) ?>
+    <div class="fv"><input id="f-posted" name="posted_on" type="date" value="<?= admin_e($notice['posted_on'] ?? date('Y-m-d')) ?>" required></div>
+    <?= admin_flabel('작성자') ?>
+    <div class="fv"><input value="<?= admin_e($author) ?>" readonly tabindex="-1"></div>
+    <?= admin_flabel('수정일') ?>
+    <div class="fv"><input value="<?= admin_e($isNew ? '—' : ($notice['updated_at'] ?? '—')) ?>" readonly tabindex="-1"></div>
+    <div class="fv full"><textarea name="body" rows="14" required placeholder="공지 내용을 입력하세요."><?= admin_e($notice['body'] ?? '') ?></textarea></div>
   </form>
-</section>
-
 <?php if (!$isNew): ?>
-<section class="card">
-  <form method="post" action="<?= admin_e($action . '/delete') ?>" onsubmit="return confirm('이 공지를 삭제할까요?');">
+  <form id="notice-delete" method="post" action="<?= admin_e($action . '/delete') ?>" onsubmit="return confirm('이 공지를 삭제할까요? 일반 사이트에서도 바로 사라져요.');">
     <?= admin_csrf_field() ?>
-    <button class="btn danger">이 공지 삭제</button>
   </form>
-</section>
 <?php endif; ?>
-
+</section>

@@ -5,21 +5,24 @@ require_once __DIR__ . '/content_fields.php';
 $isNew = $row === null;
 $listUrl = admin_url('/content/' . rawurlencode($type));
 $action = $isNew ? $listUrl . '/new' : $listUrl . '/' . rawurlencode((string) $row[$meta['key']]);
-$keyLabel = ['faqs' => '질문 번호', 'lost' => '관리번호', 'travel' => '상품 번호'][$type];
+$nameCol = ['faqs' => 'question', 'lost' => 'description', 'travel' => 'title'][$type];
+$keyText = $isNew ? '저장하면 자동으로 붙어요' : (string) $row[$meta['key']];
 ?>
 <p class="crumbs"><a class="back" href="<?= admin_e($listUrl) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>목록으로</a></p>
 
-<section class="card narrow">
-  <h2 class="voc-title"><?= $isNew ? admin_e($meta['label']) . ' 추가' : admin_e($keyLabel . ' ' . $row[$meta['key']]) ?></h2>
-  <form method="post" action="<?= admin_e($action) ?>">
-    <?= admin_csrf_field() ?>
-<?php admin_content_fields($type, $row, $extra['cats'] ?? [], $extra['stations'] ?? []); ?>
-    <div class="form-foot">
-      <button class="btn"><?= $isNew ? '추가' : '저장' ?></button>
+<section class="card panel">
+  <div class="panel-head">
+    <h2><?= $isNew ? admin_e($meta['label']) . ' 추가' : admin_e($row[$nameCol]) ?></h2>
+    <div class="acts">
 <?php if (!$isNew): ?>
-      <button class="btn danger" form="content-delete">삭제</button>
+      <button class="btn danger ic" form="content-delete"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.6 8.5h6.8l.6-8.5M6.6 7v4M9.4 7v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>삭제</button>
 <?php endif; ?>
+      <button class="btn ic" form="content-form"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><?= $isNew ? '등록' : '저장' ?></button>
     </div>
+  </div>
+  <form id="content-form" class="frm" method="post" action="<?= admin_e($action) ?>">
+    <?= admin_csrf_field() ?>
+<?php admin_content_fields($type, $row, $extra['cats'] ?? [], $extra['stations'] ?? [], $keyText); ?>
   </form>
 <?php if (!$isNew): ?>
   <form id="content-delete" method="post" action="<?= admin_e($action . '/delete') ?>" onsubmit="return confirm('이 항목을 삭제할까요? 일반 사이트에서도 바로 사라져요.');">

@@ -233,11 +233,9 @@ a.back { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
 /* 목록 오른쪽 위의 추가 버튼 */
 .btn.add { display: inline-flex; align-items: center; gap: 6px; }
 .btn.add .ico { width: 14px; height: 14px; flex: none; }
-.card.narrow { max-width: 640px; }
 label.check { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
 label.check input { width: auto; margin: 0; }
-.card.narrow .form-foot { justify-content: flex-start; gap: 8px; margin-top: 4px; }
-.card.narrow textarea { margin-bottom: 0; }
+
 a.back .ico { width: 14px; height: 14px; flex: none; }
 a.back:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; box-shadow: 0 2px 4px rgba(24, 33, 45, .10), 0 4px 10px rgba(24, 33, 45, .08); transform: translateY(-1px); }
 .voc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -262,6 +260,30 @@ dl.meta dd { margin: 0; }
 .form-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .form-foot .muted { font-size: 13px; }
 code.detail { font: 12px/1.5 ui-monospace, Consolas, monospace; color: #4a5565; overflow-wrap: anywhere; }
+
+/* 글 작성·수정 화면: 위에 제목과 삭제/저장 버튼, 아래에 '이름 칸 | 입력 칸' 줄 */
+.card.panel { max-width: 900px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.panel-head h2 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+.panel-head .acts { display: flex; gap: 8px; flex: none; }
+.btn.ic { display: inline-flex; align-items: center; gap: 6px; }
+.btn.ic .ico { width: 15px; height: 15px; flex: none; }
+.frm { display: grid; grid-template-columns: 104px minmax(0, 1fr) 104px minmax(0, 1fr); gap: 8px; }
+.frm .fl { display: flex; align-items: center; gap: 4px; min-height: 38px; margin: 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: #f1f3f7; color: var(--ink); font-size: 13px; font-weight: 600; }
+.frm .fl span { flex: 1; text-align: justify; text-align-last: justify; }
+.frm .fl i { color: var(--danger); font-style: normal; }
+.frm .fv { min-width: 0; display: flex; align-items: center; }
+.frm .fv.wide { grid-column: 2 / -1; }
+.frm .fv.full { grid-column: 1 / -1; }
+.frm input, .frm select, .frm textarea { margin: 0; }
+.frm input[readonly] { background: #f5f6f8; color: var(--muted); }
+.frm textarea { min-height: 260px; line-height: 1.7; }
+.frm label.check { margin: 0 0 0 2px; }
+@media (max-width: 720px) {
+  .frm { grid-template-columns: 96px minmax(0, 1fr); }
+  .frm .fv.wide { grid-column: 2; }
+  .panel-head { flex-wrap: wrap; }
+}
 
 /* 처리 결과 알림: 화면 가운데에 잠깐 떴다가 사라진다 */
 .toast {
