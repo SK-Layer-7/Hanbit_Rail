@@ -311,9 +311,15 @@ code.detail { font: 12px/1.5 ui-monospace, Consolas, monospace; color: #4a5565; 
 .frm-inline input { margin: 0; }
 .cat-add input { width: 200px; }
 table.t-cats { margin-bottom: 0; }
-table.t-cats th:nth-child(3) { width: 110px; }
-.cat-name { display: flex; align-items: center; gap: 12px; }
-.cat-name strong { font-weight: 600; overflow-wrap: anywhere; }
+table.t-cats th:nth-child(1) { width: 116px; }
+table.t-cats th:nth-child(3) { width: 130px; }
+table.t-cats th:nth-child(4) { width: 110px; }
+table.t-cats td:nth-child(1) { padding-right: 0; }
+.cat-name { font-weight: 600; overflow-wrap: anywhere; }
+/* 숫자 칸은 오른쪽, 버튼 칸은 가운데 맞춤(제목 포함) */
+table.list th.num, table.list td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.list th.mid, table.list td.mid { text-align: center; }
+.card.panel.wide { max-width: none; }
 table.t-cats form { margin: 0; }
 
 /* 처리 결과 알림: 화면 가운데에 잠깐 떴다가 사라진다 */

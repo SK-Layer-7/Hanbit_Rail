@@ -10,7 +10,7 @@ $noun = $meta['noun'];
   <p class="empty">분류 테이블(hb_categories)이 아직 없어요. db-server 에서 db/migrations/005_categories.sql 을 적용하면 여기서 <?= admin_e($noun) ?>을(를) 관리할 수 있어요.</p>
 </section>
 <?php else: ?>
-<section class="card panel">
+<section class="card panel wide">
   <div class="panel-head">
     <h2><?= admin_e($meta['label']) ?> <?= admin_e($noun) ?> 관리</h2>
     <form class="cat-add frm-inline" method="post" action="<?= admin_e($base) ?>" novalidate>
@@ -21,15 +21,16 @@ $noun = $meta['noun'];
   </div>
 
   <table class="list fixed t-cats">
-    <thead><tr><th><?= admin_e($noun) ?> 이름</th><th>사용 중인 글</th><th>삭제</th></tr></thead>
+    <thead><tr><th aria-label="이름 변경"></th><th><?= admin_e($noun) ?> 이름</th><th class="num">사용 중인 글</th><th class="mid">삭제</th></tr></thead>
     <tbody>
 <?php foreach ($items as $c): ?>
 <?php $used = (int) $c['used']; ?>
       <tr>
-        <?php // 이름 변경 버튼을 이름 왼쪽에 둔다(이름 길이가 달라도 버튼이 같은 세로 줄에 선다). ?>
-        <td><div class="cat-name"><button type="button" class="btn ghost sm" data-rename="<?= admin_e($c['name']) ?>">이름 변경</button><strong><?= admin_e($c['name']) ?></strong></div></td>
-        <td><?= $used > 0 ? admin_e(number_format($used)) . '건' : '<span class="muted">없음</span>' ?></td>
-        <td>
+        <?php // 이름 변경 버튼은 제목 없는 맨 앞 열에 둔다 → '분류 이름' 제목과 이름이 같은 세로 줄에 선다. ?>
+        <td><button type="button" class="btn ghost sm" data-rename="<?= admin_e($c['name']) ?>">이름 변경</button></td>
+        <td><strong class="cat-name"><?= admin_e($c['name']) ?></strong></td>
+        <td class="num"><?= $used > 0 ? admin_e(number_format($used)) . '건' : '<span class="muted">없음</span>' ?></td>
+        <td class="mid">
           <?php // 글이 쓰고 있는 분류는 지울 수 없다 → 버튼은 두되 누를 수 없게 한다(서버도 다시 막는다). ?>
           <form method="post" action="<?= admin_e($base . '/delete') ?>" data-confirm="'<?= admin_e($c['name']) ?>' <?= admin_e($noun) ?>, 삭제할까요?">
             <?= admin_csrf_field() ?>
