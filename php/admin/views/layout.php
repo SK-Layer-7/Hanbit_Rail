@@ -80,7 +80,7 @@ document.addEventListener('submit', function (e) {
   for (var i = 0; i < els.length; i++) {
     if (String(els[i].value).trim() === '') {
       e.preventDefault();
-      // 미리보기 중이면 원문 칸이 숨어 있다 → 원문으로 돌려놓고 커서를 준다.
+      // 미리보기 중이면 입력칸이 숨어 있다 → Markdown 입력으로 돌려놓고 커서를 준다.
       var ed = els[i].closest('.md-edit');
       if (ed && els[i].hidden) ed.querySelector('[data-md-tab=raw]').click();
       var old = document.querySelector('.toast');
@@ -115,7 +115,7 @@ document.addEventListener('submit', function (e) {
     if (e.target.closest('[data-no]') || e.target === ask) { pending = null; ask.close(); }
   });
 })();
-// 마크다운: (1) 저장된 글(data-md-src)을 변환해 그리고, (2) 입력칸(.md-edit)의 [원문]/[미리보기]를 바꾼다.
+// 마크다운: (1) 저장된 글(data-md-src)을 변환해 그리고, (2) 입력칸(.md-edit)의 [미리보기]/[Markdown]을 바꾼다.
 (function () {
   if (!window.hbMarkdown) return;
   var srcs = document.querySelectorAll('[data-md-src]');
@@ -136,8 +136,13 @@ document.addEventListener('submit', function (e) {
     view.hidden = !show;
     var tabs = ed.querySelectorAll('[data-md-tab]');
     for (var k = 0; k < tabs.length; k++) tabs[k].classList.toggle('on', tabs[k] === tab);
-    if (!show) ta.focus();
+    if (!show && e.isTrusted) ta.focus();
   });
+  // 이미 내용이 있는 글은 미리보기로 시작하고, 새 글(빈 칸)은 Markdown 입력으로 시작한다.
+  var eds = document.querySelectorAll('.md-edit');
+  for (var j = 0; j < eds.length; j++) {
+    if (eds[j].querySelector('textarea[data-md]').value.trim() !== '') eds[j].querySelector('[data-md-tab=view]').click();
+  }
 })();
 </script>
 </body>

@@ -324,13 +324,12 @@ table.list th.num, table.list td.num { text-align: right; font-variant-numeric: 
 table.list th.mid, table.list td.mid { text-align: center; }
 table.t-cats form { margin: 0; }
 
-/* 마크다운 입력칸: [원문] / [미리보기] */
+/* 마크다운 입력칸: [미리보기] / [Markdown] */
 .md-edit { display: block; width: 100%; }
 .frm .fv.md-edit { display: block; }
 .md-tabs { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
 .md-tabs button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
 .md-tabs button.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-.md-tabs .muted { margin-left: 8px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .md-view { padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fcfcfd; }
 [hidden] { display: none !important; }
 /* 변환된 글 */

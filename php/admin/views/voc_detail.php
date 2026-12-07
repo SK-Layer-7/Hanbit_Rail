@@ -59,7 +59,7 @@ $replyUrl = admin_url('/voc/' . rawurlencode($no) . '/reply');
       : '등록하면 고객의 "내 접수 내역"에 답변이 표시되고 상태가 답변 완료로 바뀌어요.' ?></p>
   <form method="post" action="<?= admin_e($replyUrl) ?>">
     <?= admin_csrf_field() ?>
-    <div class="md-edit"><div class="md-tabs"><button type="button" class="on" data-md-tab="raw">원문</button><button type="button" data-md-tab="view">미리보기</button><span class="muted">마크다운으로 작성해요 · **굵게** · - 목록 · # 제목 · [글자](https://주소)</span></div>
+    <div class="md-edit"><div class="md-tabs"><button type="button" data-md-tab="view">미리보기</button><button type="button" class="on" data-md-tab="raw">Markdown</button></div>
     <textarea name="reply" id="reply" data-md rows="8" maxlength="<?= admin_e($replyMax) ?>" data-need="답변 내용을 입력해 주세요."
       placeholder="고객에게 전달할 답변을 입력하세요."
       oninput="document.getElementById('reply-n').textContent=this.value.length"><?= admin_e($voc['reply'] ?? '') ?></textarea>
