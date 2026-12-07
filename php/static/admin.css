@@ -229,6 +229,8 @@ table.list td small { display: block; color: var(--muted); font-size: 12px; }
 table.list td.main a { font-weight: 600; }
 table.list tbody tr:hover td { background: #fafbfd; }
 .btn.sm { padding: 4px 10px; font-size: 13px; }
+.btn { white-space: nowrap; }
+table.t-cats td .frm-inline input { flex: 1 1 auto; min-width: 0; }
 
 /* 문의 상세: 문의와 답변을 대화처럼 보여 준다 */
 .crumbs { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
