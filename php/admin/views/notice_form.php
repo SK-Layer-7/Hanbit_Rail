@@ -28,7 +28,7 @@ $author = $isNew ? ($staff['member_id'] ?? '') : ($notice['author_id'] ?? '—')
     <?= admin_flabel('분류', 'f-category') ?>
     <div class="fv">
       <select id="f-category" name="category" data-need="분류를 선택해 주세요.">
-        <option value="">- 선택 -</option>
+        <option value="">분류</option>
 <?php foreach ($categories as $c): ?>
         <option<?= ($notice['category'] ?? '') === $c ? ' selected' : '' ?>><?= admin_e($c) ?></option>
 <?php endforeach; ?>

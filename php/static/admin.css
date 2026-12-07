@@ -281,6 +281,11 @@ code.detail { font: 12px/1.5 ui-monospace, Consolas, monospace; color: #4a5565; 
 .frm .fv.full { grid-column: 1 / -1; }
 .frm input, .frm select, .frm textarea { margin: 0; }
 .frm input[readonly] { background: #f5f6f8; color: var(--muted); }
+/* 선택 상자의 첫 안내 항목(값이 빈 '분류' 등)이 골라져 있으면 입력칸의 안내 글자처럼 흐리게 */
+.frm select:has(option[value=""]:checked) { color: #9aa3b1; }
+.frm select option { color: var(--ink); }
+.frm select option[value=""] { color: #9aa3b1; }
+.frm ::placeholder { color: #9aa3b1; }
 .frm textarea { min-height: 260px; line-height: 1.7; }
 .frm label.check { margin: 0 0 0 2px; }
 @media (max-width: 720px) {

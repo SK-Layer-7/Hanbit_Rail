@@ -63,7 +63,7 @@ $flash = admin_flash_take();
   } catch (err) {}
 })();
 // 글 작성·수정 화면: 빠진 입력이 있으면 저장하지 않고 화면 가운데에 알림을 띄운다.
-//   입력칸의 data-need 에 적힌 문구가 알림으로 나온다(분류의 '- 선택 -' 은 값이 비어 있어 여기에 걸린다).
+//   입력칸의 data-need 에 적힌 문구가 알림으로 나온다(선택 상자의 첫 안내 항목은 값이 비어 있어 여기에 걸린다).
 document.addEventListener('submit', function (e) {
   var f = e.target;
   if (!f.classList || !f.classList.contains('frm')) return;

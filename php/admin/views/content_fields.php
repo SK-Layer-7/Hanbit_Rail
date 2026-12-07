@@ -4,7 +4,7 @@
 // 줄 구성은 공지 작성 화면(notice_form.php)과 같다: 이름 칸 | 입력 칸 (좁은 항목은 한 줄에 둘).
 // 번호는 서버가 자동으로 붙인다. 작성자·관리번호는 읽기 전용으로만 보여 준다.
 // 꼭 넣어야 하는 칸에는 data-need="빠졌을 때 띄울 문구" 를 단다(layout.php 의 스크립트가 저장 전에 확인하고,
-// 서버(pages/content.php)도 같은 문구로 다시 확인한다). 분류류 선택 상자의 첫 항목은 값이 빈 '- 선택 -'.
+// 서버(pages/content.php)도 같은 문구로 다시 확인한다). 분류류 선택 상자의 첫 항목은 값이 빈 안내 항목(칸 이름, 흐린 색)이고, 그대로 저장하면 알림이 뜬다.
 
 /** 이름 칸. 글자를 칸 폭에 고르게 편다. (필수 표시는 하지 않는다 — 빠진 입력은 저장할 때 알림으로 알려 준다) */
 function admin_flabel(string $text, string $for = ''): string {
@@ -26,7 +26,7 @@ function admin_content_fields(string $type, ?array $row, array $cats, array $sta
     <?= admin_flabel('분류', 'f-category') ?>
     <div class="fv">
       <select id="f-category" name="category" data-need="분류를 선택해 주세요.">
-        <option value="">- 선택 -</option>
+        <option value="">분류</option>
 <?php foreach ($cats as $c): ?>
         <option<?= ($row['category'] ?? '') === $c ? ' selected' : '' ?>><?= admin_e($c) ?></option>
 <?php endforeach; ?>
@@ -44,7 +44,7 @@ function admin_content_fields(string $type, ?array $row, array $cats, array $sta
     <?= admin_flabel('종류', 'f-category') ?>
     <div class="fv">
       <select id="f-category" name="category" data-need="종류를 선택해 주세요.">
-        <option value="">- 선택 -</option>
+        <option value="">종류</option>
 <?php foreach ($cats as $c): ?>
         <option<?= ($row['category'] ?? '') === $c ? ' selected' : '' ?>><?= admin_e($c) ?></option>
 <?php endforeach; ?>
@@ -53,7 +53,7 @@ function admin_content_fields(string $type, ?array $row, array $cats, array $sta
     <?= admin_flabel('습득역', 'f-station') ?>
     <div class="fv">
       <select id="f-station" name="station" data-need="습득역을 선택해 주세요.">
-        <option value="">- 선택 -</option>
+        <option value="">습득역</option>
 <?php foreach ($stations as $s): ?>
         <option<?= ($row['station'] ?? '') === $s ? ' selected' : '' ?>><?= admin_e($s) ?></option>
 <?php endforeach; ?>
