@@ -137,7 +137,7 @@ function admin_page_category_rename(array $p, ?array $staff): void {
     }
 
     admin_audit('category.rename', $kind . '-cat', $name, ['from' => $old]);
-    admin_flash("'" . $old . "'을(를) '" . $name . "'(으)로 바꿨어요.");
+    // 성공 알림은 띄우지 않는다(표에서 바뀐 이름이 바로 보인다).
     admin_redirect($back, 303);
 }
 
