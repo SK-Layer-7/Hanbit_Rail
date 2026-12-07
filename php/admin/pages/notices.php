@@ -17,9 +17,10 @@ const ADMIN_NOTICE_TITLE_MAX = 200;
 
 function admin_page_notice_list(array $p, ?array $staff): void {
     $items = execute_query(
-        'SELECT notice_id, category, title, posted_on, author_id, updated_at FROM hb_notices '
+        'SELECT notice_id, category, title, posted_on, created_at, author_id, updated_at FROM hb_notices '
         . 'ORDER BY posted_on DESC, created_at DESC, notice_id DESC', [], true);
     foreach ($items as &$n) {
+        $n['created_at'] = admin_dt($n['created_at']);      // 게시 시각(등록한 순간)
         $n['updated_at'] = admin_dt($n['updated_at']);
     }
     unset($n);
@@ -45,12 +46,13 @@ function admin_page_notice_edit(array $p, ?array $staff): void {
         return;
     }
     $notice = execute_query(
-        'SELECT notice_id, category, title, body, posted_on, author_id, updated_at '
+        'SELECT notice_id, category, title, body, posted_on, created_at, author_id, updated_at '
         . 'FROM hb_notices WHERE notice_id=?', [(int) $id], true, true);
     if (!$notice) {
         admin_error(404, '해당 공지를 찾을 수 없어요.');
         return;
     }
+    $notice['created_at'] = admin_dt($notice['created_at']);
     $notice['updated_at'] = admin_dt($notice['updated_at']);
 
     admin_render('notice_form', [
