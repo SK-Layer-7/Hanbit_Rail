@@ -210,6 +210,10 @@ table.t-audit th:nth-child(2) { width: 12%; }
 table.t-audit th:nth-child(3) { width: 17%; }
 table.t-audit th:nth-child(4) { width: 16%; }
 table.t-audit th:nth-child(6) { width: 140px; }
+table.t-notices th:nth-child(1) { width: 80px; }
+table.t-notices th:nth-child(2) { width: 110px; }
+table.t-notices th:nth-child(4) { width: 170px; }
+table.t-notices th:nth-child(5) { width: 130px; }
 table.t-faqs th:nth-child(1) { width: 80px; }
 table.t-faqs th:nth-child(2) { width: 110px; }
 table.t-lost th:nth-child(1) { width: 120px; }
