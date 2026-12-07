@@ -39,7 +39,7 @@ $author = $isNew ? ($staff['member_id'] ?? '') : ($notice['author_id'] ?? '—')
     <?= admin_flabel('작성자') ?>
     <div class="fv wide"><input value="<?= admin_e($author) ?>" readonly tabindex="-1"></div>
     <?php // 내용은 마크다운 원문 그대로 저장한다. [미리보기]는 일반 사이트에 보일 모습을 그 자리에서 보여 준다. ?>
-    <div class="fv full md-edit"><div class="md-tabs"><button type="button" data-md-tab="view">미리보기</button><button type="button" class="on" data-md-tab="raw">Markdown</button></div><textarea name="body" rows="14" data-md data-need="내용을 입력해 주세요." placeholder="공지 내용을 입력하세요."><?= admin_e($notice['body'] ?? '') ?></textarea><div class="md-view md" hidden></div></div>
+    <div class="fv full md-edit"><div class="md-tabs"><button type="button" class="on" data-md-tab="raw">Markdown</button><button type="button" data-md-tab="view">미리보기</button></div><textarea name="body" rows="14" data-md data-need="내용을 입력해 주세요." placeholder="공지 내용을 입력하세요."><?= admin_e($notice['body'] ?? '') ?></textarea><div class="md-view md" hidden></div></div>
   </form>
 <?php if (!$isNew): ?>
   <form id="notice-delete" method="post" action="<?= admin_e($action . '/delete') ?>" data-confirm="이 공지를 삭제할까요? 일반 사이트에서도 바로 사라져요.">

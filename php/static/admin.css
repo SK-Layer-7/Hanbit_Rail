@@ -324,7 +324,7 @@ table.list th.num, table.list td.num { text-align: right; font-variant-numeric: 
 table.list th.mid, table.list td.mid { text-align: center; }
 table.t-cats form { margin: 0; }
 
-/* 마크다운 입력칸: [미리보기] / [Markdown] */
+/* 마크다운 입력칸: [Markdown] / [미리보기] */
 .md-edit { display: block; width: 100%; }
 .frm .fv.md-edit { display: block; }
 .md-tabs { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }

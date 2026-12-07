@@ -34,7 +34,7 @@ function admin_content_fields(string $type, ?array $row, array $cats, array $sta
     </div>
     <?= admin_flabel('작성자') ?>
     <div class="fv"><input value="<?= admin_e($author) ?>" readonly tabindex="-1"></div>
-    <div class="fv full md-edit"><div class="md-tabs"><button type="button" data-md-tab="view">미리보기</button><button type="button" class="on" data-md-tab="raw">Markdown</button></div><textarea name="answer" data-md data-need="답변을 입력해 주세요." rows="14" placeholder="답변 내용을 입력하세요."><?= admin_e($row['answer'] ?? '') ?></textarea><div class="md-view md" hidden></div></div>
+    <div class="fv full md-edit"><div class="md-tabs"><button type="button" class="on" data-md-tab="raw">Markdown</button><button type="button" data-md-tab="view">미리보기</button></div><textarea name="answer" data-md data-need="답변을 입력해 주세요." rows="14" placeholder="답변 내용을 입력하세요."><?= admin_e($row['answer'] ?? '') ?></textarea><div class="md-view md" hidden></div></div>
             <?php
             break;
         case 'lost':
