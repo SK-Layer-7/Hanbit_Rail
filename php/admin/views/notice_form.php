@@ -3,7 +3,9 @@
 require_once __DIR__ . '/content_fields.php';     // admin_flabel
 $isNew = $notice === null;
 $action = $isNew ? admin_url('/notices') : admin_url('/notices/' . rawurlencode((string) $notice['notice_id']));
-// 작성자는 고르는 값이 아니다: 새 글은 지금 로그인한 직원, 기존 글은 처음 등록한 직원.
+// 작성자와 게시일은 고치는 값이 아니다(입력으로 받지 않는다).
+//   작성자: 새 글은 지금 로그인한 직원, 기존 글은 처음 등록한 직원.
+//   게시일: 등록한 날. 수정해도 바뀌지 않는다.
 $author = $isNew ? ($staff['member_id'] ?? '') : ($notice['author_id'] ?? '—');
 ?>
 <p class="crumbs"><a class="back" href="<?= admin_e(admin_url('/notices')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>목록으로</a></p>
@@ -30,8 +32,8 @@ $author = $isNew ? ($staff['member_id'] ?? '') : ($notice['author_id'] ?? '—')
 <?php endforeach; ?>
       </select>
     </div>
-    <?= admin_flabel('게시일', 'f-posted', true) ?>
-    <div class="fv"><input id="f-posted" name="posted_on" type="date" value="<?= admin_e($notice['posted_on'] ?? date('Y-m-d')) ?>" required></div>
+    <?= admin_flabel('게시일') ?>
+    <div class="fv"><input value="<?= admin_e($notice['posted_on'] ?? date('Y-m-d')) ?>" readonly tabindex="-1"></div>
     <?= admin_flabel('작성자') ?>
     <div class="fv"><input value="<?= admin_e($author) ?>" readonly tabindex="-1"></div>
     <?= admin_flabel('수정일') ?>

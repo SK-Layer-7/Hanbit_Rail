@@ -60,7 +60,7 @@ function admin_page_notice_edit(array $p, ?array $staff): void {
     ]);
 }
 
-/** 작성/수정 폼 입력을 검증해 [category, title, body, posted_on] 또는 오류문구를 돌려준다. */
+/** 작성/수정 폼 입력을 검증해 [category, title, body] 또는 오류문구를 돌려준다. (게시일·작성자는 입력으로 받지 않는다) */
 function admin_notice_validate(): array {
     $category = $_POST['category'] ?? '';
     if (!is_string($category) || !in_array($category, ADMIN_NOTICE_CATEGORIES, true)) {
@@ -74,12 +74,7 @@ function admin_notice_validate(): array {
     if ($body === '') {
         return ['error' => '내용을 입력해 주세요.'];
     }
-    $posted = trim(is_string($_POST['posted_on'] ?? null) ? $_POST['posted_on'] : '');
-    $d = DateTime::createFromFormat('Y-m-d', $posted);
-    if (!$d || $d->format('Y-m-d') !== $posted) {
-        return ['error' => '게시일을 YYYY-MM-DD 형식으로 입력해 주세요.'];
-    }
-    return ['category' => $category, 'title' => $title, 'body' => $body, 'posted_on' => $posted];
+    return ['category' => $category, 'title' => $title, 'body' => $body];
 }
 
 function admin_page_notice_create(array $p, ?array $staff): void {
@@ -94,7 +89,7 @@ function admin_page_notice_create(array $p, ?array $staff): void {
         execute_query('SELECT notice_id FROM hb_notices', [], true), 'notice_id'), 1);
     execute_query(
         'INSERT INTO hb_notices (notice_id, category, title, body, posted_on, author_id) VALUES (?, ?, ?, ?, ?, ?)',
-        [(int) $newId, $v['category'], $v['title'], $v['body'], $v['posted_on'], $staff['member_id']]);
+        [(int) $newId, $v['category'], $v['title'], $v['body'], date('Y-m-d'), $staff['member_id']]);   // 게시일 = 등록한 날
 
     admin_audit('notice.create', 'notice', $newId);
     admin_flash('공지를 등록했어요.');
@@ -114,8 +109,8 @@ function admin_page_notice_update(array $p, ?array $staff): void {
         return;
     }
     $n = execute_query(
-        'UPDATE hb_notices SET category=?, title=?, body=?, posted_on=?, updated_at=now() WHERE notice_id=?',
-        [$v['category'], $v['title'], $v['body'], $v['posted_on'], (int) $id]);
+        'UPDATE hb_notices SET category=?, title=?, body=?, updated_at=now() WHERE notice_id=?',
+        [$v['category'], $v['title'], $v['body'], (int) $id]);
     if ($n === 0) {
         // 값이 그대로여도 rowCount 가 0 일 수 있어, 존재 여부를 따로 확인.
         $exists = execute_query('SELECT 1 FROM hb_notices WHERE notice_id=?', [(int) $id], true, true);
