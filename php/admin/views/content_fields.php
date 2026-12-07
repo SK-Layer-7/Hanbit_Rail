@@ -2,7 +2,7 @@
 // 콘텐츠 한 건의 입력칸(종류별). 추가·수정 화면(content_form.php)이 쓴다.
 //   admin_content_fields('faqs', $row, $cats, $stations, $keyText);   $row 가 null 이면 추가용 빈 칸.
 // 줄 구성은 공지 작성 화면(notice_form.php)과 같다: 이름 칸 | 입력 칸 (좁은 항목은 한 줄에 둘).
-// 번호는 서버가 자동으로 붙인다. 작성자·관리번호는 읽기 전용으로만 보여 준다.
+// 번호는 서버가 자동으로 붙인다(유실물 관리번호는 수정 화면의 제목에만 나온다). 작성자는 읽기 전용.
 // 꼭 넣어야 하는 칸에는 data-need="빠졌을 때 띄울 문구" 를 단다(layout.php 의 스크립트가 저장 전에 확인하고,
 // 서버(pages/content.php)도 같은 문구로 다시 확인한다). 분류류 선택 상자의 첫 항목은 값이 빈 안내 항목(칸 이름, 흐린 색)이고, 그대로 저장하면 알림이 뜬다.
 
@@ -61,8 +61,6 @@ function admin_content_fields(string $type, ?array $row, array $cats, array $sta
     </div>
     <?= admin_flabel('습득일', 'f-found') ?>
     <div class="fv"><input id="f-found" name="found_on" data-need="습득일을 선택해 주세요." type="date" value="<?= admin_e($row['found_on'] ?? date('Y-m-d')) ?>"></div>
-    <?= admin_flabel('관리번호') ?>
-    <div class="fv"><input value="<?= admin_e($keyText) ?>" readonly tabindex="-1"></div>
             <?php
             break;
         case 'travel':
