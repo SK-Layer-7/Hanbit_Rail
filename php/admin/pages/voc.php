@@ -12,7 +12,7 @@
 // =====================================================================
 declare(strict_types=1);
 
-const ADMIN_VOC_PAGE_SIZE = 20;
+const ADMIN_VOC_PAGE_SIZE = 10;
 const ADMIN_VOC_KINDS = ['칭찬', '불편', '건의', '문의'];
 const ADMIN_VOC_STATUS_SQL = ['wait' => ' AND reply IS NULL', 'done' => ' AND reply IS NOT NULL', 'all' => ''];
 const ADMIN_RE_VOC_NO = '/^V-[0-9]{5}$/';

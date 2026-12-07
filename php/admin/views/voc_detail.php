@@ -4,7 +4,7 @@ $answered = ($voc['reply'] ?? null) !== null && $voc['reply'] !== '';
 $replyUrl = admin_url('/voc/' . rawurlencode($no) . '/reply');
 ?>
 <p class="crumbs">
-  <a href="<?= admin_e(admin_url('/voc')) ?>">← 목록으로</a>
+  <a class="back" href="<?= admin_e(admin_url('/voc')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>목록으로</a>
 <?php if (!empty($nextNo)): ?>
   <a href="<?= admin_e(admin_url('/voc/' . rawurlencode($nextNo))) ?>">다음 대기 문의 → <span class="muted">(남은 <?= admin_e($waitCount) ?>건)</span></a>
 <?php endif; ?>
@@ -46,7 +46,8 @@ $replyUrl = admin_url('/voc/' . rawurlencode($no) . '/reply');
 <?php if ($answered): ?>
   <div class="msg staff">
     <div class="who">한빛철도 답변 <span class="muted">· <?= admin_e($voc['repliedAt'] ?? '') ?><?= !empty($voc['repliedBy']) ? ' · ' . admin_e($voc['repliedBy']) : '' ?></span></div>
-    <div class="body"><?= nl2br(admin_e($voc['reply'])) ?></div>
+    <?php // 답변은 마크다운 원문이다. 글자로(이스케이프해서) 내보내고, layout.php 의 스크립트가 그 글자를 변환해 그린다. ?>
+    <div class="body md" data-md-src><?= admin_e($voc['reply']) ?></div>
   </div>
 <?php endif; ?>
 </section>
@@ -58,9 +59,11 @@ $replyUrl = admin_url('/voc/' . rawurlencode($no) . '/reply');
       : '등록하면 고객의 "내 접수 내역"에 답변이 표시되고 상태가 답변 완료로 바뀌어요.' ?></p>
   <form method="post" action="<?= admin_e($replyUrl) ?>">
     <?= admin_csrf_field() ?>
-    <textarea name="reply" id="reply" rows="8" maxlength="<?= admin_e($replyMax) ?>" required
+    <div class="md-edit"><div class="md-tabs"><button type="button" class="on" data-md-tab="raw">Markdown</button><button type="button" data-md-tab="view">미리보기</button></div>
+    <textarea name="reply" id="reply" data-md rows="8" maxlength="<?= admin_e($replyMax) ?>" data-need="답변 내용을 입력해 주세요."
       placeholder="고객에게 전달할 답변을 입력하세요."
       oninput="document.getElementById('reply-n').textContent=this.value.length"><?= admin_e($voc['reply'] ?? '') ?></textarea>
+    <div class="md-view md" hidden></div></div>
     <div class="form-foot">
       <span class="muted"><span id="reply-n"><?= admin_e(mb_strlen((string) ($voc['reply'] ?? ''))) ?></span> / <?= admin_e($replyMax) ?>자</span>
       <button class="btn"><?= $answered ? '답변 수정' : '답변 등록' ?></button>

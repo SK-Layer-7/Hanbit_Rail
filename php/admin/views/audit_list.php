@@ -23,7 +23,7 @@ $pageUrl = static fn(int $n): string => admin_url('/audit') . '?' . http_build_q
 
 <p class="muted count">전체 <?= admin_e($total) ?>건 · 최신순</p>
 
-<table class="list">
+<table class="list fixed t-audit">
   <thead>
     <tr><th>시각</th><th>직원</th><th>작업</th><th>대상</th><th>바꾼 값</th><th>접속 IP</th></tr>
   </thead>
@@ -44,16 +44,4 @@ $pageUrl = static fn(int $n): string => admin_url('/audit') . '?' . http_build_q
   </tbody>
 </table>
 
-<?php if ($pages > 1): ?>
-<nav class="pager">
-<?php if ($filter['page'] > 1): ?>
-  <a class="btn ghost" href="<?= admin_e($pageUrl($filter['page'] - 1)) ?>">← 이전</a>
-<?php endif; ?>
-  <span><?= admin_e($filter['page']) ?> / <?= admin_e($pages) ?></span>
-<?php if ($filter['page'] < $pages): ?>
-  <a class="btn ghost" href="<?= admin_e($pageUrl($filter['page'] + 1)) ?>">다음 →</a>
-<?php endif; ?>
-</nav>
-<?php endif; ?>
-
-<p class="muted">※ 기록은 읽기 전용이에요. 같은 내용이 접근 로그(Splunk)에도 <code>admin_action</code> · <code>admin_target</code> 필드로 남아요.</p>
+<?= admin_pager($filter['page'], $pages, $pageUrl) ?>

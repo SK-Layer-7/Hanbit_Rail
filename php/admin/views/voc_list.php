@@ -28,7 +28,7 @@ $listUrl = static fn(array $over): string => admin_url('/voc') . '?' . http_buil
 
 <p class="muted count"><?= admin_e($statusLabels[$filter['status']]) ?> <?= admin_e($total ?? count($items)) ?>건</p>
 
-<table class="list">
+<table class="list fixed t-voc">
   <thead>
     <tr><th>상태</th><th>유형</th><th>제목</th><th>작성자</th><th>접수일시</th><th>답변</th></tr>
   </thead>
@@ -50,14 +50,4 @@ $listUrl = static fn(array $over): string => admin_url('/voc') . '?' . http_buil
   </tbody>
 </table>
 
-<?php if ($pages > 1): ?>
-<nav class="pager">
-<?php if ($filter['page'] > 1): ?>
-  <a class="btn ghost" href="<?= admin_e($listUrl(['page' => $filter['page'] - 1])) ?>">← 이전</a>
-<?php endif; ?>
-  <span><?= admin_e($filter['page']) ?> / <?= admin_e($pages) ?></span>
-<?php if ($filter['page'] < $pages): ?>
-  <a class="btn ghost" href="<?= admin_e($listUrl(['page' => $filter['page'] + 1])) ?>">다음 →</a>
-<?php endif; ?>
-</nav>
-<?php endif; ?>
+<?= admin_pager($filter['page'], $pages, static fn(int $n): string => $listUrl(['page' => $n])) ?>

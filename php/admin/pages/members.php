@@ -10,7 +10,7 @@
 // =====================================================================
 declare(strict_types=1);
 
-const ADMIN_MEMBER_PAGE_SIZE = 20;
+const ADMIN_MEMBER_PAGE_SIZE = 10;
 const ADMIN_RE_MEMBER_ID = '/^[a-z0-9]{4,16}$/';
 const ADMIN_MEMBER_STATUSES = ['ACTIVE', 'WITHDRAWN', 'SUSPENDED'];
 const ADMIN_MEMBER_ROLES = ['MEMBER', 'STAFF'];
@@ -58,8 +58,15 @@ function admin_page_member_list(array $p, ?array $staff): void {
         . $where . " ORDER BY created_at DESC, member_id LIMIT $limit OFFSET $offset",
         $params, true);
 
+    // 화면 위쪽 요약: 검색 조건과 무관한 전체 회원 수(일반 회원 / 직원).
+    $sum = execute_query(
+        "SELECT COUNT(*) a, COALESCE(SUM(role='STAFF'),0) s FROM hb_members", [], true, true);
+    $summary = ['all' => (int) $sum['a'], 'staff' => (int) $sum['s'],
+        'member' => (int) $sum['a'] - (int) $sum['s']];
+
     admin_render('members_list', [
         'title' => '회원 관리', 'active' => 'members', 'staff' => $staff,
+        'summary' => $summary,
         'filter' => $filter, 'items' => $items, 'total' => $total, 'pages' => $pages,
     ]);
 }
@@ -88,9 +95,63 @@ function admin_page_member_detail(array $p, ?array $staff): void {
     unset($r);
 
     admin_render('member_detail', [
-        'title' => '회원 ' . $id, 'active' => 'members', 'staff' => $staff,
+        'title' => '회원 관리', 'active' => 'members', 'staff' => $staff,
         'id' => $id, 'member' => $member, 'reservations' => $reservations,
     ]);
+}
+
+/**
+ * 상세 화면의 '변경 저장': 상태와 권한을 한 번에 받아 바뀐 것만 고친다.
+ * 작업 기록은 상태·권한을 따로 남긴다(member.status / member.role).
+ */
+function admin_page_member_manage(array $p, ?array $staff): void {
+    $id = $p['id'];
+    if (!preg_match(ADMIN_RE_MEMBER_ID, $id)) {
+        admin_error(404, '아이디 형식을 확인해 주세요.');
+        return;
+    }
+    $back = '/members/' . rawurlencode($id);
+    $toStatus = $_POST['status'] ?? '';
+    $toRole = $_POST['role'] ?? '';
+    if (!is_string($toStatus) || !in_array($toStatus, ADMIN_MEMBER_STATUSES, true)
+        || !is_string($toRole) || !in_array($toRole, ADMIN_MEMBER_ROLES, true)) {
+        admin_flash('상태와 권한 값을 확인해 주세요.');
+        admin_redirect($back, 303);
+        return;
+    }
+    $cur = execute_query('SELECT status, role FROM hb_members WHERE member_id=?', [$id], true, true);
+    if (!$cur) {
+        admin_error(404, '해당 회원을 찾을 수 없어요.');
+        return;
+    }
+    // 자기 자신은 정지·탈퇴시키거나 직원 권한을 뺄 수 없다(스스로를 잠그는 것 방지).
+    if ($id === $staff['member_id'] && ($toStatus !== 'ACTIVE' || $toRole !== 'STAFF')) {
+        admin_flash('자기 자신의 상태나 직원 권한은 바꿀 수 없어요.');
+        admin_redirect($back, 303);
+        return;
+    }
+
+    $done = [];
+    try {
+        if ($toStatus !== $cur['status']) {
+            execute_query('UPDATE hb_members SET status=? WHERE member_id=?', [$toStatus, $id]);
+            admin_audit('member.status', 'member', $id, ['to' => $toStatus]);
+            $done[] = 'status';
+        }
+        if ($toRole !== $cur['role']) {
+            execute_query('UPDATE hb_members SET role=? WHERE member_id=?', [$toRole, $id]);
+            admin_audit('member.role', 'member', $id, ['to' => $toRole]);
+            $done[] = 'role';
+        }
+    } catch (Throwable $e) {
+        error_log('[hanbit-admin] member.manage: ' . $e->getMessage());
+        admin_flash('저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요.');
+        admin_redirect($back, 303);
+        return;
+    }
+
+    admin_flash($done ? '변경 내용을 저장했어요.' : '바뀐 내용이 없어요.');
+    admin_redirect($back, 303);
 }
 
 function admin_page_member_status(array $p, ?array $staff): void {
@@ -118,7 +179,7 @@ function admin_page_member_status(array $p, ?array $staff): void {
     } catch (Throwable $e) {
         // SUSPENDED 는 002 마이그레이션 적용 전에는 CHECK 제약에 걸린다.
         error_log('[hanbit-admin] member.status: ' . $e->getMessage());
-        admin_flash('상태를 바꾸지 못했어요. (SUSPENDED 는 002 마이그레이션 적용 후 사용 가능)');
+        admin_flash('상태를 바꾸지 못했어요. (이용 정지는 db/migrations/002_admin.sql 적용 후 쓸 수 있어요)');
         admin_redirect('/members/' . rawurlencode($id), 303);
         return;
     }
@@ -128,7 +189,7 @@ function admin_page_member_status(array $p, ?array $staff): void {
     }
 
     admin_audit('member.status', 'member', $id, ['to' => $to]);
-    admin_flash('상태를 ' . $to . ' 로 바꿨어요.');
+    admin_flash('상태를 \'' . ADMIN_MEMBER_STATUS_LABELS[$to] . '\'(으)로 바꿨어요.');
     admin_redirect('/members/' . rawurlencode($id), 303);
 }
 
@@ -158,6 +219,6 @@ function admin_page_member_role(array $p, ?array $staff): void {
     }
 
     admin_audit('member.role', 'member', $id, ['to' => $to]);
-    admin_flash('권한을 ' . $to . ' 로 바꿨어요.');
+    admin_flash('권한을 \'' . ADMIN_MEMBER_ROLE_LABELS[$to] . '\'(으)로 바꿨어요.');
     admin_redirect('/members/' . rawurlencode($id), 303);
 }

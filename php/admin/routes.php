@@ -28,6 +28,7 @@ return [
     // ---- 회원 관리 ----
     ['GET',  '/members',              'members',   'admin_page_member_list'],
     ['GET',  '/members/{id}',         'members',   'admin_page_member_detail'],
+    ['POST', '/members/{id}/manage',  'members',   'admin_page_member_manage'],   // 상세 화면의 '변경 저장'(상태+권한)
     ['POST', '/members/{id}/status',  'members',   'admin_page_member_status'],
     ['POST', '/members/{id}/role',    'members',   'admin_page_member_role'],
 
@@ -39,10 +40,19 @@ return [
     ['POST', '/notices/{id}',         'notices',   'admin_page_notice_update'],
     ['POST', '/notices/{id}/delete',  'notices',   'admin_page_notice_delete'],
 
-    // ---- 페이지 내용 (FAQ / 유실물 / 여행상품) ----
+    // ---- 콘텐츠 관리 (FAQ / 유실물 / 여행상품) ----
     ['GET',  '/content',              'content',   'admin_page_content_home'],
     ['GET',  '/content/{type}',       'content',   'admin_page_content_list'],
+    ['GET',  '/content/{type}/new',   'content',   'admin_page_content_new'],
+    ['GET',  '/content/{type}/{id}',  'content',   'admin_page_content_edit'],
     ['POST', '/content/{type}/{id}',  'content',   'admin_page_content_save'],
+    ['POST', '/content/{type}/{id}/delete', 'content', 'admin_page_content_delete'],
+
+    // ---- 분류 관리 (공지 분류 / FAQ 분류 / 유실물 종류. kind = notice | faq | lost) ----
+    ['GET',  '/categories/{kind}',        'categories', 'admin_page_category_list'],
+    ['POST', '/categories/{kind}',        'categories', 'admin_page_category_add'],
+    ['POST', '/categories/{kind}/rename', 'categories', 'admin_page_category_rename'],
+    ['POST', '/categories/{kind}/delete', 'categories', 'admin_page_category_delete'],
 
     // ---- 작업 기록 (hb_admin_audit, 읽기 전용) ----
     ['GET',  '/audit',                'audit',     'admin_page_audit_list'],

@@ -24,7 +24,7 @@
 | `/admin/voc`, `/admin/voc/{접수번호}` | 문의 목록 / 상세·답변 | 화면만 |
 | `/admin/members`, `/admin/members/{아이디}` | 회원 검색 / 상세·관리 | 화면만 |
 | `/admin/notices`, `/admin/notices/new`, `/admin/notices/{번호}` | 공지 목록 / 작성 / 수정·삭제 | 화면만 |
-| `/admin/content`, `/admin/content/{faqs\|lost\|travel}` | 페이지 내용 수정 | 화면만 |
+| `/admin/content`, `/admin/content/{faqs\|lost\|travel}` | 콘텐츠 관리(FAQ·유실물·여행상품) | 화면만 |
 
 전체 표는 [`routes.php`](routes.php)에 있습니다. 저장 버튼(POST)은 지금 "아직 구현되지 않았어요" 알림만 띄우고 DB를 건드리지 않습니다.
 

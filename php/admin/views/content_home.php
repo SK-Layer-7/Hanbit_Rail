@@ -1,11 +1,9 @@
-<?php // 페이지 내용 — 종류 고르기. 변수: $types(ADMIN_CONTENT_TYPES) ?>
+<?php // 콘텐츠 관리 — 종류 고르기. 변수: $kinds = [['label' => 이름, 'path' => 관리자 내부 경로, 'count' => 건수], ...] ?>
 <div class="cards">
-<?php foreach ($types as $key => $meta): ?>
-  <a class="card stat" href="<?= admin_e(admin_url('/content/' . rawurlencode($key))) ?>">
-    <span class="label"><?= admin_e($meta['table']) ?></span>
-    <strong><?= admin_e($meta['label']) ?></strong>
+<?php foreach ($kinds as $k): ?>
+  <a class="card stat" href="<?= admin_e(admin_url($k['path'])) ?>">
+    <strong class="name"><?= admin_e($k['label']) ?></strong>
+    <span class="label"><?= admin_e(number_format($k['count'])) ?>건</span>
   </a>
 <?php endforeach; ?>
 </div>
-
-<p class="muted">※ 여기서 고친 내용은 일반 사이트의 해당 화면을 다시 열면 바로 보입니다.</p>

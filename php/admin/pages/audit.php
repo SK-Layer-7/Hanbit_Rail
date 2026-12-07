@@ -9,7 +9,7 @@
 // =====================================================================
 declare(strict_types=1);
 
-const ADMIN_AUDIT_PAGE_SIZE = 30;
+const ADMIN_AUDIT_PAGE_SIZE = 15;
 
 /** 작업 이름 → 화면 표시. 표에 없는 값은 원래 이름 그대로 보여 준다. */
 const ADMIN_AUDIT_ACTIONS = [
@@ -19,7 +19,11 @@ const ADMIN_AUDIT_ACTIONS = [
     'notice.create' => '공지 등록',
     'notice.update' => '공지 수정',
     'notice.delete' => '공지 삭제',
-    'content.save'  => '페이지 내용 저장',
+    'content.save'  => '콘텐츠 저장',
+    'content.delete' => '콘텐츠 삭제',
+    'category.add'    => '분류 추가',
+    'category.rename' => '분류 이름 변경',
+    'category.delete' => '분류 삭제',
 ];
 
 /** 대상 → 관리자 화면 주소(없으면 null). 삭제된 공지처럼 열 수 없는 대상은 링크를 걸지 않는다. */
@@ -34,7 +38,13 @@ function admin_audit_target_path(string $action, string $type, string $id): ?str
         case 'faqs':
         case 'lost':
         case 'travel':
-            return '/content/' . rawurlencode($type);
+            return $action === 'content.delete'
+                ? '/content/' . rawurlencode($type)
+                : '/content/' . rawurlencode($type) . '/' . rawurlencode($id);
+        case 'notice-cat':
+        case 'faq-cat':
+        case 'lost-cat':
+            return '/categories/' . substr($type, 0, -4);      // 분류 관리 화면
         default:
             return null;
     }
