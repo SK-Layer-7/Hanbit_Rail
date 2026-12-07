@@ -6,7 +6,7 @@
 
 <table class="list fixed t-notices">
   <thead>
-    <tr><th>번호</th><th>분류</th><th>제목</th><th>게시일</th><th>작성자</th></tr>
+    <tr><th>번호</th><th>분류</th><th>제목</th><th>작성자</th><th>게시일</th></tr>
   </thead>
   <tbody>
 <?php if (!$items): ?>
@@ -17,8 +17,8 @@
       <td><?= admin_e($n['notice_id']) ?></td>
       <td><span class="badge kind"><?= admin_e($n['category']) ?></span></td>
       <td class="main"><a href="<?= admin_e(admin_url('/notices/' . rawurlencode((string) $n['notice_id']))) ?>"><?= admin_e($n['title']) ?></a></td>
-      <td><?php if (!empty($n['updated_at'])): ?><?= admin_e($n['updated_at']) ?> <span class="muted">(수정)</span><?php else: ?><?= admin_e($n['posted_on']) ?><?php endif; ?></td>
       <td><?= admin_e($n['author_id'] ?? '—') ?></td>
+      <td><?php if (!empty($n['updated_at'])): ?><?= admin_e($n['updated_at']) ?> <span class="muted">(수정)</span><?php else: ?><?= admin_e($n['posted_on']) ?><?php endif; ?></td>
     </tr>
 <?php endforeach; ?>
   </tbody>
