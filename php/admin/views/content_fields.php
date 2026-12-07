@@ -6,8 +6,13 @@
 
 /** 이름 칸. 글자를 칸 폭에 고르게 펴고, 필수 항목이면 * 를 붙인다. */
 function admin_flabel(string $text, string $for = '', bool $required = false): string {
-    return '<label class="fl"' . ($for !== '' ? ' for="' . admin_e($for) . '"' : '') . '><span>'
-        . admin_e($text) . '</span>' . ($required ? '<i>*</i>' : '') . '</label>';
+    // 글자를 하나씩 나눠 담아 칸 양 끝에 맞춰 편다(제 목, 작 성 자 처럼).
+    $chars = '';
+    foreach (mb_str_split($text) as $ch) {
+        $chars .= '<b>' . admin_e($ch) . '</b>';
+    }
+    return '<label class="fl"' . ($for !== '' ? ' for="' . admin_e($for) . '"' : '') . ' aria-label="' . admin_e($text) . '"><span>'
+        . $chars . '</span>' . ($required ? '<i>*</i>' : '') . '</label>';
 }
 
 function admin_content_fields(string $type, ?array $row, array $cats, array $stations, string $keyText): void {
