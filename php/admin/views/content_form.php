@@ -29,7 +29,7 @@ $author = $isNew ? (string) ($staff['member_id'] ?? '') : (string) ($row['author
 <?php admin_content_fields($type, $row, $extra['cats'] ?? [], $extra['stations'] ?? [], $keyText, $author); ?>
   </form>
 <?php if (!$isNew): ?>
-  <form id="content-delete" method="post" action="<?= admin_e($action . '/delete') ?>" onsubmit="return confirm('이 항목을 삭제할까요? 일반 사이트에서도 바로 사라져요.');">
+  <form id="content-delete" method="post" action="<?= admin_e($action . '/delete') ?>" data-confirm="이 항목을 삭제할까요? 일반 사이트에서도 바로 사라져요.">
     <?= admin_csrf_field() ?>
   </form>
 <?php endif; ?>

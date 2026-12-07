@@ -45,6 +45,14 @@ $flash = admin_flash_take();
 <?php require $viewFile; ?>
   </main>
 </div>
+<?php // 삭제 확인 창: data-confirm="문구" 가 달린 폼을 보내기 전에 띄운다(브라우저 기본 확인 창을 쓰지 않는다). ?>
+<dialog id="ask" class="modal">
+  <p></p>
+  <div class="modal-foot">
+    <button type="button" class="btn ghost" data-no>취소</button>
+    <button type="button" class="btn danger" data-yes>삭제</button>
+  </div>
+</dialog>
 <?php if ($flash !== null): ?>
 <?php // 처리 결과 알림: 화면 가운데에 잠깐 떴다가 사라진다(자리를 차지하지 않는다). ?>
 <div class="toast" role="status"><?= admin_e($flash) ?></div>
@@ -84,6 +92,25 @@ document.addEventListener('submit', function (e) {
     }
   }
 }, true);
+// data-confirm 이 달린 폼(삭제): 확인 창에서 '삭제'를 눌러야 실제로 보낸다.
+(function () {
+  var ask = document.getElementById('ask');
+  if (!ask || !ask.showModal) return;
+  var pending = null;
+  document.addEventListener('submit', function (e) {
+    var f = e.target, msg = f.getAttribute ? f.getAttribute('data-confirm') : null;
+    if (!msg || e.defaultPrevented) return;
+    e.preventDefault();
+    pending = f;
+    ask.querySelector('p').textContent = msg;
+    ask.showModal();
+    ask.querySelector('[data-no]').focus();
+  }, true);
+  ask.addEventListener('click', function (e) {
+    if (e.target.closest('[data-yes]') && pending) { var f = pending; pending = null; ask.close(); f.submit(); return; }
+    if (e.target.closest('[data-no]') || e.target === ask) { pending = null; ask.close(); }
+  });
+})();
 </script>
 </body>
 <?php endif; ?>

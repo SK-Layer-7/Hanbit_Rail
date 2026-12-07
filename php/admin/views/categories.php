@@ -26,12 +26,12 @@ $noun = $meta['noun'];
 <?php foreach ($items as $c): ?>
 <?php $used = (int) $c['used']; ?>
       <tr>
-        <?php // 이름 칸의 폭이 고정이라(이름은 10자까지) 이름 길이가 달라도 버튼이 같은 세로 줄에 선다. ?>
-        <td><div class="cat-name"><strong><?= admin_e($c['name']) ?></strong><button type="button" class="btn ghost sm" data-rename="<?= admin_e($c['name']) ?>">이름 변경</button></div></td>
+        <?php // 이름 변경 버튼을 이름 왼쪽에 둔다(이름 길이가 달라도 버튼이 같은 세로 줄에 선다). ?>
+        <td><div class="cat-name"><button type="button" class="btn ghost sm" data-rename="<?= admin_e($c['name']) ?>">이름 변경</button><strong><?= admin_e($c['name']) ?></strong></div></td>
         <td><?= $used > 0 ? admin_e(number_format($used)) . '건' : '<span class="muted">없음</span>' ?></td>
         <td>
           <?php // 글이 쓰고 있는 분류는 지울 수 없다 → 버튼은 두되 누를 수 없게 한다(서버도 다시 막는다). ?>
-          <form method="post" action="<?= admin_e($base . '/delete') ?>" onsubmit="return confirm('이 <?= admin_e($noun) ?>을(를) 삭제할까요?');">
+          <form method="post" action="<?= admin_e($base . '/delete') ?>" data-confirm="이 <?= admin_e($noun) ?>을(를) 삭제할까요?">
             <?= admin_csrf_field() ?>
             <input type="hidden" name="name" value="<?= admin_e($c['name']) ?>">
             <button class="btn danger sm"<?= $used > 0 ? ' disabled' : '' ?>>삭제</button>

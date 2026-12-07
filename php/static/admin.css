@@ -237,6 +237,7 @@ dialog.modal { width: min(380px, 90vw); padding: 22px 22px 18px; border: 0; bord
 dialog.modal::backdrop { background: rgba(24, 33, 45, .45); }
 dialog.modal h3 { margin: 0 0 14px; font-size: 16px; }
 dialog.modal input { margin: 0; }
+dialog.modal p { margin: 0; font-size: 15px; line-height: 1.6; }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
 /* 문의 상세: 문의와 답변을 대화처럼 보여 준다 */
@@ -310,9 +311,8 @@ code.detail { font: 12px/1.5 ui-monospace, Consolas, monospace; color: #4a5565; 
 .frm-inline input { margin: 0; }
 .cat-add input { width: 200px; }
 table.t-cats { margin-bottom: 0; }
-table.t-cats th:nth-child(1) { width: 320px; }
 table.t-cats th:nth-child(3) { width: 110px; }
-.cat-name { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cat-name { display: flex; align-items: center; gap: 12px; }
 .cat-name strong { font-weight: 600; overflow-wrap: anywhere; }
 table.t-cats form { margin: 0; }
 

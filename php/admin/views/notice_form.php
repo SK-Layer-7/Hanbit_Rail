@@ -41,7 +41,7 @@ $author = $isNew ? ($staff['member_id'] ?? '') : ($notice['author_id'] ?? '—')
     <div class="fv full"><textarea name="body" rows="14" data-need="내용을 입력해 주세요." placeholder="공지 내용을 입력하세요."><?= admin_e($notice['body'] ?? '') ?></textarea></div>
   </form>
 <?php if (!$isNew): ?>
-  <form id="notice-delete" method="post" action="<?= admin_e($action . '/delete') ?>" onsubmit="return confirm('이 공지를 삭제할까요? 일반 사이트에서도 바로 사라져요.');">
+  <form id="notice-delete" method="post" action="<?= admin_e($action . '/delete') ?>" data-confirm="이 공지를 삭제할까요? 일반 사이트에서도 바로 사라져요.">
     <?= admin_csrf_field() ?>
   </form>
 <?php endif; ?>
