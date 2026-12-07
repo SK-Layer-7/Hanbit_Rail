@@ -77,7 +77,8 @@ document.addEventListener('submit', function (e) {
       t.className = 'toast';
       t.setAttribute('role', 'alert');
       t.textContent = els[i].getAttribute('data-need');
-      document.body.appendChild(t);
+      // 창(dialog)이 열려 있으면 그 안에 넣어야 창 위에 보인다.
+      (document.querySelector('dialog[open]') || document.body).appendChild(t);
       els[i].focus();
       return;
     }

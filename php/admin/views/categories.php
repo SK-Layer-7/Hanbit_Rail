@@ -21,34 +21,62 @@ $noun = $meta['noun'];
   </div>
 
   <table class="list fixed t-cats">
-    <thead><tr><th><?= admin_e($noun) ?> 이름</th><th>사용 중인 글</th><th>삭제</th></tr></thead>
+    <thead><tr><th><?= admin_e($noun) ?> 이름</th><th>사용 중인 글</th><th>이름 변경</th><th>삭제</th></tr></thead>
     <tbody>
-<?php foreach ($items as $i => $c): ?>
+<?php foreach ($items as $c): ?>
 <?php $used = (int) $c['used']; ?>
       <tr>
-        <td>
-          <form class="frm-inline" method="post" action="<?= admin_e($base . '/rename') ?>" novalidate>
-            <?= admin_csrf_field() ?>
-            <input type="hidden" name="old" value="<?= admin_e($c['name']) ?>">
-            <input name="name" value="<?= admin_e($c['name']) ?>" maxlength="<?= admin_e($max) ?>" data-need="<?= admin_e($noun) ?> 이름을 입력해 주세요." aria-label="<?= admin_e($noun) ?> 이름">
-            <button class="btn ghost sm">이름 변경</button>
-          </form>
-        </td>
+        <td class="main"><?= admin_e($c['name']) ?></td>
         <td><?= $used > 0 ? admin_e(number_format($used)) . '건' : '<span class="muted">없음</span>' ?></td>
+        <td><button type="button" class="btn ghost sm" data-rename="<?= admin_e($c['name']) ?>">이름 변경</button></td>
         <td>
-<?php if ($used > 0): ?>
-          <span class="muted">사용 중이라 삭제할 수 없어요</span>
-<?php else: ?>
+          <?php // 글이 쓰고 있는 분류는 지울 수 없다 → 버튼은 두되 누를 수 없게 한다(서버도 다시 막는다). ?>
           <form method="post" action="<?= admin_e($base . '/delete') ?>" onsubmit="return confirm('이 <?= admin_e($noun) ?>을(를) 삭제할까요?');">
             <?= admin_csrf_field() ?>
             <input type="hidden" name="name" value="<?= admin_e($c['name']) ?>">
-            <button class="btn danger sm">삭제</button>
+            <button class="btn danger sm"<?= $used > 0 ? ' disabled' : '' ?>>삭제</button>
           </form>
-<?php endif; ?>
         </td>
       </tr>
 <?php endforeach; ?>
     </tbody>
   </table>
 </section>
+<?php endif; ?>
+
+<?php if (!$missing): ?>
+<?php // 이름 변경 창: 표의 '이름 변경' 버튼이 연다. 취소하면 아무것도 바뀌지 않는다. ?>
+<dialog id="cat-rename" class="modal">
+  <form method="post" action="<?= admin_e($base . '/rename') ?>" novalidate>
+    <?= admin_csrf_field() ?>
+    <input type="hidden" name="old" value="">
+    <h3><?= admin_e($noun) ?> 이름 변경</h3>
+    <input name="name" maxlength="<?= admin_e($max) ?>" data-need="<?= admin_e($noun) ?> 이름을 입력해 주세요." aria-label="새 <?= admin_e($noun) ?> 이름">
+    <div class="modal-foot">
+      <button type="button" class="btn ghost" data-close>취소</button>
+      <button class="btn">수정</button>
+    </div>
+  </form>
+</dialog>
+<script>
+(function () {
+  var dlg = document.getElementById('cat-rename');
+  if (!dlg || !dlg.showModal) return;
+  document.addEventListener('click', function (e) {
+    var open = e.target.closest ? e.target.closest('[data-rename]') : null;
+    if (open) {
+      var name = open.getAttribute('data-rename');
+      dlg.querySelector('input[name=old]').value = name;
+      var input = dlg.querySelector('input[name=name]');
+      input.value = name;
+      dlg.showModal();
+      input.focus();
+      input.select();
+      return;
+    }
+    if (e.target.closest && e.target.closest('[data-close]')) dlg.close();
+    if (e.target === dlg) dlg.close();            // 창 바깥(어두운 부분)을 눌러도 닫힌다
+  });
+})();
+</script>
 <?php endif; ?>

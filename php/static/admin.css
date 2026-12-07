@@ -230,7 +230,14 @@ table.list td.main a { font-weight: 600; }
 table.list tbody tr:hover td { background: #fafbfd; }
 .btn.sm { padding: 4px 10px; font-size: 13px; }
 .btn { white-space: nowrap; }
-table.t-cats td .frm-inline input { flex: 1 1 auto; min-width: 0; }
+.btn:disabled { opacity: .35; cursor: not-allowed; filter: none; }
+
+/* 작은 창(이름 변경 등): 화면 가운데에 뜨고 뒤는 어둡게 */
+dialog.modal { width: min(380px, 90vw); padding: 22px 22px 18px; border: 0; border-radius: 12px; background: var(--panel); color: var(--ink); box-shadow: 0 18px 50px rgba(24, 33, 45, .32); }
+dialog.modal::backdrop { background: rgba(24, 33, 45, .45); }
+dialog.modal h3 { margin: 0 0 14px; font-size: 16px; }
+dialog.modal input { margin: 0; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
 /* 문의 상세: 문의와 답변을 대화처럼 보여 준다 */
 .crumbs { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
@@ -304,8 +311,9 @@ code.detail { font: 12px/1.5 ui-monospace, Consolas, monospace; color: #4a5565; 
 .cat-add input { width: 200px; }
 table.t-cats { margin-bottom: 0; }
 table.t-cats th:nth-child(2) { width: 150px; }
-table.t-cats th:nth-child(3) { width: 240px; }
-table.t-cats td .frm-inline input { max-width: 240px; }
+table.t-cats th:nth-child(3) { width: 130px; }
+table.t-cats th:nth-child(4) { width: 100px; }
+table.t-cats form { margin: 0; }
 
 /* 처리 결과 알림: 화면 가운데에 잠깐 떴다가 사라진다 */
 .toast {
