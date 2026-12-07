@@ -5,7 +5,7 @@ $isNew = $notice === null;
 $action = $isNew ? admin_url('/notices') : admin_url('/notices/' . rawurlencode((string) $notice['notice_id']));
 // 작성자와 게시일은 고치는 값이 아니다(입력으로 받지 않는다).
 //   작성자: 새 글은 지금 로그인한 직원, 기존 글은 처음 등록한 직원.
-//   게시일: 등록한 날. 한 번이라도 수정한 글은 그 자리에 게시일 대신 수정일(마지막 수정 시각)을 보여 준다.
+//   게시일: 등록한 날. 한 번이라도 수정한 글은 그 자리에 마지막 수정 시각을 '… (수정)' 으로 보여 준다.
 $edited = !$isNew && !empty($notice['updated_at']);
 $author = $isNew ? ($staff['member_id'] ?? '') : ($notice['author_id'] ?? '—');
 ?>
@@ -33,8 +33,8 @@ $author = $isNew ? ($staff['member_id'] ?? '') : ($notice['author_id'] ?? '—')
 <?php endforeach; ?>
       </select>
     </div>
-    <?= admin_flabel($edited ? '수정일' : '게시일') ?>
-    <div class="fv"><input value="<?= admin_e($edited ? $notice['updated_at'] : ($notice['posted_on'] ?? date('Y-m-d'))) ?>" readonly tabindex="-1"></div>
+    <?= admin_flabel('게시일') ?>
+    <div class="fv"><input value="<?= admin_e($edited ? $notice['updated_at'] . ' (수정)' : ($notice['posted_on'] ?? date('Y-m-d'))) ?>" readonly tabindex="-1"></div>
     <?= admin_flabel('작성자') ?>
     <div class="fv wide"><input value="<?= admin_e($author) ?>" readonly tabindex="-1"></div>
     <div class="fv full"><textarea name="body" rows="14" required placeholder="공지 내용을 입력하세요."><?= admin_e($notice['body'] ?? '') ?></textarea></div>
