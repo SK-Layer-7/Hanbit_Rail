@@ -18,6 +18,7 @@ require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../db.php';
 require_once __DIR__ . '/../lib/security.php';
 require_once __DIR__ . '/../lib/accesslog.php';
+require_once __DIR__ . '/../lib/categories.php';
 require_once __DIR__ . '/lib.php';
 
 /** 로그인 없이 열리는 경로. 이 외에는 전부 직원(STAFF) 확인을 거친다. */

@@ -388,10 +388,13 @@ const HERO=`<svg viewBox="0 0 640 330" role="img" aria-label="고가 철로를 �
 /* 공지·FAQ·유실물·여행상품은 DB 에서 온다(관리자 페이지에서 고친 내용이 그대로 보인다).
    해당 화면을 열 때 hydrate() 가 /api/content/* 로 받아 채운다. 값은 원문이므로 그릴 때 esc() 한다. */
 let NOTICE=[],FAQ=[],LOST=[],PKG=[];
+/* 분류(공지 분류 / FAQ 분류 / 유실물 종류)도 서버에서 온다(관리자 페이지의 분류 관리에서 바뀐다). 아래는 받기 전 기본값. */
+let NCATS=['공지','이벤트'],FCATS=['승차권','반환','회원','결제','기타'],LOSTT=['지갑','휴대폰','가방','우산','의류','전자기기','도서','기타'];
+const cats=(j,d)=>j.ok&&Array.isArray(j.data.categories)&&j.data.categories.length?j.data.categories:d;
 const PKGART=[['sea',['#f7b38a','#7fb5e6']],['sea',['#ffcf9e','#e8879a']],['hill',['#bfe3f7','#8fc9ec']],['roof',['#f6e2c0','#d9b98d']]];
-async function loadNotices(){const j=await api('content/notices');NOTICE=j.ok?j.data.items.map(x=>({id:x.id,c:x.category,t:x.title,d:x.date,b:x.body})):[]}
-async function loadFaqs(){const j=await api('content/faqs');FAQ=j.ok?j.data.items.map(x=>[x.category,x.question,x.answer,x.no]):[]}
-async function loadLost(){const j=await api('content/lost');LOST=j.ok?j.data.items.map(x=>({id:x.id,t:x.category,d:x.description,st:x.station,date:x.date,ago:Math.round((pd(TODAY)-pd(x.date))/864e5)})):[]}
+async function loadNotices(){const j=await api('content/notices');NCATS=cats(j,NCATS);NOTICE=j.ok?j.data.items.map(x=>({id:x.id,c:x.category,t:x.title,d:x.date,b:x.body})):[]}
+async function loadFaqs(){const j=await api('content/faqs');FCATS=cats(j,FCATS);FAQ=j.ok?j.data.items.map(x=>[x.category,x.question,x.answer,x.no]):[]}
+async function loadLost(){const j=await api('content/lost');LOSTT=cats(j,LOSTT);LOST=j.ok?j.data.items.map(x=>({id:x.id,t:x.category,d:x.description,st:x.station,date:x.date,ago:Math.round((pd(TODAY)-pd(x.date))/864e5)})):[]}
 async function loadTravel(){const j=await api('content/travel');PKG=j.ok?j.data.items.map(x=>{const a=PKGART[x.no%PKGART.length]||PKGART[0];return{no:x.no,t:x.title,p:x.place,d:x.duration,pr:x.price,k:a[0],c:a[1],it:x.itinerary||[],stay:x.stay}}):[]}
 const DISC=[
  {t:'청춘한빛 할인',s:'만 19~29세 회원',d:'HX·새빛 일반실 운임 30% 할인 (월 4회)',k:'rail',c:['#0f2a4a','#1488d6']},
@@ -609,7 +612,6 @@ V.seatmap=()=>{const sm=S.sm||{k:'HX',cls:'일반'};const T=TT[sm.k];
  <p class="mute" style="margin-bottom:14px"><b style="color:var(--ink)">${sm.car}호차 ${sm.cls==='특실'?'특실':'일반실'}</b> · ${L.rows*L.cols.length}석 (${L.rows}열 × ${L.cols.length}좌석)${fac.length?` · ${fac.join(', ')}`:''}</p>
  <div class="coach"><div class="dir">← 진행 방향 · ${sm.car}호차 ${sm.cls==='특실'?'특실':'일반실'} 좌석 배치</div>${seatGrid({layout:L,car:sm.car,cls:sm.cls,taken:[],seats:[],cars:[]},1)}</div>`};
 
-const LOSTT=['지갑','휴대폰','가방','우산','의류','전자기기','도서','기타'];
 V.lost=()=>{if(ARG){const idx=LOST.findIndex(y=>y.id===ARG),x=LOST[idx];if(!x)return notFound('lost','유실물');
   const [prev,next]=nb(LOST,idx,y=>[`#lost/${encodeURIComponent(y.id)}`,`${esc(y.id)} · ${esc(y.d)}`]);
   return postView({tag:`<span class="tag">${x.t}</span>`,title:esc(x.d),meta:[['관리번호',esc(x.id)],['습득일',x.date],['상태',x.ago>7?'경찰서 이관':'보관 중']],body:tbl(['구분','내용'],[['물품',esc(x.d)],['종류',x.t],['습득일',x.date],['습득역',esc(x.st)+'역'],['보관 장소',x.ago>7?'관할 경찰서':esc(x.st)+'역 유실물센터'],['보관 기한',x.ago>7?'경찰서 이관 완료':addD(x.date,7)+'까지']])+note('신분증을 가지고 보관 장소를 방문하면 본인 확인 후 돌려받을 수 있어요.'),prev,next,list:'lost',actions:btnTo('voc','고객의 소리로 문의',1)})}
@@ -641,7 +643,7 @@ V.notice=()=>{
   const [prev,next]=nb(NOTICE,idx,x=>[`#notice/${x.id}`,esc(x.t)]);
   return postView({tag:`<span class="tag${n.c==='이벤트'?' ev':''}">${n.c}</span>`,title:esc(n.t),meta:[['등록일',n.d],['작성자','한빛철도'],['조회',viewsOf('notice',n.id).toLocaleString()]],body:`<p>${esc(n.b)}</p>`,prev:next,next:prev,list:'notice'})}
  const f=S.nf||'전체',k=(S.nq||'').trim();const list=NOTICE.filter(n=>(f==='전체'||n.c===f)&&(!k||n.t.includes(k)||n.b.includes(k)));
- return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div class="chips" style="margin:0" role="group" aria-label="분류">${['전체','공지','이벤트'].map(x=>`<button class="chip" data-act="nf" data-v="${x}" aria-pressed="${f===x}">${x}</button>`).join('')}</div><div class="row"><input class="in" id="nq" placeholder="제목·내용 검색" value="${esc(k)}" style="width:220px" aria-label="공지 검색"><button class="btn sm" data-act="nq">검색</button></div></div>
+ return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div class="chips" style="margin:0" role="group" aria-label="분류">${['전체',...NCATS].map(x=>`<button class="chip" data-act="nf" data-v="${esc(x)}" aria-pressed="${f===x}">${esc(x)}</button>`).join('')}</div><div class="row"><input class="in" id="nq" placeholder="제목·내용 검색" value="${esc(k)}" style="width:220px" aria-label="공지 검색"><button class="btn sm" data-act="nq">검색</button></div></div>
  <p class="mute" style="margin-bottom:8px"><small>전체 <b>${list.length}</b>건</small></p>
  ${list.length?`<div class="scroll"><table class="board"><thead><tr><th class="c hm">번호</th><th class="c">분류</th><th>제목</th><th class="c">등록일</th><th class="c hm">조회</th></tr></thead><tbody>${list.map(n=>`<tr><td class="c hm">${NOTICE.length-NOTICE.indexOf(n)}</td><td class="c"><span class="tag${n.c==='이벤트'?' ev':''}">${n.c}</span></td><td><a href="#notice/${n.id}">${esc(n.t)}</a></td><td class="c">${n.d}</td><td class="c hm">${viewsOf('notice',n.id).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`:'<div class="box empty">검색 결과가 없어요.</div>'}`};
 V.faq=()=>{
@@ -649,7 +651,7 @@ V.faq=()=>{
   const [prev,next]=nb(FAQ,idx,y=>[`#faq/${y[3]}`,esc(y[1])]);
   return postView({tag:`<span class="tag">${x[0]}</span>`,title:`Q. ${esc(x[1])}`,meta:[['분류',x[0]],['조회',viewsOf('faq',x[3]).toLocaleString()]],body:`<p><b style="color:var(--hi)">A.</b> ${esc(x[2])}</p>`,prev,next,list:'faq',actions:`<span class="mute">원하는 답이 없나요?</span>${btnTo('voc','고객의 소리 남기기',1)}`})}
  const f=S.ff||'전체',k=(S.fq||'').trim();const list=FAQ.filter(x=>(f==='전체'||x[0]===f)&&(!k||x[1].includes(k)||x[2].includes(k)));
- return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div class="chips" style="margin:0" role="group" aria-label="분류">${['전체','승차권','반환','회원','결제','기타'].map(x=>`<button class="chip" data-act="ff" data-v="${x}" aria-pressed="${f===x}">${x}</button>`).join('')}</div><div class="row"><input class="in" id="fq" placeholder="궁금한 내용 검색" value="${esc(k)}" style="width:220px" aria-label="FAQ 검색"><button class="btn sm" data-act="fq">검색</button></div></div>
+ return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div class="chips" style="margin:0" role="group" aria-label="분류">${['전체',...FCATS].map(x=>`<button class="chip" data-act="ff" data-v="${esc(x)}" aria-pressed="${f===x}">${esc(x)}</button>`).join('')}</div><div class="row"><input class="in" id="fq" placeholder="궁금한 내용 검색" value="${esc(k)}" style="width:220px" aria-label="FAQ 검색"><button class="btn sm" data-act="fq">검색</button></div></div>
  <p class="mute" style="margin-bottom:8px"><small>전체 <b>${list.length}</b>건</small></p>
  ${list.length?`<div class="scroll"><table class="board"><thead><tr><th class="c hm">번호</th><th class="c">분류</th><th>질문</th></tr></thead><tbody>${list.map(([c,q,a,no])=>`<tr><td class="c hm">${FAQ.length-FAQ.findIndex(y=>y[3]===no)}</td><td class="c"><span class="tag">${c}</span></td><td><a href="#faq/${no}">${esc(q)}</a></td></tr>`).join('')}</tbody></table></div>`:'<div class="box empty">검색 결과가 없어요.</div>'}
  <div class="row" style="margin-top:20px"><span class="mute">원하는 답이 없나요?</span>${btnTo('voc','고객의 소리 남기기',1)}</div>`};

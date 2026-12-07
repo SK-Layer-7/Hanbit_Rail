@@ -11,8 +11,7 @@
 // =====================================================================
 declare(strict_types=1);
 
-/** hb_notices.category 의 허용값(스키마 CHECK 와 동일). */
-const ADMIN_NOTICE_CATEGORIES = ['공지', '이벤트'];
+// 분류는 hb_categories 에서 읽는다 → hb_category_names('notice'). '분류 관리'(pages/categories.php)에서 바꾼다.
 const ADMIN_NOTICE_TITLE_MAX = 200;
 
 function admin_page_notice_list(array $p, ?array $staff): void {
@@ -35,7 +34,7 @@ function admin_page_notice_new(array $p, ?array $staff): void {
     admin_render('notice_form', [
         'title' => '공지사항', 'active' => 'content', 'staff' => $staff,
         'notice' => null,                               // null 이면 새 글
-        'categories' => ADMIN_NOTICE_CATEGORIES,
+        'categories' => hb_category_names('notice'),
     ]);
 }
 
@@ -58,14 +57,14 @@ function admin_page_notice_edit(array $p, ?array $staff): void {
     admin_render('notice_form', [
         'title' => '공지사항', 'active' => 'content', 'staff' => $staff,
         'notice' => $notice,
-        'categories' => ADMIN_NOTICE_CATEGORIES,
+        'categories' => hb_category_names('notice'),
     ]);
 }
 
 /** 작성/수정 폼 입력을 검증해 [category, title, body] 또는 오류문구를 돌려준다. (게시일·작성자는 입력으로 받지 않는다) */
 function admin_notice_validate(): array {
     $category = $_POST['category'] ?? '';
-    if (!is_string($category) || !in_array($category, ADMIN_NOTICE_CATEGORIES, true)) {
+    if (!is_string($category) || !in_array($category, hb_category_names('notice'), true)) {
         return ['error' => '분류를 선택해 주세요.'];
     }
     $title = trim(is_string($_POST['title'] ?? null) ? $_POST['title'] : '');

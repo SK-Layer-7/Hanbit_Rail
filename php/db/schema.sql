@@ -10,7 +10,7 @@ USE hanbit;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS
-  hb_admin_audit,
+  hb_admin_audit, hb_categories,
   hb_reservation_seats, hb_reservation_legs, hb_reservations,
   hb_member_coupons, hb_cart_items, hb_form_submissions, hb_page_views,
   hb_members, hb_coupons, hb_train_cars, hb_train_types, hb_stations,
@@ -223,8 +223,7 @@ CREATE TABLE hb_notices (
     posted_on   DATE         NOT NULL,
     author_id   VARCHAR(16)  NULL,
     updated_at  DATETIME     NULL,
-    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT hb_notice_cat_chk CHECK (category IN ('공지','이벤트'))
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE hb_faqs (
@@ -233,8 +232,7 @@ CREATE TABLE hb_faqs (
     question    VARCHAR(300) NOT NULL,
     answer      TEXT         NOT NULL,
     author_id   VARCHAR(16)  NULL,
-    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT hb_faq_cat_chk CHECK (category IN ('승차권','반환','회원','결제','기타'))
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE hb_lost_items (
@@ -244,7 +242,6 @@ CREATE TABLE hb_lost_items (
     station     VARCHAR(20)  NOT NULL,
     found_on    DATE         NOT NULL,
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT hb_lost_cat_chk CHECK (category IN ('지갑','휴대폰','가방','우산','의류','전자기기','도서','기타')),
     CONSTRAINT hb_lost_station_fk FOREIGN KEY (station) REFERENCES hb_stations(station_name),
     INDEX hb_lost_search_idx (found_on, station, category)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -274,4 +271,16 @@ CREATE TABLE hb_admin_audit (
     CONSTRAINT hb_audit_staff_fk FOREIGN KEY (staff_id) REFERENCES hb_members(member_id),
     INDEX hb_audit_time_idx   (created_at),
     INDEX hb_audit_target_idx (target_type, target_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 7. 콘텐츠 분류 --------------------------------------------------------
+--    공지 분류 / FAQ 분류 / 유실물 종류. 관리자 페이지의 '분류 관리'에서 추가·이름 변경·삭제한다.
+--    글 테이블의 category 컬럼에는 여기의 name 이 그대로 들어간다(고정 목록 CHECK 는 두지 않는다).
+CREATE TABLE hb_categories (
+    kind        VARCHAR(10)  NOT NULL,           -- notice / faq / lost
+    name        VARCHAR(10)  NOT NULL,
+    sort_order  SMALLINT     NOT NULL DEFAULT 0, -- 보이는 순서(작은 것부터)
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (kind, name),
+    CONSTRAINT hb_cat_kind_chk CHECK (kind IN ('notice','faq','lost'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

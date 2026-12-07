@@ -48,6 +48,12 @@ return [
     ['POST', '/content/{type}/{id}',  'content',   'admin_page_content_save'],
     ['POST', '/content/{type}/{id}/delete', 'content', 'admin_page_content_delete'],
 
+    // ---- 분류 관리 (공지 분류 / FAQ 분류 / 유실물 종류. kind = notice | faq | lost) ----
+    ['GET',  '/categories/{kind}',        'categories', 'admin_page_category_list'],
+    ['POST', '/categories/{kind}',        'categories', 'admin_page_category_add'],
+    ['POST', '/categories/{kind}/rename', 'categories', 'admin_page_category_rename'],
+    ['POST', '/categories/{kind}/delete', 'categories', 'admin_page_category_delete'],
+
     // ---- 작업 기록 (hb_admin_audit, 읽기 전용) ----
     ['GET',  '/audit',                'audit',     'admin_page_audit_list'],
 ];

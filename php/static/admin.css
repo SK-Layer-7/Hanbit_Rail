@@ -294,6 +294,17 @@ code.detail { font: 12px/1.5 ui-monospace, Consolas, monospace; color: #4a5565; 
   .panel-head { flex-wrap: wrap; }
 }
 
+/* 목록 오른쪽 위 버튼 묶음, 분류 관리 화면 */
+.crumbs .acts { display: flex; gap: 8px; }
+.btn.ghost.add { background: var(--panel); }
+.frm-inline { display: flex; align-items: center; gap: 8px; margin: 0; }
+.frm-inline input { margin: 0; }
+.cat-add input { width: 200px; }
+table.t-cats { margin-bottom: 0; }
+table.t-cats th:nth-child(2) { width: 150px; }
+table.t-cats th:nth-child(3) { width: 240px; }
+table.t-cats td .frm-inline input { max-width: 240px; }
+
 /* 처리 결과 알림: 화면 가운데에 잠깐 떴다가 사라진다 */
 .toast {
   position: fixed;

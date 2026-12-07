@@ -66,7 +66,7 @@ $flash = admin_flash_take();
 //   입력칸의 data-need 에 적힌 문구가 알림으로 나온다(선택 상자의 첫 안내 항목은 값이 비어 있어 여기에 걸린다).
 document.addEventListener('submit', function (e) {
   var f = e.target;
-  if (!f.classList || !f.classList.contains('frm')) return;
+  if (!f.querySelectorAll) return;
   var els = f.querySelectorAll('[data-need]');
   for (var i = 0; i < els.length; i++) {
     if (String(els[i].value).trim() === '') {

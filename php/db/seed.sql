@@ -30,6 +30,13 @@ INSERT INTO hb_members (member_id, password_hash, name, phone, email) VALUES
   '김한빛','01012345678','hanbit@example.com');
 INSERT INTO hb_member_coupons (member_id, coupon_id) VALUES ('hanbit','NEW10');
 
+-- 콘텐츠 분류(공지 분류 / FAQ 분류 / 유실물 종류). 관리자 페이지의 '분류 관리'에서 바꿀 수 있다.
+INSERT INTO hb_categories (kind, name, sort_order) VALUES
+ ('notice','공지',1), ('notice','이벤트',2),
+ ('faq','승차권',1), ('faq','반환',2), ('faq','회원',3), ('faq','결제',4), ('faq','기타',5),
+ ('lost','지갑',1), ('lost','휴대폰',2), ('lost','가방',3), ('lost','우산',4),
+ ('lost','의류',5), ('lost','전자기기',6), ('lost','도서',7), ('lost','기타',8);
+
 INSERT INTO hb_notices (notice_id, category, title, body, posted_on) VALUES
  (1,'공지','연말연시 특별 수송 기간 승차권 예매 안내','12월 20일부터 1월 4일까지 특별 수송 기간에는 HX·새빛 열차가 하루 24회 증편됩니다. 증편 열차는 출발 30일 전 오전 7시부터 예매할 수 있어요.','2026-11-25'),
  (2,'공지','홈페이지 정기 점검 안내 (12월 3일 02:00~05:00)','점검 시간에는 승차권 예매·조회·반환을 포함한 모든 서비스가 일시 중단됩니다.','2026-11-24'),

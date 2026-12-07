@@ -20,6 +20,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../lib/http.php';
+require_once __DIR__ . '/../lib/categories.php';
 
 function hb_notice_out(array $r): array {
     return [
@@ -35,7 +36,8 @@ hb_route('GET', '/content/notices', function (): void {
     $rows = execute_query(
         'SELECT notice_id, category, title, body, posted_on FROM hb_notices '
         . 'ORDER BY posted_on DESC, created_at DESC, notice_id DESC', [], true);
-    ok(['items' => array_map('hb_notice_out', $rows)]);
+    // categories: 화면 위의 분류 버튼용(관리자 페이지의 분류 관리에서 바뀐다).
+    ok(['items' => array_map('hb_notice_out', $rows), 'categories' => hb_category_names('notice')]);
 });
 
 hb_route('GET', '/content/notices/{id}', function (array $p): void {
@@ -66,7 +68,7 @@ hb_route('GET', '/content/faqs', function (): void {
             'answer'   => $r['answer'],
         ];
     }
-    ok(['items' => $items]);
+    ok(['items' => $items, 'categories' => hb_category_names('faq')]);
 });
 
 hb_route('GET', '/content/lost', function (): void {
@@ -83,7 +85,7 @@ hb_route('GET', '/content/lost', function (): void {
             'date'        => substr((string) $r['found_on'], 0, 10),
         ];
     }
-    ok(['items' => $items]);
+    ok(['items' => $items, 'categories' => hb_category_names('lost')]);
 });
 
 hb_route('GET', '/content/travel', function (): void {

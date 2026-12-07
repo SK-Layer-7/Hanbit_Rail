@@ -18,9 +18,8 @@ const ADMIN_CONTENT_TYPES = [
     'travel' => ['label' => '여행상품',       'table' => 'hb_travel_packages', 'key' => 'pkg_no'],
 ];
 
-/** 스키마 CHECK 와 동일한 분류 목록. */
-const ADMIN_FAQ_CATS  = ['승차권', '반환', '회원', '결제', '기타'];
-const ADMIN_LOST_CATS = ['지갑', '휴대폰', '가방', '우산', '의류', '전자기기', '도서', '기타'];
+// 분류(FAQ 분류, 유실물 종류)는 hb_categories 에서 읽는다 → hb_category_names('faq' | 'lost').
+// 관리자 페이지의 '분류 관리'(pages/categories.php)에서 늘리고 고친다.
 
 function admin_page_content_home(array $p, ?array $staff): void {
     // 일반 사이트에 나가는 내용 네 가지. 공지사항은 화면이 따로 있고(pages/notices.php), 나머지는 이 파일.
@@ -44,11 +43,11 @@ final class AdminInputError extends RuntimeException {}
 /** 입력 화면에 필요한 선택지(분류, 역 이름). */
 function admin_content_extra(string $type): array {
     if ($type === 'faqs') {
-        return ['cats' => ADMIN_FAQ_CATS];
+        return ['cats' => hb_category_names('faq')];
     }
     if ($type === 'lost') {
         $stations = execute_query('SELECT station_name FROM hb_stations ORDER BY sort_order', [], true);
-        return ['cats' => ADMIN_LOST_CATS, 'stations' => array_column($stations, 'station_name')];
+        return ['cats' => hb_category_names('lost'), 'stations' => array_column($stations, 'station_name')];
     }
     return [];
 }
@@ -265,7 +264,7 @@ function admin_faq_delete_and_shift(int $no): bool {
 /** @return string 저장된 질문 번호 */
 function admin_content_save_faq(string $id, bool $isNew): string {
     $category = $_POST['category'] ?? '';
-    if (!in_array($category, ADMIN_FAQ_CATS, true)) {
+    if (!is_string($category) || !in_array($category, hb_category_names('faq'), true)) {
         throw new AdminInputError('분류를 선택해 주세요.');
     }
     $question = trim((string) ($_POST['question'] ?? ''));
@@ -292,7 +291,7 @@ function admin_content_save_faq(string $id, bool $isNew): string {
 /** @return string 저장된 관리번호 */
 function admin_content_save_lost(string $id, bool $isNew): string {
     $category = $_POST['category'] ?? '';
-    if (!in_array($category, ADMIN_LOST_CATS, true)) {
+    if (!is_string($category) || !in_array($category, hb_category_names('lost'), true)) {
         throw new AdminInputError('종류를 선택해 주세요.');
     }
     $description = trim((string) ($_POST['description'] ?? ''));

@@ -7,7 +7,12 @@ $pageUrl = static fn(int $n): string => $base . '?' . http_build_query(['page' =
 ?>
 <p class="crumbs">
   <a class="back" href="<?= admin_e(admin_url('/content')) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>콘텐츠 목록</a>
-  <a class="btn add" href="<?= admin_e($base . '/new') ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><?= admin_e($meta['label']) ?></a>
+  <span class="acts">
+<?php if ($type === 'faqs' || $type === 'lost'): ?>
+    <a class="btn ghost add" href="<?= admin_e(admin_url('/categories/' . ($type === 'faqs' ? 'faq' : 'lost'))) ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5v4.2l6 6 4.9-4.9-6-6H3.2a.7.7 0 0 0-.7.7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="5.4" cy="5.9" r="1" fill="currentColor"/></svg><?= $type === 'lost' ? '종류 관리' : '분류 관리' ?></a>
+<?php endif; ?>
+    <a class="btn add" href="<?= admin_e($base . '/new') ?>"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><?= admin_e($meta['label']) ?></a>
+  </span>
 </p>
 
 <?php if ($type === 'faqs'): ?>

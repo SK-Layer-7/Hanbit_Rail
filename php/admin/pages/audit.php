@@ -21,6 +21,9 @@ const ADMIN_AUDIT_ACTIONS = [
     'notice.delete' => '공지 삭제',
     'content.save'  => '콘텐츠 저장',
     'content.delete' => '콘텐츠 삭제',
+    'category.add'    => '분류 추가',
+    'category.rename' => '분류 이름 변경',
+    'category.delete' => '분류 삭제',
 ];
 
 /** 대상 → 관리자 화면 주소(없으면 null). 삭제된 공지처럼 열 수 없는 대상은 링크를 걸지 않는다. */
@@ -38,6 +41,10 @@ function admin_audit_target_path(string $action, string $type, string $id): ?str
             return $action === 'content.delete'
                 ? '/content/' . rawurlencode($type)
                 : '/content/' . rawurlencode($type) . '/' . rawurlencode($id);
+        case 'notice-cat':
+        case 'faq-cat':
+        case 'lost-cat':
+            return '/categories/' . substr($type, 0, -4);      // 분류 관리 화면
         default:
             return null;
     }
