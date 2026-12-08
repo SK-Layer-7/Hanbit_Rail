@@ -103,7 +103,7 @@ DB를 새로 만들 때는 `php/db/`의 `00_setup.sql → schema.sql → seed.sq
   | --- | --- |
   | Blind SQL 주입 | 로그인 `POST /api/auth/login` |
   | UNION SQL 주입 | 비회원 승차권 조회 `POST /api/guest/ticket` |
-  | 저장형 XSS | 관리자 문의 상세 `/admin/voc/{접수번호}` (고객의 소리 본문이 그대로 출력됨) |
+  | 저장형 XSS | 관리자 문의 상세 `/admin/voc/{접수번호}` (SPA에 본문 1차 인코딩만 있고, 프록시·API 직접 호출로 우회 시 그대로 실행) |
   | 파일 업로드(웹셸) | 고객의 소리 첨부 `POST /api/customer/forms` → `/uploads/<파일명>` (확장자 검사 없이 저장·실행) |
   공격 시나리오·페이로드 문서는 이 저장소에 올리지 않습니다(`.gitignore`로 제외).
 - **비밀번호·DB 접속정보 등 실제 비밀값은 커밋 금지.** `.env`와 `php/db/00_setup.sql`은 `.gitignore` 처리됨.

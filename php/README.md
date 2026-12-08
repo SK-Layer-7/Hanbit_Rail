@@ -148,6 +148,7 @@ php/
   `data->>'k'`→`JSON_UNQUOTE(JSON_EXTRACT())`.
 - **SQL 주입 2곳**만 raw 헬퍼(`execute_raw_login`/`execute_raw_guest`)로 유지, 나머지는 전부 PDO 바인딩.
 - **저장형 XSS 1곳**: 관리자 문의 상세(`admin/views/voc_detail.php`)가 고객의 소리 본문을 이스케이프 없이 출력.
+  일반 사이트(SPA)에 본문 1차 인코딩(`vocGuard`)이 있으나 프록시·API 직접 호출로 우회된다(프런트 방어는 실제 방어가 아님).
   그 외 화면 출력은 전부 이스케이프(`admin_e`, 일반 사이트의 `esc`).
 - **파일 업로드 1곳**: 고객의 소리 첨부(`api/forms.php` 의 `hb_store_upload`)가 확장자 검사 없이 올린 이름 그대로
   `/var/www/hanbit/uploads` 에 저장하고, `.htaccess` 가 `/uploads/` 를 직접 서빙·실행한다 → 웹셸 업로드.

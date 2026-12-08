@@ -244,6 +244,10 @@ details.vc{border:1px solid var(--line);border-radius:14px;background:var(--card
 const HB=window.HB||{base:'',pages:{}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 고객의 소리 본문 1차 방어(프런트): 꺾쇠·따옴표를 인코딩해 브라우저에서 넣는 스크립트를 막는다.
+   ※ 진짜 방어가 아니다 — 프록시(Burp)나 API 직접 호출로 우회된다. 서버는 받은 값을 그대로 저장하고
+      관리자 문의 상세가 그대로 출력하므로(저장형 XSS), 우회하면 그대로 실행된다. 실습용 1차 필터. */
+const vocGuard=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 공지 내용·FAQ 답변·문의 답변은 마크다운 원문으로 온다 → static/md.js 가 이스케이프한 뒤 변환한다. */
 const md=s=>window.hbMarkdown?hbMarkdown(s):esc(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -848,6 +852,7 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
    if(x.type==='acct'&&!/^\d{10,14}$/.test(v.replace(/\D/g,'')))return setErr('gerr','계좌번호는 숫자 10~14자리로 입력해 주세요.');
    if(x.type==='number'&&(+v<x.min||+v>x.max))return setErr('gerr',`${x.l} 범위를 확인해 주세요.`)}
   if(!f.elements.agree.checked)return setErr('gerr','개인정보 수집·이용에 동의해 주세요.');
+  if(id==='voc'&&data.body)data.body=vocGuard(data.body);  /* 본문 1차 방어(프런트) */
   (async()=>{let j;
    if(upFile){/* 첨부 파일이 있으면 multipart 로: payload(JSON) + file(파일 그대로) */
     const fd=new FormData();fd.append('payload',JSON.stringify({formId:id,data}));fd.append('file',upFile,upFile.name);
