@@ -15,14 +15,66 @@ const HB_FORM_IDS = ['refund-station', 'refund-cash', 'delay-refund', 'ext-recei
     'macro-report', 'safety-report', 'meeting-room', 'ads', 'deposit-refund', 'biz'];
 const HB_FORM_PREFIX = ['voc' => 'V', 'idea' => 'I', 'macro-report' => 'M', 'safety-report' => 'R'];
 
+// 첨부 파일을 저장할 폴더(웹 루트 바로 아래). /uploads/<파일명> 으로 바로 열린다.
+// .htaccess 가 /uploads/ 요청은 index.php 로 넘기지 않아서, 올린 파일이 그대로 서빙·실행된다.
+const HB_UPLOAD_DIR = __DIR__ . '/../uploads';
+
+/**
+ * ★★★ [의도적 취약점: 파일 업로드 - 훈련용] ★★★
+ *   고객의 소리 첨부 파일을 '확장자 검사 없이' 올린 이름 그대로 저장한다.
+ *   그래서 shell.php 같은 파일을 올리면 /uploads/shell.php 로 바로 실행된다(웹셸 업로드).
+ *   디렉터리 이동(../)만 basename() 으로 막고, 파일 종류·확장자·내용은 전혀 검사하지 않는다.
+ *   방어 복원: 허용 확장자(jpg/png/pdf 등)만 통과시키고, 저장 이름을 임의값으로 바꾸면 된다.
+ *
+ * @return array{name:string,saved:string}|null  저장 성공 시 [원본이름, 저장된파일명]
+ */
+function hb_store_upload(array $file): ?array {
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
+        || !is_uploaded_file($file['tmp_name'] ?? '')) {
+        return null;
+    }
+    if (!is_dir(HB_UPLOAD_DIR)) {
+        @mkdir(HB_UPLOAD_DIR, 0775, true);
+    }
+    $name = basename((string) ($file['name'] ?? ''));
+    if ($name === '') {
+        $name = 'file';
+    }
+    // 같은 이름이 이미 있으면 앞에 숫자를 붙여 덮어쓰지 않게만 한다(확장자는 그대로).
+    $saved = $name;
+    $i = 1;
+    while (file_exists(HB_UPLOAD_DIR . '/' . $saved)) {
+        $saved = $i . '_' . $name;
+        $i++;
+    }
+    if (!@move_uploaded_file($file['tmp_name'], HB_UPLOAD_DIR . '/' . $saved)) {
+        return null;
+    }
+    return ['name' => $name, 'saved' => $saved];
+}
+
 hb_route('POST', '/customer/forms', function (): void {
-    $d = body();
+    // 본문: JSON, 또는 첨부가 있으면 multipart(payload=JSON 문자열 + file=파일).
+    if (isset($_POST['payload'])) {
+        $d = json_decode((string) $_POST['payload'], true);
+        $d = is_array($d) ? $d : [];
+    } else {
+        $d = body();
+    }
     $formId = $d['formId'] ?? null;
     if (!in_array($formId, HB_FORM_IDS, true)) {
         fail('VALIDATION_ERROR', '알 수 없는 신청 양식이에요.', 'formId');
         return;
     }
     $data = is_array($d['data'] ?? null) ? $d['data'] : [];
+    // 첨부 파일: 확장자 검사 없이 그대로 저장(웹셸 업로드 실습용). 저장되면 접수 내용에 기록한다.
+    if (!empty($_FILES['file'])) {
+        $up = hb_store_upload($_FILES['file']);
+        if ($up !== null) {
+            $data['file'] = $up['name'];      // 올린 원본 이름(화면 표시용)
+            $data['file_saved'] = $up['saved']; // 실제 저장된 파일명(/uploads/ 아래)
+        }
+    }
     // 요약: title → org → company → rid → tno → place → kind → form_id
     $summary = $formId;
     foreach (['title', 'org', 'company', 'rid', 'tno', 'place', 'kind'] as $k) {

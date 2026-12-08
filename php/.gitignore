@@ -8,7 +8,7 @@
 # DB 계정 비밀번호가 담긴 실제 setup — *.sample.sql 만 커밋한다
 db/00_setup.sql
 
-# 접근 로그 / 런타임 로그 / 업로드물
+# 접근 로그 / 런타임 로그 / 업로드물(고객의 소리 첨부가 여기 저장된다)
 logs/
 *.log
 uploads/

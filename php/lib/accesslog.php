@@ -114,6 +114,16 @@ function hb_access_write(int $status): void {
             } elseif ($raw !== '') {
                 $rec['body_raw'] = mb_substr($raw, 0, 1024, 'UTF-8');
             }
+        } elseif (stripos($ctype, 'multipart/form-data') !== false) {
+            // 파일 업로드(multipart). 본문 바이트는 로그에 남기지 않고, 폼 필드와
+            // 업로드된 파일 이름·크기만 남긴다(Splunk 탐지에 쓰라고 파일명을 남긴다).
+            $b = hb_mask_body($_POST);
+            foreach ($_FILES as $fk => $fv) {
+                $b['_upload'][$fk] = ['name' => $fv['name'] ?? null, 'size' => $fv['size'] ?? null];
+            }
+            if ($b) {
+                $rec['body'] = $b;
+            }
         } elseif (!empty($GLOBALS['__hb_log_form'])
             && stripos($ctype, 'application/x-www-form-urlencoded') !== false) {
             // 관리자 페이지(/admin)의 폼 전송: 원문 그대로 남기면 로그인 비밀번호가

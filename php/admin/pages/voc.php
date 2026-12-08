@@ -121,6 +121,8 @@ function admin_page_voc_detail(array $p, ?array $staff): void {
         'email' => $dd['email'] ?? null,
         'phone' => $dd['phone'] ?? null,
         'body' => $dd['body'] ?? '',
+        'file' => $dd['file'] ?? null,
+        'fileSaved' => $dd['file_saved'] ?? null,
         'member' => $r['member_id'],
         'status' => $r['status'],
         'at' => admin_dt($r['created_at']),

@@ -394,3 +394,7 @@ body.bare { align-items: center; justify-content: center; }
   .side .to-site { margin: 0 0 0 auto; }
   main { padding: 16px; }
 }
+
+/* 문의 상세: 첨부 파일 */
+.attach { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.attach a { word-break: break-all; }
