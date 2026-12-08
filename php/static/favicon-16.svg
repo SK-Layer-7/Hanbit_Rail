@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 0 72 72">
+  <!-- RK루키즈은행 탭 아이콘 (rk-logo.svg 와 같은 그림, 정사각형 틀) -->
+  <defs>
+    <clipPath id="rk-shield-fav">
+      <path d="M32 3C25 9 15 11 6 11V38C6 54 17 64 32 70C47 64 58 54 58 38V11C49 11 39 9 32 3Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#rk-shield-fav)">
+    <rect width="64" height="72" fill="#F5901E"/>
+    <path d="M0 35C12 28 23 29 33 35C43 41 53 41 64 34V72H0Z" fill="#E03A1E"/>
+  </g>
+  <path d="M32 9.5C26 14 18 16 11.5 16V38C11.5 51 20 59.5 32 64.5C44 59.5 52.5 51 52.5 38V16C46 16 38 14 32 9.5Z" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>
+  <g fill="#FFFFFF" transform="translate(32 36.5) scale(0.8) translate(-33 -36)">
+    <path fill-rule="evenodd" d="M15 24H25A7 7 0 0 1 27.6 37.5L31.5 48H25.6L22 38.6H20V48H15ZM20 28.6V34.2H24.6A2.8 2.8 0 0 0 24.6 28.6Z"/>
+    <path d="M33.5 24H38.5V33.2L44.6 24H50.6L43.3 34.6L51 48H45.1L40 38.6L38.5 40.6V48H33.5Z"/>
+  </g>
+</svg>

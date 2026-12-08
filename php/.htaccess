@@ -1,0 +1,20 @@
+# =====================================================================
+# .htaccess — 모든 요청을 단일 진입점(index.php)으로 라우팅
+# RewriteBase 를 적지 않아서 웹 루트(/)든 하위 폴더(/hanbit)든 그대로 동작한다.
+# =====================================================================
+RewriteEngine On
+
+# 이미 index.php 면 그대로 통과(무한루프 방지)
+RewriteRule ^index\.php$ - [L]
+
+# 업로드된 첨부 파일은 라우팅하지 않고 Apache 가 직접 서빙·실행한다.
+# (고객의 소리 첨부 — 의도적 웹셸 업로드 취약점. /uploads/shell.php 가 그대로 실행된다.)
+RewriteRule ^uploads/ - [L]
+
+# 그 외 모든 요청(존재하는 파일 포함) → index.php
+RewriteRule ^ index.php [L]
+
+# 민감 파일 직접 접근 차단(혹시 rewrite 를 우회하더라도)
+<FilesMatch "\.(sql|py|md|log)$">
+    Require all denied
+</FilesMatch>
