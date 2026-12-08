@@ -840,15 +840,20 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
    out.innerHTML=dl<5?'<div class="box empty">이 열차는 정시에 도착해 지연증명서를 발급할 수 없어요.</div>':`<div class="cert" style="margin-top:20px"><h3>지연증명서</h3><div class="kv"><span>열차</span><span>${esc(TT[l.tr.k].name)} ${esc(l.tr.no)}</span></div><div class="kv"><span>운행일</span><span>${fmtD(l.tr.date)}</span></div><div class="kv"><span>구간</span><span>${esc(l.tr.dep)} → ${esc(l.tr.arr)}</span></div><div class="kv"><span>예정 도착</span><span>${hm(l.tr.t+l.tr.dm)}</span></div><div class="kv"><span>실제 도착</span><span>${hm(l.tr.t+l.tr.dm+dl)}</span></div><div class="kv total"><span>지연 시간</span><span>${dl}분</span></div><p style="text-align:center;margin-top:18px">위와 같이 열차가 지연되었음을 증명합니다.<br><b>(주)한빛철도</b></p></div>`})()}
  if(k==='donate'){(async()=>{const n=+val('amt');if(!n||n<100||n%100)return setErr('derr','100점 단위로 입력해 주세요.');const j=await api('member/mileage/donate',{amt:n});if(!j.ok)return setErr('derr',(j.error&&j.error.message)||'기부할 수 없어요.');
    await loadMileage();await loadMe();toast(`${n.toLocaleString()}점을 기부했어요. 고맙습니다!`);draw()})()}
- if(k==='gen'){const id=f.dataset.id,F0=FORMS[id],data={};
-  for(const x of F0.f){const el=f.elements[x.n];let v=x.type==='file'?(el.files[0]?el.files[0].name:''):el.value.trim();data[x.n]=v;
+ if(k==='gen'){const id=f.dataset.id,F0=FORMS[id],data={};let upFile=null;
+  for(const x of F0.f){const el=f.elements[x.n];if(x.type==='file')upFile=el.files[0]||null;let v=x.type==='file'?(upFile?upFile.name:''):el.value.trim();data[x.n]=v;
    if(!x.opt&&!v)return setErr('gerr',`${x.l}을(를) 입력해 주세요.`);if(!v)continue;
    if(x.type==='tel'&&!PHONE.test(v.replace(/\D/g,'')))return setErr('gerr','휴대폰 번호를 확인해 주세요.');
    if(x.type==='email'&&!EMAIL.test(v))return setErr('gerr','이메일 주소를 확인해 주세요.');
    if(x.type==='acct'&&!/^\d{10,14}$/.test(v.replace(/\D/g,'')))return setErr('gerr','계좌번호는 숫자 10~14자리로 입력해 주세요.');
    if(x.type==='number'&&(+v<x.min||+v>x.max))return setErr('gerr',`${x.l} 범위를 확인해 주세요.`)}
   if(!f.elements.agree.checked)return setErr('gerr','개인정보 수집·이용에 동의해 주세요.');
-  (async()=>{const j=await api('customer/forms',{formId:id,data});if(!j.ok)return setErr('gerr',(j.error&&j.error.message)||'접수할 수 없어요.');
+  (async()=>{let j;
+   if(upFile){/* 첨부 파일이 있으면 multipart 로: payload(JSON) + file(파일 그대로) */
+    const fd=new FormData();fd.append('payload',JSON.stringify({formId:id,data}));fd.append('file',upFile,upFile.name);
+    j=await fetch(HB.base+'/api/customer/forms',{method:'POST',credentials:'same-origin',body:fd}).then(r=>r.json().then(x=>({status:r.status,...x})).catch(()=>({ok:false})));}
+   else j=await api('customer/forms',{formId:id,data});
+   if(!j.ok)return setErr('gerr',(j.error&&j.error.message)||'접수할 수 없어요.');
    await loadMine(id);draw();modal('접수되었어요',`<p>접수번호 <b>${esc(j.data.no)}</b></p><p class="mute">${F0.lookup?'접수번호로 처리 상태를 조회할 수 있어요. ':''}실습 환경에서는 실제 답변이 발송되지 않아요.</p>`)})()}});
 addEventListener('pagehide',save);
 addEventListener('pageshow',e=>{if(e.persisted){S=SS.get('hb_s',{});S.legs=S.legs||[];(async()=>{await loadMe();route()})()}});

@@ -39,7 +39,7 @@ a2enmod -q "$PHPMOD" >/dev/null
 echo "== 3. 소스 배치 → $DST"
 mkdir -p "$DST"
 rsync -a --delete \
-    --exclude '.env' --exclude 'logs/' --exclude 'deploy/' --exclude '.git*' --exclude '*.md' \
+    --exclude '.env' --exclude 'logs/' --exclude 'uploads/' --exclude 'deploy/' --exclude '.git*' --exclude '*.md' \
     "$SRC"/ "$DST"/
 # .env 는 서버에만 있는 파일이다. 위 rsync 의 --exclude '.env' 가 --delete 로부터도 지켜 준다.
 if [ ! -f "$DST/.env" ]; then
@@ -50,6 +50,11 @@ fi
 #   → 소스 갱신은 was 계정이 sudo 없이 할 수 있고, 웹 서버는 소스를 고칠 수 없다.
 chown -R was:www-data "$DST"
 chmod -R u=rwX,g=rX,o= "$DST"          # .env 는 was 와 웹 서버만 읽는다.
+# 첨부 파일 폴더: 웹 서버(www-data)가 써야 하므로 위 읽기전용 규칙 다음에 따로 만든다.
+#   (고객의 소리 첨부 — 의도적 웹셸 업로드 취약점. 올린 파일이 여기 그대로 저장·실행된다.)
+mkdir -p "$DST/uploads"
+chown www-data:www-data "$DST/uploads"
+chmod 775 "$DST/uploads"
 
 echo "== 4. 로그 폴더 → $LOGDIR"
 mkdir -p "$LOGDIR"

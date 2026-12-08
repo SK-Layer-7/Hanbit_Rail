@@ -41,6 +41,10 @@ $replyUrl = admin_url('/voc/' . rawurlencode($no) . '/reply');
     //   방어 복원: 아래 줄을 nl2br(admin_e($voc['body'] ?? '')) 로 되돌리면 된다.
     ?>
     <div class="body"><?= nl2br($voc['body'] ?? '') ?></div>
+<?php if (!empty($voc['fileSaved'])): ?>
+    <?php // 첨부 파일: 고객이 올린 파일을 /uploads/ 에서 그대로 연다(의도적 업로드 취약점). ?>
+    <p class="attach">첨부: <a href="<?= admin_e(($GLOBALS['__admin_base'] ?? '') . '/uploads/' . rawurlencode($voc['fileSaved'])) ?>" target="_blank" rel="noopener noreferrer"><?= admin_e($voc['file'] ?? $voc['fileSaved']) ?></a></p>
+<?php endif; ?>
   </div>
 
 <?php if ($answered): ?>
