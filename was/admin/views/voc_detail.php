@@ -37,6 +37,8 @@ $replyUrl = admin_url('/voc/' . rawurlencode($no) . '/reply');
     //   고객이 고객의 소리 본문(POST /api/customer/forms 의 data.body)에 심은 스크립트를,
     //   직원(관리자)이 이 상세 화면을 열 때 admin_e 없이 그대로 출력한다 → 관리자 브라우저에서 실행.
     //   서버 렌더 페이지라 <script> 와 <img onerror=...> 둘 다 동작한다.
+    //   일반 사이트(SPA)에는 본문 1차 인코딩(hanbit_index.html 의 vocGuard)이 있지만,
+    //   프록시(Burp)·API 직접 호출로 우회되면 원문이 그대로 저장돼 여기서 실행된다.
     //   이 한 곳만 의도적으로 연다. 같은 파일의 제목·작성자·답변 등 나머지 출력은 전부 admin_e 로 막는다.
     //   방어 복원: 아래 줄을 nl2br(admin_e($voc['body'] ?? '')) 로 되돌리면 된다.
     ?>

@@ -9,7 +9,7 @@ web-waf는 `10.0.30.10:5000`으로 넘기므로 **포트 5000만 유지하면 WA
 ## 1. 미리보기 (운영에 영향 없음, 포트 5001)
 
 ```bash
-cd ~/hanbit_new          # php/ 폴더를 올려 둔 곳
+cd ~/hanbit_new          # was/ 폴더를 올려 둔 곳
 sudo bash deploy/install_was.sh 5001
 ```
 
@@ -38,7 +38,7 @@ sudo bash deploy/install_was.sh 5000             # 같은 스크립트를 포트
 
 - **Splunk**: `/var/log/hanbit/access.log`의 소유자가 `was` → `www-data`로 바뀐다(읽기는 모두 가능). 필드에 `page`, `target`, `legacy`가 추가됐다.
 - **세션 쿠키 이름**: Flask의 `session` → PHP의 `PHPSESSID`. 전환 순간 로그인은 풀린다.
-- **소스 갱신**: `php/`를 다시 서버에 올린 뒤 `sudo bash deploy/install_was.sh 5000`을 다시 실행하면 된다(`.env`와 로그는 유지).
-- **DB 구조 변경**(지금까지: `002_admin.sql`, `003_content_created_at.sql`): `db/migrations/`의 파일은 db-server에서 root로 한 번씩 적용한다(앱 계정은 테이블 변경 권한이 없다). 소스보다 먼저 적용한다.
+- **소스 갱신**: `was/`를 다시 서버에 올린 뒤 `sudo bash deploy/install_was.sh 5000`을 다시 실행하면 된다(`.env`와 로그는 유지).
+- **DB 구조 변경**은 소스 배포 전에 db-server에서 진행한다. 저장소 루트의 [`db/migrations/`](../../db/migrations/)에서 필요한 변경 SQL을 번호 순으로 골라 root로 한 번씩 적용한다.
 - **배포 후 기능 점검**: `php deploy/flow_check.php` — 로그인·조회·예매·반환·비회원 조회를 한 번에 돌린다. DB에 점검용 예약 3건과 접수 1건이 남으니 필요할 때만 실행한다.
 - **로그인은 DB 연결 확인에 쓰지 않는다**: DB가 끊겨도 "아이디 또는 비밀번호를 확인해 주세요"로 나온다(로그인 질의가 오류를 숨김). 연결 여부는 위 `check_db()`로 본다.
