@@ -61,7 +61,7 @@ static/admin.css   관리자 전용 스타일
 
 - [x] 각 페이지의 `TODO` 채우기
 - [x] **공지·FAQ·유실물·여행상품을 일반 사이트에 반영**: `api/content.php`가 DB를 읽어 내려주고, SPA가 해당 화면을 열 때 그 API를 부릅니다.
-- [x] DB 변경 적용: [`../db/migrations/002_admin.sql`](../db/migrations/002_admin.sql) (이용 정지 상태, 작업 기록 테이블 `hb_admin_audit`). 새 DB는 `schema.sql`에 포함
+- [x] DB 변경 적용: [`../../db/migrations/002_admin.sql`](../../db/migrations/002_admin.sql) (이용 정지 상태, 작업 기록 테이블 `hb_admin_audit`). 새 DB는 `schema.sql`에 포함
 - [x] 공지의 `author_id`(처음 등록한 직원) / `updated_at`(마지막 수정 시각) 기록, 목록·수정 화면에 표시
 - [x] 작업 기록(`hb_admin_audit`)을 보는 화면: `/admin/audit` (읽기 전용)
 - [x] SPA의 직원 화면 제거: `hanbit_index.html`의 `staff-voc` 화면·`isStaff` 메뉴, `api/staff.php`, `/mypage/staff-voc` 주소

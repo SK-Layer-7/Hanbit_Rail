@@ -80,9 +80,10 @@ hb_route('POST', '/auth/login', function (): void {
     $d = body();
     $uid = $d['id'] ?? '';
     $upw = $d['pw'] ?? '';
-    if (!is_string($uid) || !is_string($upw)) {
-        $uid = '';
-        $upw = '';
+    if (!is_string($uid) || trim($uid) === '' || !is_string($upw) || $upw === '') {
+        hb_access_note(['login' => 'invalid']);
+        fail('INVALID_INPUT', '아이디와 비밀번호를 입력해 주세요.');
+        return;
     }
 
     // [의도적 취약점] 1단계: uid 를 바인딩 없이 SQL 에 직접 결합 → 조건 참/거짓이
@@ -92,6 +93,7 @@ hb_route('POST', '/auth/login', function (): void {
     //   → 주석으로 비번 조건을 지우는 우회는 안 되고, UNION 으로 끼워도 실제 비번 필요.
     // 세미콜론은 거부(여러 문장 차단). 조건 주입에는 불필요.
     $member = null;
+    $outcome = 'fail';
     if (strpos($uid, ';') === false) {
         $vulnerableSql =
             "SELECT member_id FROM hb_members "
@@ -109,8 +111,8 @@ hb_route('POST', '/auth/login', function (): void {
                 }
             }
         } catch (Throwable $e) {
-            // 블라인드 유지: DB 오류·조회 데이터 절대 노출 금지. 실패와 동일 응답.
-            $member = null;
+            // 조회 오류를 로그인 실패 횟수에서 구분한다.
+            $outcome = 'error';
         }
     }
 
@@ -125,13 +127,9 @@ hb_route('POST', '/auth/login', function (): void {
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         return;
     }
-    // 실패: 성공과 상태코드(200) 동일, 사유 구분 없는 동일 메시지(블라인드 성질 유지).
-    hb_access_note(['login' => 'fail']);
-    http_response_code(200);
-    echo json_encode(['ok' => false, 'error' => [
-        'code' => 'INVALID_CREDENTIALS',
-        'message' => '아이디 또는 비밀번호를 확인해 주세요.']],
-        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    hb_access_note(['login' => $outcome]);
+    header('WWW-Authenticate: Session realm="Hanbit"');
+    fail('INVALID_CREDENTIALS', '아이디 또는 비밀번호를 확인해 주세요.', null, 401);
 });
 
 // -------------------------------------------------------------------
