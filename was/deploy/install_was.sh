@@ -3,7 +3,7 @@
 # install_was.sh — was-server(10.0.30.10)에 Apache + PHP 를 올리고 한빛철도 PHP 판을 배치한다.
 #
 #   사용:  sudo bash deploy/install_was.sh [포트]        (기본 5001 = 미리보기)
-#   전제:  Debian/Ubuntu 계열(apt). 이 스크립트가 있는 php/ 폴더를 통째로 서버에 올려 둔 상태.
+#   전제:  Debian/Ubuntu 계열(apt). 이 스크립트가 있는 was/ 폴더를 통째로 서버에 올려 둔 상태.
 #   DB 는 건드리지 않는다. 접속정보는 /var/www/hanbit/.env 에 둔다(git 에 올리지 않는 파일).
 #   여러 번 실행해도 된다(이미 있는 .env 와 로그는 덮어쓰지도 지우지도 않는다).
 #
@@ -12,7 +12,7 @@
 set -euo pipefail
 
 PORT="${1:-5001}"
-SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"    # php/ 폴더
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"    # was/ 폴더
 DST=/var/www/hanbit
 LOGDIR=/var/log/hanbit
 

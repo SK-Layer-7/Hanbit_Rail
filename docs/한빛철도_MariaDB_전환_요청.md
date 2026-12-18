@@ -43,7 +43,7 @@ PostgreSQL의 기존 데이터는 **옮기지 않습니다**(백업도 필요 �
 
 ### 3-3. DB와 계정 — 완료
 
-생성 스크립트는 `php/db/00_setup.sample.sql`입니다. 이 파일을 `00_setup.sql`로 복사해
+생성 스크립트는 `was/db/00_setup.sample.sql`입니다. 이 파일을 `00_setup.sql`로 복사해
 `CHANGE_ME`를 실제 비밀번호로 바꾼 뒤 root로 실행합니다. 실제 비밀번호가 담긴
 `00_setup.sql`은 `.gitignore`로 커밋에서 제외됩니다.
 
@@ -63,12 +63,12 @@ PostgreSQL의 기존 데이터는 **옮기지 않습니다**(백업도 필요 �
 
 ### 3-4. 테이블과 기초 데이터 — 완료
 
-적용 순서는 `00_setup.sql → schema.sql → seed.sql` 이며, 세 파일 모두 `php/db/`에 있습니다.
+적용 순서는 `00_setup.sql → schema.sql → seed.sql` 이며, 세 파일 모두 `was/db/`에 있습니다.
 
 ```bash
-mysql -u root -p < php/db/00_setup.sql                                   # DB·계정
-mysql -u root --default-character-set=utf8mb4 hanbit < php/db/schema.sql # 테이블 17개 (DDL)
-mysql -u root --default-character-set=utf8mb4 hanbit < php/db/seed.sql   # 기초 데이터
+mysql -u root -p < was/db/00_setup.sql                                   # DB·계정
+mysql -u root --default-character-set=utf8mb4 hanbit < was/db/schema.sql # 테이블 17개 (DDL)
+mysql -u root --default-character-set=utf8mb4 hanbit < was/db/seed.sql   # 기초 데이터
 ```
 
 - `schema.sql`은 맨 앞에서 `hb_` 테이블 17개를 전부 지우고 다시 만듭니다(DDL만, 데이터 없음).
@@ -79,11 +79,6 @@ mysql -u root --default-character-set=utf8mb4 hanbit < php/db/seed.sql   # 기�
 > 요청 당시에는 스키마+데이터가 한 파일(`hb_schema_mysql.sql`)이고 유실물 40건이 PostgreSQL용
 > 별도 시드로 빠져 있었으나, 지금은 위처럼 **DDL(`schema.sql`)과 데이터(`seed.sql`)가 분리**되고
 > **유실물 40건도 `seed.sql`에 통합**되었습니다. 별도 유실물 시드 적용 단계는 필요 없습니다.
-
-### 3-5. 적용하지 말 것
-
-- 저장소 루트의 `db/`(`db/schema.sql`, `db/seed/…`, `db/migrations/…`)는 **PostgreSQL 판 잔여물**입니다.
-  MariaDB에는 적용하지 않습니다(혼동 방지용으로만 남겨 둠).
 
 ## 4. 확인 (db-server에서) — 통과
 
@@ -144,18 +139,18 @@ cd /var/www/hanbit && php -r 'require "db.php"; var_dump(check_db());'
 
 - **시간대**: 앱이 접속할 때마다 `SET time_zone='+09:00'`을 실행합니다. 서버 시간대 설정은 바꾸지 않아도 됩니다.
 - **직원 계정 추가**: `UPDATE hb_members SET role='STAFF' WHERE member_id='아이디';`
-- **스키마를 바꿀 때**: `php/db/migrations/`에 번호를 붙인 파일로 남기고, PHP 코드가 컬럼 이름을 직접 쓰므로 was-server 담당과 맞춥니다.
+- **스키마를 바꿀 때**: `was/db/migrations/`에 번호를 붙인 파일로 남기고, PHP 코드가 컬럼 이름을 직접 쓰므로 was-server 담당과 맞춥니다.
 - **정리 과제(급하지 않음)**: `hb_form_submissions`의 `form_id` 제약에 화면에서 이미 없앤 `group`, `season`이 남아 있습니다.
 
 ## 9. 관련 파일
 
 | 파일 | 내용 |
 | --- | --- |
-| `php/db/00_setup.sample.sql` | DB·계정 생성 샘플 (`00_setup.sql`로 복사 후 비밀번호 입력) |
-| `php/db/schema.sql` | MariaDB 스키마 (테이블 17개, DDL) |
-| `php/db/seed.sql` | 기초 데이터 (유실물 40건 포함) |
-| `php/db/migrations/002_admin.sql` | 관리자 페이지용 변경(이용 정지 상태, 작업 기록 테이블). 운영 DB에 한 번 적용, 새 DB는 `schema.sql`에 포함 |
-| `php/db.php` | 앱의 DB 연결 방식, `check_db()` |
-| `php/.env.sample` | 접속 설정 샘플. `.env`로 복사해 채움(실제 `.env`는 git 제외) |
-| `php/config.php` | `.env`를 읽어 `HB_DB_*` 등으로 넘기는 설정 로더 |
+| `was/db/00_setup.sample.sql` | DB·계정 생성 샘플 (`00_setup.sql`로 복사 후 비밀번호 입력) |
+| `was/db/schema.sql` | MariaDB 스키마 (테이블 17개, DDL) |
+| `was/db/seed.sql` | 기초 데이터 (유실물 40건 포함) |
+| `was/db/migrations/002_admin.sql` | 관리자 페이지용 변경(이용 정지 상태, 작업 기록 테이블). 운영 DB에 한 번 적용, 새 DB는 `schema.sql`에 포함 |
+| `was/db.php` | 앱의 DB 연결 방식, `check_db()` |
+| `was/.env.sample` | 접속 설정 샘플. `.env`로 복사해 채움(실제 `.env`는 git 제외) |
+| `was/config.php` | `.env`를 읽어 `HB_DB_*` 등으로 넘기는 설정 로더 |
 | `db/` (저장소 루트) | PostgreSQL 판 잔여물 — MariaDB에는 적용 안 함 |
