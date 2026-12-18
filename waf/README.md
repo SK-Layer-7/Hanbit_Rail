@@ -1,6 +1,21 @@
 # waf/ — WAF (Apache + ModSecurity)
 
-web-waf(`10.0.10.10`)의 WAF 설정을 담는 자리입니다. **담당자가 채워 주세요.**
+## WEB과 WAS의 요청 ID 연결
+
+1. WEB에서 `unique_id`, `headers` 모듈을 활성화하고 `hanbit-request-id.conf`를
+   `/etc/apache2/hanbit-request-id.conf`에 설치합니다. 한빛철도 WAS로 전달하는 각
+   `<VirtualHost>` 안에 `Include /etc/apache2/hanbit-request-id.conf`를 추가합니다.
+2. `sudo apache2ctl configtest` 성공 후 `sudo systemctl reload apache2`로 적용합니다.
+   WEB은 외부에서 받은 `X-Request-ID`를 제거하고 Apache의 `UNIQUE_ID`를 전달합니다.
+3. WEB 설정을 적용한 뒤 WAS의 한빛철도 가상 호스트에
+   `SetEnv HB_REQUEST_ID_PROXY_IP 10.0.10.10`을 적용합니다. WAS에서도 설정을 검사하고
+   Apache를 다시 로드합니다. 이 주소는 WAS가 직접 연결을 받는 WEB의 IP입니다.
+4. WEB을 통해 요청을 보내고 ModSecurity 감사 로그의 트랜잭션 ID와 WAS
+   `/var/log/hanbit/access.log`의 `request_id`가 일치하는지 확인합니다.
+   `request_id_source=web`인 경우에만 WEB과 연결합니다. 신뢰할 수 있는 ID가 없으면
+   WAS가 `was:`로 시작하는 ID를 만들고 `request_id_source=was`로 기록합니다.
+
+## 추가 설정 자료
 
 담아야 할 것(예시):
 - Apache vhost / 리버스 프록시 설정 (was-server로 전달)

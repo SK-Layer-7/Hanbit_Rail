@@ -92,9 +92,16 @@ function hb_access_write(int $status): void {
 
         $uri = $_SERVER['REQUEST_URI'] ?? '';
         $path = rtrim((string) (parse_url($uri, PHP_URL_PATH) ?? $uri), '?');
+        // X-Forwarded-For 대신 WAS에 직접 연결한 WEB의 주소를 확인한다.
+        $proxy = hb_env('REQUEST_ID_PROXY_IP');
+        $incoming = $_SERVER['HTTP_X_REQUEST_ID'] ?? '';
+        $fromWeb = $proxy !== null && $proxy === ($_SERVER['REMOTE_ADDR'] ?? '')
+            && preg_match('/\A[A-Za-z0-9@._~-]{1,124}\z/', $incoming) === 1;
 
         $rec = [
             'ts'     => $ts,
+            'request_id' => $fromWeb ? $incoming : 'was:' . bin2hex(random_bytes(16)),
+            'request_id_source' => $fromWeb ? 'web' : 'was',
             'ip'     => hb_client_ip(),                          // ProxyFix 대응(실제 클라이언트)
             'method' => $_SERVER['REQUEST_METHOD'] ?? '',
             'path'   => $path,
@@ -107,7 +114,13 @@ function hb_access_write(int $status): void {
         // 본문: JSON 이면 파싱 후 마스킹, 아니면 원문 1KB(body_raw).
         $ctype = $_SERVER['CONTENT_TYPE'] ?? '';
         $raw = hb_raw_body();
-        if (stripos($ctype, 'application/json') !== false) {
+        if (($GLOBALS['__hb_log_extra']['api'] ?? '') === 'auth/login') {
+            // 깨진 JSON이나 다른 형식으로 전송된 로그인 본문도 평문으로 남기지 않는다.
+            $input = json_decode($raw, true);
+            if (is_string($input['id'] ?? null)) {
+                $rec['body'] = ['id' => $input['id'], 'pw' => '***'];
+            }
+        } elseif (stripos($ctype, 'application/json') !== false) {
             $j = json_decode($raw, true);
             if (is_array($j)) {
                 $rec['body'] = hb_mask_body($j);
