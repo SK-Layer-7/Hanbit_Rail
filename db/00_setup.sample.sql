@@ -2,7 +2,7 @@
 -- 00_setup.sample.sql — DB + 앱 계정 생성 (실습망 서버 기준)
 --   이 파일을 00_setup.sql 로 복사하고 'CHANGE_ME' 를 실제 비밀번호로 바꾼 뒤,
 --   DB 서버(10.0.20.10)의 관리자(root)로 실행하세요.
---     cp 00_setup.sample.sql 00_setup.sql     (그리고 CHANGE_ME 수정)
+--     cp db/00_setup.sample.sql db/00_setup.sql     (그리고 CHANGE_ME 수정)
 --     mysql -u root -p < db/00_setup.sql
 --   실제 비밀번호가 담긴 00_setup.sql 은 .gitignore 로 커밋에서 제외됩니다.
 --

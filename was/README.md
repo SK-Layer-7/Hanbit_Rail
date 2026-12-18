@@ -34,7 +34,7 @@ php -m | findstr /I "pdo_mysql mbstring"
 - 실습 서버(was-server) 배치는 [`deploy/README.md`](deploy/README.md) 를 따르세요.
 
 ### (2) DB 계정·스키마 구축
-MariaDB/MySQL의 관리자(root)로 **순서대로** 실행합니다.
+DB 서버에서 저장소 루트의 [`db/`](../db/) 폴더를 준비하고 그 상위 디렉터리에서 아래 명령을 순서대로 실행합니다. 새 DB에만 적용하세요. 기존 DB는 [변경 SQL](../db/migrations/)을 사용합니다.
 
 ```
 # 1) DB + 앱 계정 생성 (앱 계정은 CRUD 전용, 비밀번호를 먼저 정한다)
@@ -60,6 +60,7 @@ mysql -u root -N -e "SELECT COUNT(*) FROM hanbit.hb_stations;"
 ```
 
 ### (3) 앱 접속정보 설정 (.env)
+WAS 서버에서 `.env.sample`이 있는 애플리케이션 디렉터리로 이동합니다.
 ```
 cp .env.sample .env
 #   → .env 의 HB_DB_PASSWORD 를 (2)에서 정한 비밀번호와 동일하게 입력
@@ -108,8 +109,9 @@ was/
 │  ├─ http.php          공통 헬퍼 + 라우터
 │  └─ domain.php        예약 도메인 헬퍼(validate_legs/booked_set/refund 등)
 ├─ api/                 엔드포인트(auth/search/pay/guest/reservations/cart/forms/mileage/content)
-├─ admin/               관리자 페이지(/admin/…). 직원(STAFF) 전용, 서버가 HTML 을 그린다 → admin/README.md
-└─ db/
+└─ admin/               관리자 페이지(/admin/…). 직원(STAFF) 전용, 서버가 HTML 을 그린다 → admin/README.md
+
+db/  (저장소 루트)
    ├─ 00_setup.sample.sql   DB·계정(CRUD 전용) 생성 샘플 → 00_setup.sql 로 복사해 사용
    ├─ schema.sql            테이블 정의 17개 (MariaDB). 운영 중인 DB 에 다시 실행하면 전부 지워진다
    ├─ seed.sql              기초 데이터(시드)

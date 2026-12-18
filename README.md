@@ -19,8 +19,9 @@ Hanbit_Rail/
 │  ├─ api/                  JSON API (/api/<분류>/…)
 │  ├─ admin/                관리자 페이지 (/admin/…, 서버가 그리는 화면)
 │  ├─ lib/                  공통 코드, 화면 주소 표(pages.php)
-│  ├─ db/                   MariaDB 스키마·기초 데이터·변경 SQL
+│  ├─ db.php                MariaDB 연결 및 쿼리 처리
 │  └─ deploy/               was-server 설치 스크립트, Apache 설정, 기능 점검 스크립트
+├─ db/         MariaDB 스키마·기초 데이터·변경 SQL
 ├─ docs/       인계·세션 문서, 로그 예시, 명세서 원본(docx)
 ├─ waf/        ModSecurity(Apache) 설정·룰   ← 담당자 작성 예정
 ├─ ids/        Snort/Suricata·Security Onion ← 담당자 작성 예정
@@ -85,7 +86,7 @@ php deploy/flow_check.php http://127.0.0.1:5000        # 기능 점검(점검용
 ```
 
 DB 접속정보는 `/var/www/hanbit/.env`에만 있고 저장소에는 올리지 않습니다.
-DB를 새로 만들 때는 `was/db/`의 `00_setup.sql → schema.sql → seed.sql` 순서로 적용합니다.
+DB를 새로 만들 때는 `db/`의 `00_setup.sql → schema.sql → seed.sql` 순서로 적용합니다.
 **운영 중인 DB에 `schema.sql`을 다시 실행하면 모든 테이블이 지워집니다.**
 
 ---
@@ -102,7 +103,7 @@ DB를 새로 만들 때는 `was/db/`의 `00_setup.sql → schema.sql → seed.sq
   | 저장형 XSS | 관리자 문의 상세 `/admin/voc/{접수번호}` (SPA에 본문 1차 인코딩만 있고, 프록시·API 직접 호출로 우회 시 그대로 실행) |
   | 파일 업로드(웹셸) | 고객의 소리 첨부 `POST /api/customer/forms` → `/uploads/<파일명>` (확장자 검사 없이 저장·실행) |
   공격 시나리오·페이로드 문서는 이 저장소에 올리지 않습니다(`.gitignore`로 제외).
-- **비밀번호·DB 접속정보 등 실제 비밀값은 커밋 금지.** `.env`와 `was/db/00_setup.sql`은 `.gitignore` 처리됨.
+- **비밀번호·DB 접속정보 등 실제 비밀값은 커밋 금지.** `.env`와 `db/00_setup.sql`은 `.gitignore` 처리됨.
 - 화면에 노출되는 체험 계정(`hanbit`)만 예외적으로 문서에 적혀 있습니다.
 
 ---

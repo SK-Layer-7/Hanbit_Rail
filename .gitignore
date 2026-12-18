@@ -6,6 +6,13 @@
 # 의도적 취약점 정리 문서(공격 노트)
 VULN.md
 
+# MariaDB 계정 설정 및 덤프
+/db/00_setup.sql
+/db/**/.env
+/db/**/*.sql.gz
+/db/**/*.dump
+/db/**/dump.sql
+
 # 직원·관리자 계정 정보
 staff_account.txt
 
