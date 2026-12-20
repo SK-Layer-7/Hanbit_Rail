@@ -4,6 +4,10 @@
 # =====================================================================
 RewriteEngine On
 
+# mod_remoteip가 REMOTE_ADDR를 바꿔도 실제 연결 상대를 검증할 수 있게 한다.
+# index.php로 내부 재작성된 경우에도 매번 서버의 연결 정보에서 다시 설정한다.
+RewriteRule ^ - [E=HB_CONN_PEER:%{CONN_REMOTE_ADDR}]
+
 # 이미 index.php 면 그대로 통과(무한루프 방지)
 RewriteRule ^index\.php$ - [L]
 
