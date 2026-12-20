@@ -22,17 +22,29 @@ function hb_raw_body(): string {
     return $raw;
 }
 
-/** 실제 클라이언트 IP. web-waf(Apache) 한 홉 앞 → X-Forwarded-For 마지막 값을 신뢰. */
+/** .htaccess가 연결에서 설정한 주소만 신뢰한다. 헤더나 클라이언트 주소는 사용하지 않는다. */
+function hb_from_web(): bool {
+    $proxy = hb_env('REQUEST_ID_PROXY_IP');
+    return $proxy !== null && $proxy !== '' && $proxy === ($_SERVER['HB_CONN_PEER'] ?? null);
+}
+
+function hb_web_request_id(): ?string {
+    $id = $_SERVER['HTTP_X_REQUEST_ID'] ?? '';
+    return hb_from_web() && is_string($id) && preg_match('/\A[A-Za-z0-9@._~-]{1,124}\z/', $id)
+        ? $id : null;
+}
+
+/** mod_remoteip가 처리한 주소를 우선하고 기존 단일 프록시 설정도 지원한다. */
 function hb_client_ip(): ?string {
-    $xff = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
-    if ($xff !== '') {
-        $parts = array_map('trim', explode(',', $xff));
-        $last = end($parts);
-        if ($last !== false && $last !== '') {
+    $client = $_SERVER['REMOTE_ADDR'] ?? null;
+    if (hb_from_web() && $client === $_SERVER['HB_CONN_PEER']) {
+        $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
+        $last = trim(end($parts));
+        if (filter_var($last, FILTER_VALIDATE_IP) !== false) {
             return $last;
         }
     }
-    return $_SERVER['REMOTE_ADDR'] ?? null;
+    return $client;
 }
 
 /** 비밀번호성 키를 재귀적으로 ***  로 가린다. */
@@ -92,17 +104,13 @@ function hb_access_write(int $status): void {
 
         $uri = $_SERVER['REQUEST_URI'] ?? '';
         $path = rtrim((string) (parse_url($uri, PHP_URL_PATH) ?? $uri), '?');
-        // X-Forwarded-For 대신 WAS에 직접 연결한 WEB의 주소를 확인한다.
-        $proxy = hb_env('REQUEST_ID_PROXY_IP');
-        $incoming = $_SERVER['HTTP_X_REQUEST_ID'] ?? '';
-        $fromWeb = $proxy !== null && $proxy === ($_SERVER['REMOTE_ADDR'] ?? '')
-            && preg_match('/\A[A-Za-z0-9@._~-]{1,124}\z/', $incoming) === 1;
+        $webId = hb_web_request_id();
 
         $rec = [
             'ts'     => $ts,
-            'request_id' => $fromWeb ? $incoming : 'was:' . bin2hex(random_bytes(16)),
-            'request_id_source' => $fromWeb ? 'web' : 'was',
-            'ip'     => hb_client_ip(),                          // ProxyFix 대응(실제 클라이언트)
+            'request_id' => $webId ?? 'was:' . bin2hex(random_bytes(16)),
+            'request_id_source' => $webId !== null ? 'web' : 'was',
+            'ip'     => hb_client_ip(),
             'method' => $_SERVER['REQUEST_METHOD'] ?? '',
             'path'   => $path,
             'status' => $status,
