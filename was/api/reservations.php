@@ -51,8 +51,7 @@ hb_route('GET', '/ticket/reservations', function (): void {
                 . "ORDER BY created_at DESC", [$mid], true);
         }
     }
-    $out = array_map(static fn($r) => load_res((string) $r['reservation_id']), $rows);
-    ok(['view' => $view, 'reservations' => $out]);
+    ok(['view' => $view, 'reservations' => hydrate_reservations($rows)]);
 });
 
 // -------------------------------------------------------------------
@@ -69,7 +68,7 @@ hb_route('GET', '/ticket/reservations/{rid}', function (array $p): void {
         fail('FORBIDDEN', '조회 권한이 없어요.', null, 403);
         return;
     }
-    $data = load_res($rid);
+    $data = hydrate_reservations([$r])[0];
     if ($r['status'] === '결제대기' && $r['deadline_at']) {
         $deadline = new DateTimeImmutable((string) $r['deadline_at'], new DateTimeZone('Asia/Seoul'));
         $left = $deadline->getTimestamp() - (new DateTimeImmutable('now'))->getTimestamp();

@@ -114,5 +114,5 @@ hb_route('POST', '/guest/ticket', function (): void {
     $rids = array_map(static fn($r) => $r['reservation_id'], $results);
     $cur = $_SESSION['guest_rids'] ?? [];
     $_SESSION['guest_rids'] = array_values(array_unique(array_merge($cur, $rids)));
-    ok(['reservations' => array_map(static fn($rid) => load_res((string) $rid), $rids)]);
+    ok(['reservations' => hydrate_reservations($results)]);
 });

@@ -198,18 +198,39 @@ function res_to_dict(array $r, array $legs, array $seats): array {
     ];
 }
 
+/** 조회 권한을 확인한 예약 행에 구간·좌석을 붙인다. 원래 목록의 순서를 유지한다. */
+function hydrate_reservations(array $rows): array {
+    $out = [];
+    // 긴 이용 내역도 바인딩 개수와 중간 결과 크기를 제한한다. 빈 목록은 쿼리 없이 반환한다.
+    foreach (array_chunk($rows, 1000) as $batch) {
+        $ids = array_column($batch, 'reservation_id');
+        $ph = implode(',', array_fill(0, count($ids), '?'));
+        $legs = [];
+        $seats = [];
+        foreach (execute_query(
+            "SELECT * FROM hb_reservation_legs WHERE reservation_id IN ($ph)", $ids, true
+        ) as $leg) {
+            $legs[$leg['reservation_id']][] = $leg;
+        }
+        foreach (execute_query(
+            'SELECT l.reservation_id, l.leg_no, s.car_no, s.seat_no FROM hb_reservation_seats s '
+            . 'JOIN hb_reservation_legs l ON l.leg_id=s.leg_id '
+            . "WHERE l.reservation_id IN ($ph) ORDER BY s.seat_id", $ids, true
+        ) as $seat) {
+            $seats[$seat['reservation_id']][] = $seat;
+        }
+        foreach ($batch as $r) {
+            $id = $r['reservation_id'];
+            $out[] = res_to_dict($r, $legs[$id] ?? [], $seats[$id] ?? []);
+        }
+    }
+    return $out;
+}
+
 /** 예약번호로 예약 1건 전체(구간·좌석 포함) 로드 (app.py load_res). 없으면 null. */
 function load_res(string $rid): ?array {
     $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=?', [$rid], true, true);
-    if (!$r) {
-        return null;
-    }
-    $legs = execute_query('SELECT * FROM hb_reservation_legs WHERE reservation_id=?', [$rid], true);
-    $seats = execute_query(
-        'SELECT l.leg_no, s.car_no, s.seat_no FROM hb_reservation_seats s '
-        . 'JOIN hb_reservation_legs l ON l.leg_id=s.leg_id '
-        . 'WHERE l.reservation_id=? ORDER BY s.seat_id', [$rid], true);
-    return res_to_dict($r, $legs, $seats);
+    return $r ? hydrate_reservations([$r])[0] : null;
 }
 
 /** 예약 소유자 여부: 회원 본인 또는 세션에서 확인된 비회원 예약 (app.py owns). */
