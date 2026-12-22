@@ -1,9 +1,10 @@
-"""Package the remote main WAS tree and stage it over an existing SSH route."""
+"""Package a WAS release from origin and stage it over an existing SSH route."""
 
 import argparse
 import hashlib
 import io
 from pathlib import Path
+import re
 import subprocess
 import tarfile
 
@@ -13,6 +14,39 @@ ROOT = DEPLOY.parents[1]
 
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def resolve_revision(branch, commit):
+    if commit is not None and not re.fullmatch(r"[0-9a-fA-F]{7,40}", commit):
+        raise ValueError("--commit requires a 7-40 digit hexadecimal commit ID")
+
+    # Pin the advertised tips without changing the checkout, tracking refs or FETCH_HEAD.
+    heads = {}
+    for line in git("ls-remote", "--heads", "origin").decode().splitlines():
+        sha, ref = line.split("\t", 1)
+        heads[ref] = sha
+    fetch = ("fetch", "--no-tags", "--no-write-fetch-head", "--no-recurse-submodules", "origin")
+    if commit is None:
+        revision = heads.get(f"refs/heads/{branch}")
+        if not revision:
+            raise ValueError(f"Unknown branch on origin: {branch!r}")
+        git(*fetch, revision)
+        return revision
+
+    if not heads:
+        raise ValueError("No branches on origin")
+    tips = sorted(set(heads.values()))
+    git(*fetch, *tips)
+    matches = git("rev-parse", "--disambiguate=" + commit.lower()).decode().splitlines()
+    if len(matches) != 1:
+        raise ValueError(f"Unknown or ambiguous commit ID: {commit}")
+    revision = matches[0]
+    if git("cat-file", "-t", revision).strip() != b"commit":
+        raise ValueError(f"Not a commit: {commit}")
+    # A commit reachable from origin leaves no history after excluding all remote tips.
+    if git("rev-list", "-1", revision, "--not", *tips):
+        raise ValueError(f"Commit is not on any origin branch: {commit}")
+    return revision
 
 
 def package(revision):
@@ -72,17 +106,32 @@ echo "bash $dest/deploy.sh"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("host", help="SSH alias for was@10.0.30.10")
+    parser.add_argument("host", nargs="?", help="SSH alias for was@10.0.30.10")
     parser.add_argument("--config", help="SSH config file including the bastion")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--branch", default="main", help="Branch on origin (default: main)")
+    source.add_argument("--commit", help="Full or unique short commit ID on origin (7-40 hex digits)")
+    parser.add_argument("--dry-run", action="store_true", help="Build the package without connecting to the WAS")
     args = parser.parse_args()
-    git("fetch", "origin", "refs/heads/main:refs/remotes/origin/main")
-    revision = git("rev-parse", "origin/main").decode().strip()
+    if not args.host and not args.dry_run:
+        parser.error("host is required unless --dry-run is used")
+    try:
+        revision = resolve_revision(args.branch, args.commit)
+        bundle = package(revision)
+    except (ValueError, subprocess.CalledProcessError) as error:
+        parser.error(str(error))
+
+    target = args.commit or f"origin/{args.branch}"
+    print(f"{target} -> {revision} ({len(bundle)} bytes)", flush=True)
+    if args.dry_run:
+        return
+
     ssh = ["ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes"]
     if args.config:
         ssh.extend(["-F", args.config])
     subprocess.run(
         [*ssh, "--", args.host, "short=" + revision[:8] + "\n" + STAGE],
-        input=package(revision), check=True,
+        input=bundle, check=True,
     )
 
 
