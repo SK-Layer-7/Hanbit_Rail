@@ -76,14 +76,7 @@ Kali(공격) → pfSense(방화벽+Snort IPS) → web-waf(Apache+ModSecurity+CRS
 
 ## 실행과 배포
 
-was-server에 올리는 방법은 [`was/deploy/README.md`](was/deploy/README.md)에 있습니다. 요약하면:
-
-```bash
-# was-server 에서, was/ 폴더를 올려 둔 곳에서
-sudo bash deploy/install_was.sh 5000
-php deploy/flow_check.php http://127.0.0.1:5000        # 기능 점검(점검용 예약·접수가 DB에 남음)
-(cd /var/www/hanbit && php -r 'require "db.php"; var_dump(check_db());')   # bool(true) 면 DB 연결 성공
-```
+운영 WAS는 [릴리스 준비 및 배포 절차](was/deploy/README.md)에 따라 갱신합니다. 기본 대상은 최신 `origin/main`입니다. PC에서 `--branch` 또는 `--commit`으로 배포할 버전을 선택하고, WAS에서 해당 커밋의 `deploy.sh`를 실행합니다. `--dry-run`으로 전송 전에 대상을 확인할 수 있습니다.
 
 DB 접속정보는 `/var/www/hanbit/.env`에만 있고 저장소에는 올리지 않습니다.
 DB를 새로 만들 때는 `db/`의 `00_setup.sql → schema.sql → seed.sql` 순서로 적용합니다.
