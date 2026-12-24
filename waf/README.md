@@ -36,18 +36,27 @@ python3 -B waf/compact_audit.py /var/log/apache2/modsec_audit.log.1 /var/log/apa
 복사본에도 민감한 원문이 있어 학습용으로 직접 쓰지 마세요.
 기존 전달 경로와 함께 색인하면 이중 수집됩니다.
 
-## 추가 설정 자료
+## 서버 설정 파일
 
-담아야 할 것(예시):
-- Apache vhost / 리버스 프록시 설정 (was-server로 전달)
-- ModSecurity 설정 (`modsecurity.conf`, `crs-setup.conf`)
-- OWASP CRS 3.3.5 버전 정보 / 수정분
-- 팀 커스텀 룰 `RAIL*.conf` (현재 detect-only)
+WAF 서버(`10.0.10.10`, Apache 2.4.58 + ModSecurity 2.9.7 + OWASP CRS 3.3.5)에서 쓰는
+파일을 그대로 옮겨 둔 것입니다. 2026-12-24 기준으로 서버와 내용이 같습니다.
 
-추출 예시:
-```bash
-# web-waf에서
-sudo tar czf /tmp/waf-conf.tgz /etc/apache2/sites-available \
-  /etc/modsecurity /usr/share/modsecurity-crs
-```
-> 실제 비밀값(인증서 키 등)은 제외하고 올려 주세요.
+| 저장소 | 서버 경로 | 내용 |
+| --- | --- | --- |
+| `hanbit.conf` | `/etc/apache2/sites-available/hanbit.conf` | 사이트 설정. 요청을 WAS로 넘기고 로그 파일을 정합니다 |
+| `hanbit-request-id.conf` | `/etc/apache2/hanbit-request-id.conf` | 요청 ID 헤더 (위의 "WEB과 WAS의 요청 ID 연결") |
+| `modsecurity.conf` | `/etc/modsecurity/modsecurity.conf` | ModSecurity 기본 설정. 탐지만 하고(`SecRuleEngine DetectionOnly`) 감사 로그의 범위와 형식을 정합니다 |
+| `rail/RAIL-*.conf` | `/etc/modsecurity/rail/` | 팀 룰. CRS 뒤에 파일 이름순으로 읽힙니다 |
+| `modsec-mask.pl` | `/usr/local/bin/modsec-mask.pl` | 감사 로그를 파일에 쓰기 전에 비밀번호 값을 가립니다. 실행 권한(755)이 필요합니다 |
+
+- 자동으로 배포되지 않습니다. 서버에서 고쳤으면 같은 내용을 여기에도 올립니다.
+  여기서 고쳤으면 서버에 복사한 뒤 `sudo apache2ctl configtest`가 성공하면
+  `sudo systemctl reload apache2`로 적용합니다.
+- CRS는 패키지(3.3.5) 그대로이고 `crs-setup.conf`도 고치지 않아서 올리지 않았습니다.
+  끈 CRS 룰은 `rail/RAIL-crs-remove-1218.conf`에 있습니다.
+- 감사 로그(`/var/log/apache2/modsec_audit.log`)는 정상 요청도 남깁니다.
+  `/static/` 요청은 룰에 걸리거나 오류(404 제외)로 끝난 경우에만 남기고,
+  응답 본문은 JSON일 때와 일부 룰에 걸렸을 때만 남깁니다(`rail/RAIL-zz-audit-scope.conf`).
+- `*.conf`와 `*.pl`은 줄바꿈을 LF로 고정했습니다(`.gitattributes`).
+  서버에 그대로 복사해 쓰기 위해서입니다.
+- 인증서 키 같은 비밀값은 올리지 않습니다.
