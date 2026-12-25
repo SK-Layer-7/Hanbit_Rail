@@ -10,6 +10,9 @@ declare(strict_types=1);
 // '_csrf' 는 관리자 페이지 폼의 CSRF 토큰(로그에 남으면 그 세션의 요청을 위조할 수 있다).
 const HB_MASK_KEYS = ['pw', 'pw2', 'op', 'np', 'np2', 'gw', 'gw2', '_csrf'];
 
+// 로그에 남기는 쿼리 문자열(주소의 ? 뒤)의 최대 바이트 수. 전체 요청 줄은 WEB 감사 로그에 있다.
+const HB_QUERY_LOG_MAX = 2048;
+
 /** 원본 요청 본문을 1회만 읽어 캐시(엔드포인트와 로거가 공유). */
 function hb_raw_body(): string {
     static $raw = null;
@@ -59,6 +62,27 @@ function hb_mask_body(mixed $obj): mixed {
     return $obj;
 }
 
+/**
+ * 쿼리 문자열에서 비밀번호성 키의 값만 *** 로 가린다. 나머지는 받은 그대로 둔다
+ * (공격 문자열을 풀거나 바꾸지 않는다). 키는 PHP 가 $_GET 을 만들 때와 같게
+ * parse_str 로 읽고, 가릴지는 본문과 같은 규칙(hb_mask_body)으로 정한다.
+ */
+function hb_mask_query(string $query): string {
+    $parts = explode('&', $query);
+    foreach ($parts as $i => $part) {
+        $eq = strpos($part, '=');
+        if ($eq === false) {
+            continue;                                            // 값이 없으면 가릴 것도 없다
+        }
+        $one = [];
+        @parse_str($part, $one);
+        if ($one !== hb_mask_body($one)) {
+            $parts[$i] = substr($part, 0, $eq) . '=***';
+        }
+    }
+    return implode('&', $parts);
+}
+
 /** 요청 시작 시각을 기록하고, 종료 시 로그가 한 번 쓰이도록 등록. */
 function hb_access_log_init(): void {
     static $inited = false;
@@ -102,8 +126,18 @@ function hb_access_write(int $status): void {
             $ts = date('c');
         }
 
+        // path 는 경로만, query 는 ? 뒤를 받은 그대로(비밀번호성 값만 가려서) 남긴다.
         $uri = $_SERVER['REQUEST_URI'] ?? '';
-        $path = rtrim((string) (parse_url($uri, PHP_URL_PATH) ?? $uri), '?');
+        $qpos = strpos($uri, '?');
+        $parsed = parse_url($uri, PHP_URL_PATH);
+        if ($parsed === false) {
+            // 깨진 주소(예: ///a)에는 parse_url 이 false 를 준다. ? 앞부분을 경로로 쓴다.
+            $parsed = $qpos === false ? $uri : substr($uri, 0, $qpos);
+        }
+        $path = rtrim((string) ($parsed ?? $uri), '?');
+        // mb_substr 은 깨진 바이트를 ? 로 바꿔 버리므로, 바이트를 건드리지 않는 mb_strcut 으로 자른다.
+        $query = $qpos === false ? ''
+            : hb_mask_query(mb_strcut(substr($uri, $qpos + 1), 0, HB_QUERY_LOG_MAX, 'UTF-8'));
         $webId = hb_web_request_id();
 
         $rec = [
@@ -113,6 +147,7 @@ function hb_access_write(int $status): void {
             'ip'     => hb_client_ip(),
             'method' => $_SERVER['REQUEST_METHOD'] ?? '',
             'path'   => $path,
+            'query'  => $query,
             'status' => $status,
             'member' => $_SESSION['member_id'] ?? null,          // = user
             'ua'     => $_SERVER['HTTP_USER_AGENT'] ?? '',
@@ -168,7 +203,8 @@ function hb_access_write(int $status): void {
             $rec = array_merge($rec, $GLOBALS['__hb_log_extra']);
         }
 
-        $line = json_encode($rec, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        // 주소·UA·본문에 깨진 바이트가 있어도 줄이 비지 않게, 그 바이트만 바꿔서 남긴다.
+        $line = json_encode($rec, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
         $dir = dirname(HB_ACCESS_LOG);
         if (!is_dir($dir)) {
             @mkdir($dir, 0775, true);
