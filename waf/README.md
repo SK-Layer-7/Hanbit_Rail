@@ -39,7 +39,7 @@ python3 -B waf/compact_audit.py /var/log/apache2/modsec_audit.log.1 /var/log/apa
 ## 서버 설정 파일
 
 WAF 서버(`10.0.10.10`, Apache 2.4.58 + ModSecurity 2.9.7 + OWASP CRS 3.3.5)에서 쓰는
-파일을 그대로 옮겨 둔 것입니다. 2026-12-24 기준으로 서버와 내용이 같습니다.
+파일을 그대로 옮겨 둔 것입니다. 2026-12-25 기준으로 서버와 내용이 같습니다.
 
 | 저장소 | 서버 경로 | 내용 |
 | --- | --- | --- |
@@ -57,6 +57,10 @@ WAF 서버(`10.0.10.10`, Apache 2.4.58 + ModSecurity 2.9.7 + OWASP CRS 3.3.5)에
 - 감사 로그(`/var/log/apache2/modsec_audit.log`)는 정상 요청도 남깁니다.
   `/static/` 요청은 룰에 걸리거나 오류(404 제외)로 끝난 경우에만 남기고,
   응답 본문은 JSON일 때와 일부 룰에 걸렸을 때만 남깁니다(`rail/RAIL-zz-audit-scope.conf`).
+- 접근 로그(`/var/log/apache2/hanbit_access.log`)는 `hanbit.conf`에 정의한 형식 `hanbit_waf`로
+  남깁니다. 기본 `combined` 뒤에 `hb_rid`(요청 ID. 감사 로그의 트랜잭션 ID와 같은 값),
+  `hb_port`(접속자 포트), `hb_usec`(초 아래 여섯 자리)가 붙습니다. `/static/`처럼 감사 로그에
+  남지 않는 요청도 이 값으로 다른 로그와 이을 수 있습니다.
 - `*.conf`와 `*.pl`은 줄바꿈을 LF로 고정했습니다(`.gitattributes`).
   서버에 그대로 복사해 쓰기 위해서입니다.
 - 인증서 키 같은 비밀값은 올리지 않습니다.
