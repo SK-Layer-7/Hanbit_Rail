@@ -27,6 +27,25 @@ const HB_REQUIRED_TABLES = [
 ];
 const HB_SEED_STATION_COUNT = 20;
 
+/**
+ * 연결 직후에 보내는 명령.
+ *
+ * WAF 가 넘긴 요청 ID 가 있으면 끝에 주석으로 붙인다. 연결 하나가 요청 하나이므로,
+ * DB 쿼리 로그(general.log)에서 이 줄의 연결 번호로 그 요청의 쿼리를 전부 묶을 수 있다.
+ * 요청 ID 가 없으면(WAF 를 거치지 않은 요청, 명령줄 실행) 주석 없이 보낸다.
+ *
+ * ID 는 SQL 에 그대로 이어 붙이므로 여기서 한 번 더 걸러, 주석을 닫는 문자(별표, 빗금)나
+ * 빈칸, 따옴표가 든 값은 쓰지 않는다.
+ */
+function hb_db_init_command(): string {
+    $sql = "SET time_zone='+09:00'";
+    $rid = function_exists('hb_web_request_id') ? hb_web_request_id() : null;
+    if (!is_string($rid) || preg_match('/\A[A-Za-z0-9@._~-]{1,124}\z/', $rid) !== 1) {
+        return $sql;
+    }
+    return $sql . ' /* hb_rid=' . $rid . ' */';
+}
+
 /** PDO 싱글턴. 최초 호출 시 연결을 만든다. */
 function hb_db(): PDO {
     static $pdo = null;
@@ -44,7 +63,8 @@ function hb_db(): PDO {
         PDO::ATTR_STRINGIFY_FETCHES  => false,
         PDO::MYSQL_ATTR_MULTI_STATEMENTS => false,   // 스택 쿼리 차단(핵심 방어)
         // DATETIME 에 타임존이 없으므로 세션 시간대를 KST 로 고정 → NOW() 등이 한국시.
-        PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone='+09:00'",
+        // 요청 ID 가 있으면 같은 줄 끝에 주석으로 붙는다(hb_db_init_command).
+        PDO::MYSQL_ATTR_INIT_COMMAND => hb_db_init_command(),
     ]);
     return $pdo;
 }
