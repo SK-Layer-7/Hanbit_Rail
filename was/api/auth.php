@@ -149,7 +149,7 @@ hb_route('GET', '/member/me', function (): void {
     $mid = $u['member_id'];
     $cnt = execute_query(
         "SELECT COALESCE(SUM(status='발권완료'),0) tk, COALESCE(SUM(status='결제대기'),0) hd "
-        . "FROM hb_reservations WHERE member_id=?", [$mid], true, true);
+        . "FROM hb_reservations WHERE member_id=? AND checkout_pending=0", [$mid], true, true);
     $cart = execute_query('SELECT COUNT(*) c FROM hb_cart_items WHERE member_id=?', [$mid], true, true);
     $m = mileage_of($mid, (int) $u['donated_points']);
     ok([

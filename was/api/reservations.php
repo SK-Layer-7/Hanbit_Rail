@@ -27,27 +27,27 @@ hb_route('GET', '/ticket/reservations', function (): void {
 
     if ($view === 'myticket') {
         $rows = execute_query(
-            "SELECT r.* FROM hb_reservations r WHERE r.member_id=? AND r.status='발권완료' "
+            "SELECT r.* FROM hb_reservations r WHERE r.member_id=? AND r.checkout_pending=0 AND r.status='발권완료' "
             . "AND (SELECT MIN(run_date) FROM hb_reservation_legs l WHERE l.reservation_id=r.reservation_id) "
             . ">= CURDATE() - INTERVAL 1 DAY ORDER BY created_at DESC", [$mid], true);
     } elseif ($view === 'reserved') {
-        $rows = execute_query("SELECT * FROM hb_reservations WHERE member_id=? AND status='결제대기' "
+        $rows = execute_query("SELECT * FROM hb_reservations WHERE member_id=? AND checkout_pending=0 AND status='결제대기' "
             . "ORDER BY created_at DESC", [$mid], true);
     } elseif ($view === 'refund') {
-        $rows = execute_query("SELECT * FROM hb_reservations WHERE member_id=? AND status='발권완료' "
+        $rows = execute_query("SELECT * FROM hb_reservations WHERE member_id=? AND checkout_pending=0 AND status='발권완료' "
             . "ORDER BY created_at DESC", [$mid], true);
     } elseif ($view === 'recent') {
-        $rows = execute_query("SELECT * FROM hb_reservations WHERE member_id=? "
+        $rows = execute_query("SELECT * FROM hb_reservations WHERE member_id=? AND checkout_pending=0 "
             . "ORDER BY created_at DESC LIMIT 3", [$mid], true);
     } else {  // history / all
         $per = $_GET['per'] ?? 'all';
         if ($per === '1m' || $per === '3m') {
             $days = $per === '1m' ? 30 : 90;   // 상수 정수 — 인라인(바인딩 이슈 회피, 주입 위험 없음)
             $rows = execute_query(
-                "SELECT * FROM hb_reservations WHERE member_id=? AND created_at > NOW() - INTERVAL $days DAY "
+                "SELECT * FROM hb_reservations WHERE member_id=? AND checkout_pending=0 AND created_at > NOW() - INTERVAL $days DAY "
                 . "ORDER BY created_at DESC", [$mid], true);
         } else {
-            $rows = execute_query("SELECT * FROM hb_reservations WHERE member_id=? "
+            $rows = execute_query("SELECT * FROM hb_reservations WHERE member_id=? AND checkout_pending=0 "
                 . "ORDER BY created_at DESC", [$mid], true);
         }
     }
@@ -59,7 +59,7 @@ hb_route('GET', '/ticket/reservations', function (): void {
 // -------------------------------------------------------------------
 hb_route('GET', '/ticket/reservations/{rid}', function (array $p): void {
     $rid = $p['rid'];
-    $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=?', [$rid], true, true);
+    $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=? AND checkout_pending=0', [$rid], true, true);
     if (!$r) {
         fail('NOT_FOUND', '예약을 찾을 수 없어요.', null, 404);
         return;
@@ -86,7 +86,7 @@ hb_route('POST', '/ticket/reservations/{rid}/cancel', function (array $p): void 
         return;
     }
     $rid = $p['rid'];
-    $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=?', [$rid], true, true);
+    $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=? AND checkout_pending=0', [$rid], true, true);
     if (!$r) {
         fail('NOT_FOUND', '예약을 찾을 수 없어요.', null, 404);
         return;
@@ -111,7 +111,7 @@ hb_route('POST', '/ticket/reservations/{rid}/cancel', function (array $p): void 
 // -------------------------------------------------------------------
 hb_route('GET', '/ticket/reservations/{rid}/refund-quote', function (array $p): void {
     $rid = $p['rid'];
-    $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=?', [$rid], true, true);
+    $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=? AND checkout_pending=0', [$rid], true, true);
     if (!$r) {
         fail('NOT_FOUND', '예약을 찾을 수 없어요.', null, 404);
         return;
@@ -139,7 +139,7 @@ hb_route('GET', '/ticket/reservations/{rid}/refund-quote', function (array $p): 
 // -------------------------------------------------------------------
 hb_route('POST', '/ticket/reservations/{rid}/refund', function (array $p): void {
     $rid = $p['rid'];
-    $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=?', [$rid], true, true);
+    $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=? AND checkout_pending=0', [$rid], true, true);
     if (!$r) {
         fail('NOT_FOUND', '예약을 찾을 수 없어요.', null, 404);
         return;

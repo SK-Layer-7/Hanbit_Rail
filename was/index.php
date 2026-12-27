@@ -125,6 +125,7 @@ if ($page !== null) {
     require_once $APP_DIR . '/lib/http.php';
     require_once $APP_DIR . '/api/auth.php';
     require_once $APP_DIR . '/api/search.php';
+    require_once $APP_DIR . '/api/checkout.php';
     require_once $APP_DIR . '/api/pay.php';
     require_once $APP_DIR . '/api/guest.php';
     require_once $APP_DIR . '/api/reservations.php';

@@ -10,13 +10,14 @@ require_once __DIR__ . '/http.php';
 require_once __DIR__ . '/trains.php';
 
 /**
- * 결제기한(예약+20분) 지난 결제대기 예약을 자동취소하고 좌석을 반환한다.
+ * 결제창의 5분 선점은 삭제하고, 확정된 결제대기 예약은 기한 경과 시 취소한다.
  * (원본 expire_holds. PostgreSQL UPDATE..FROM → MySQL 다중테이블 UPDATE)
  */
 function expire_holds(): void {
+    execute_query("DELETE FROM hb_reservations WHERE checkout_pending=1 AND deadline_at < now()");
     execute_query(
         "UPDATE hb_reservations SET status='취소', cancel_reason='결제기한 경과' "
-        . "WHERE status='결제대기' AND deadline_at < now()");
+        . "WHERE checkout_pending=0 AND status='결제대기' AND deadline_at < now()");
     execute_query(
         "UPDATE hb_reservation_seats s "
         . "JOIN hb_reservation_legs l ON s.leg_id = l.leg_id "

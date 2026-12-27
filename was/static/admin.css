@@ -1,13 +1,13 @@
 /* 관리자 페이지 전용 스타일. 일반 사이트(SPA)와 공유하지 않는다. */
 :root {
-  --ink: #1c2430;
-  --muted: #6b7686;
-  --line: #dfe4ea;
-  --bg: #f3f5f8;
+  --ink: #122940;
+  --muted: #597088;
+  --line: #dbe7f3;
+  --bg: #f5f9fd;
   --panel: #ffffff;
-  --side: #18212d;
-  --side-ink: #c9d2de;
-  --accent: #2456c7;
+  --side: #092e62;
+  --side-ink: #d1e4f7;
+  --accent: #1266b1;
   --danger: #c0392b;
   --warn-bg: #fff7e0;
   --warn-line: #e6c75a;
@@ -398,3 +398,36 @@ body.bare { align-items: center; justify-content: center; }
 /* 문의 상세: 첨부 파일 */
 .attach { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .attach a { word-break: break-all; }
+
+/* 고객 사이트와 같은 파란색 체계로 관리자 공통 화면 정리 */
+:focus-visible { outline: 3px solid #51aee6; outline-offset: 2px; }
+.side { box-shadow: 8px 0 32px rgba(13, 50, 90, .08); }
+.side .brand { font-size: 18px; letter-spacing: -.04em; padding: 7px 12px 22px; }
+.side .brand span { color: #85d7ff; }
+.side nav a { border-radius: 10px; padding: 10px 12px; }
+.side nav a:hover { background: #164776; }
+.side nav a.on { background: #1578bf; }
+.side .to-site { color: #b8d3eb; }
+.top { min-height: 70px; padding-inline: clamp(16px, 2.5vw, 36px); box-shadow: 0 2px 16px rgba(23, 69, 116, .04); }
+.top h1 { font-size: 20px; letter-spacing: -.04em; }
+main { width: 100%; max-width: 1540px; margin: 0 auto; padding: 28px clamp(16px, 2.5vw, 36px) 60px; }
+.card { border-radius: 16px; padding: clamp(18px, 2vw, 26px); box-shadow: 0 8px 28px rgba(23, 69, 116, .045); }
+.card.stat { transition: border-color .18s, transform .18s, box-shadow .18s; }
+.card.stat:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(23, 69, 116, .1); }
+.card.stat strong { color: #0a558f; }
+table.list { border-radius: 12px; overflow: hidden; }
+table.list th { background: #ebf4fd; color: #2b5378; }
+table.kvt th { background: #ebf4fd; }
+input, select, textarea { border-radius: 9px; border-color: #cbddec; min-height: 38px; }
+.btn { border-radius: 9px; min-height: 38px; font-weight: 650; }
+.btn.ghost { background: #fff; }
+.badge.staff { background: #1266b1; }
+.summary a { border-radius: 9px; }
+.tabs a.on { color: #0b5eaa; }
+@media (max-width: 720px) {
+  .side { box-shadow: none; }
+  .top { min-height: 60px; }
+  main { padding: 20px 16px 40px; }
+  table.list { display: block; max-width: 100%; overflow-x: auto; }
+  table.list th, table.list td { white-space: nowrap; }
+}

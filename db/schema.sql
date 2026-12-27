@@ -102,6 +102,8 @@ CREATE TABLE hb_reservations (
     pay_method     VARCHAR(20)  NULL,
     card_last4     CHAR(4)      NULL,
     status         VARCHAR(10)  NOT NULL,
+    checkout_pending TINYINT(1) NOT NULL DEFAULT 0,
+    checkout_key  CHAR(32)     NULL,
     cancel_reason  VARCHAR(50)  NULL,
     deadline_at    DATETIME     NOT NULL,
     paid_at        DATETIME     NULL,
@@ -116,7 +118,7 @@ CREATE TABLE hb_reservations (
     CONSTRAINT hb_res_pay_chk    CHECK (pay_method IS NULL OR pay_method IN ('신용·체크카드','간편결제','계좌이체')),
     CONSTRAINT hb_res_status_chk CHECK (status IN ('결제대기','발권완료','반환완료','취소')),
     CONSTRAINT hb_res_owner_chk  CHECK (
-        member_id IS NOT NULL
+        checkout_pending = 1 OR member_id IS NOT NULL
         OR (guest_name IS NOT NULL AND guest_phone IS NOT NULL AND guest_pw_hash IS NOT NULL)),
     CONSTRAINT hb_res_pax_chk    CHECK (
         pax_adult + pax_senior >= 1 AND pax_adult + pax_child + pax_senior <= 9),
@@ -124,7 +126,9 @@ CREATE TABLE hb_reservations (
     CONSTRAINT hb_res_coupon_fk  FOREIGN KEY (coupon_id) REFERENCES hb_coupons(coupon_id),
     INDEX hb_res_member_idx (member_id, status),
     INDEX hb_res_guest_idx  (guest_name, guest_phone),
-    INDEX hb_res_hold_idx   (status, deadline_at)
+    INDEX hb_res_hold_idx   (status, deadline_at),
+    UNIQUE KEY hb_checkout_key_uq (checkout_key),
+    INDEX hb_checkout_expire_idx (checkout_pending, deadline_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE hb_reservation_legs (
