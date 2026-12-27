@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 // 비밀번호성 필드(중첩 포함)는 로그에 남기지 않는다(원본 MASK_KEYS 와 동일).
 // '_csrf' 는 관리자 페이지 폼의 CSRF 토큰(로그에 남으면 그 세션의 요청을 위조할 수 있다).
-const HB_MASK_KEYS = ['pw', 'pw2', 'op', 'np', 'np2', 'gw', 'gw2', '_csrf'];
+const HB_MASK_KEYS = ['pw', 'pw2', 'op', 'np', 'np2', 'gw', 'gw2', '_csrf', 'key', 'checkoutKey'];
 
 // 로그에 남기는 쿼리 문자열(주소의 ? 뒤)의 최대 바이트 수. 전체 요청 줄은 WEB 감사 로그에 있다.
 const HB_QUERY_LOG_MAX = 2048;

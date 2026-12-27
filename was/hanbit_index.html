@@ -214,7 +214,7 @@ details.vc{border:1px solid var(--line);border-radius:14px;background:var(--card
 #hd.hb-front .logo img {height:auto;width:clamp(116px,16vw,156px)}
 #hd.hb-front .gnb {margin-inline:auto}
 #hd.hb-front .gnb>ul>li>a {padding:25px 19px;letter-spacing:-.04em}
-#hd.hb-front .gnb>ul>li:first-child>a {color:#105bd4;box-shadow:inset 0 -3px #105bd4}
+#hd.hb-front .gnb>ul>li>a.on {color:#105bd4;box-shadow:inset 0 -3px #105bd4}
 #hd.hb-front :is(.allbtn,.hb-tool) {color:#102745;border:none;background:white;border-radius:50%;width:44px;height:44px;place-items:center;cursor:pointer}
 #hd.hb-front :is(.allbtn,.hb-tool):hover {background:#edf5ff}
 #hd.hb-front .hb-bell {display:grid}
@@ -403,11 +403,51 @@ details.vc{border:1px solid var(--line);border-radius:14px;background:var(--card
  .hb-home .qm>a,.hb-security summary {font-size:13px}
  .hb-promo .slide {grid-template-columns:1.65fr 1fr}
 }
+/* 홈 디자인을 모든 고객 화면의 공통 틀과 업무 흐름에 적용 */
+#app:has(>.phd){background:#f6f9fd;min-height:60vh}
+#app>.phd{position:relative;overflow:hidden;background:linear-gradient(115deg,#092e62,#1265b1 72%,#1597c3);border:0;color:#fff;padding:42px 0 46px}
+#app>.phd:after{content:"";position:absolute;width:430px;height:430px;right:max(-120px,8vw);top:-260px;border:70px solid rgb(255 255 255/.07);border-radius:50%;pointer-events:none}
+.phd .wrap{position:relative;z-index:1}
+.phd .bc{color:#cce3fb;margin-bottom:18px;font-size:13px}.phd .bc b{color:#fff}.phd .bc a:hover{color:#fff;text-decoration:underline}
+.phd-kicker{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;color:#a9e3ff;font-size:13px;font-weight:800;letter-spacing:.1em}
+.phd-kicker:before{content:"";width:20px;height:2px;background:#63d3ff}
+.phd h1{font-size:clamp(29px,3vw,42px);letter-spacing:-.05em}
+.phd-desc{color:#dfedff;margin:10px 0 0;font-size:15px;max-width:680px;word-break:keep-all}
+#app>.band{padding:30px 0 76px}
+.sublay{grid-template-columns:242px minmax(0,1fr);gap:28px}
+.sublay>div:last-child{min-height:340px}
+.lnb{top:104px;background:#fff;border:1px solid #dfebf7;border-radius:18px;padding:22px 14px;box-shadow:0 10px 32px rgb(26 73 122/.045)}
+.lnb h2{border:0;color:#102f57;font-size:19px;padding:0 10px 15px;margin-bottom:4px}
+.lnb>ul>li>a,.lnb>ul>li>span{border:0;border-radius:9px;padding:10px 11px;font-size:15px}
+.lnb>ul>li>span{color:#3b6189}.lnb ul ul{border:0;padding:0 0 10px 8px}.lnb ul ul a{padding:7px 10px;border-radius:8px}
+.lnb a.on{background:#eaf4ff;color:#0755a2}.lnb a:hover{background:#f1f7fd}
+.box,.sumbar,.trow,.tk,.coach{border-color:#dce8f4;box-shadow:0 8px 28px rgb(20 76 132/.045)}
+.box{border-radius:18px;padding:clamp(18px,2.2vw,28px)}
+.box h3,.doc h3{color:#103b6c}.doc h3{border-color:#1d83ca}.doc{background:#fff;border:1px solid #dce8f4;border-radius:18px;padding:clamp(20px,3vw,34px)}
+.doc>:first-child{margin-top:0}.doc .note,.note,.steps li{background:#edf6fe}
+.btn{background:#1266b1;border-radius:10px}.btn.ghost{color:#115b9e;border-color:#b9d2e9}.btn.ghost:hover{background:#eaf4ff;filter:none}
+.in,.paxd summary{border-color:#cbdced}.in:focus,.paxd:focus-within summary{outline:2px solid #54ade8;outline-offset:1px}
+.chips{margin:18px 0}.chip{border-color:#cbdced}.chip[aria-pressed=true]{background:#e6f3ff}
+.book-stage{background:linear-gradient(125deg,#0c3975,#176cb5)!important;border:0!important;padding:clamp(14px,2vw,24px)!important}
+.book-stage .bk.card{box-shadow:none}
+.sumbar{border-radius:16px}.sumbar .rt{color:#0e3b70}
+.trow{border-radius:16px;transition:box-shadow .18s,border-color .18s}.trow:hover{border-color:#a6c9eb;box-shadow:0 12px 34px rgb(20 76 132/.09)}
+.fare{border-color:#cbdced}.fare:hover:not(:disabled){background:#eaf5ff}
+.tk .m{border-left-color:#1685c8}.tk.cx{opacity:.72}
+.radio label{background:#fff}.radio label:has(input:checked){background:#e8f4ff}
+.empty{padding:48px 22px}.empty h3{margin-bottom:8px}
+.hb-loading{min-height:45vh;display:grid;place-content:center;text-align:center;gap:8px;color:#315e89;padding:36px}.hb-loading strong{font-size:20px}
+table{border-top-color:#176bb3;background:#fff}th{background:#edf5fc;color:#173e67}
+.cards .box{transition:transform .18s,box-shadow .18s}.cards a.box:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgb(20 76 132/.11)}
+details.q{background:#fff;border:1px solid #dce8f4;border-radius:12px;margin-bottom:8px;padding:0 14px}details.q summary{padding:14px 4px}
+.mbox{border:1px solid #dce8f4}
+@media(max-width:900px){.sublay{grid-template-columns:1fr}.lnb{display:none}.msel{display:block;max-width:420px;margin-bottom:20px}}
+@media(max-width:600px){#app>.phd{padding:28px 0 32px}.phd-desc{font-size:14px}#app>.band{padding:20px 0 48px}.box,.doc{padding:18px}.trow{gap:10px}.sumbar .btn{margin-left:0}.res .resh{align-items:flex-start}.res .resh>.row{width:100%}}
 </style>
 </head>
 <body>
-<header class="hd" id="hd">
-  <div class="top" id="hb-account-menu"><div class="wrap">
+<header class="hd hb-front" id="hd">
+  <div class="top" id="hb-account-menu" popover="auto"><div class="wrap">
     <nav class="sites" aria-label="사이트 선택"><a href="#about" data-site="about">한빛철도</a><a href="#home" data-site="home" class="on" aria-current="page">승차권예매</a><a href="#travel" data-site="travel">기차여행</a></nav>
     <nav class="util" id="util" aria-label="회원 메뉴"></nav>
   </div></div>
@@ -420,7 +460,7 @@ details.vc{border:1px solid var(--line);border-radius:14px;background:var(--card
   </div>
 </header>
 <div class="smap" id="smap" hidden role="dialog" aria-modal="true" aria-label="전체 메뉴"><div class="wrap"><div class="hdr"><h2>전체 메뉴</h2><button class="allbtn" data-act="smapx" aria-label="전체 메뉴 닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="cols" id="smapc"></div></div></div>
-<main id="app"><noscript><p class="wrap band">이 사이트는 JavaScript가 필요해요.</p></noscript></main>
+<main id="app"><div class="hb-loading" role="status"><strong>한빛철도 화면을 준비하고 있어요</strong><span>잠시만 기다려 주세요.</span></div><noscript><style>.hb-loading{display:none}</style><p class="wrap band">이 사이트는 JavaScript가 필요해요.</p></noscript></main>
 <footer class="ft"><svg class="hb-logo-filter" aria-hidden="true" focusable="false" width="0" height="0">
   <defs><filter id="hb-on-light" color-interpolation-filters="sRGB">
    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 3 0 -1.8" result="mark"/>
@@ -543,19 +583,19 @@ const remain=(tr,cls,bk)=>carsOf(tr,cls).reduce((a,c)=>a+remainCar(tr,c,cls,bk),
 /* ---------- 백엔드 연동 데이터 계층 ---------- */
 const LIVE=['결제대기','발권완료'];
 const fmtP=p=>String(p).replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3');
-let ME=null,RES=[],GRES=[],CART=[],MIL={earned:0,used:0,bal:0,coupons:[]},MINE={},LAST=null,SEARCHMETA=null;
+let ME=null,RES=[],GRES=[],CART=[],MIL={earned:0,used:0,bal:0,coupons:[]},MINE={},LAST=null,SEARCHMETA=null,RESERR='',SEARCHERR='';
 const getMe=()=>ME;
 const myItems=()=>MY;
 const allRes=()=>RES;
 const findRes=id=>RES.find(r=>r.id===id)||GRES.find(r=>r.id===id)||(LAST&&LAST.id===id?LAST:null);
 const mileageOf=()=>MIL;
 async function loadMe(){const j=await api('member/me');if(j.ok){ME=j.data.member;ME.counts=j.data.counts;ME.coupons=ME.coupons||[]}else ME=null;return ME}
-async function loadRes(view){const j=await api('ticket/reservations?view='+(view||'all'));RES=j.ok?j.data.reservations:[];return RES}
+async function loadRes(view){const j=await api('ticket/reservations?view='+(view||'all'));RES=j.ok?j.data.reservations:[];RESERR=j.ok?'':(j.error&&j.error.message)||'예약 내역을 불러오지 못했어요.';return RES}
 async function loadCart(){const j=await api('member/cart');CART=j.ok?j.data.items:[];return CART}
 async function loadMileage(){const j=await api('member/mileage');if(j.ok){MIL={earned:j.data.earned,used:j.data.used,bal:j.data.bal,coupons:j.data.coupons};if(ME)ME.coupons=j.data.coupons}return MIL}
 async function loadMine(id){const j=await api('customer/forms/mine?formId='+encodeURIComponent(id));MINE[id]=j.ok?j.data.items:[];return MINE[id]}
 async function loadSeats(train,cls,car){return api('ticket/seats?train='+encodeURIComponent(train)+'&cls='+encodeURIComponent(cls)+(car!=null?'&car='+car:''))}
-async function doSearch(){const q=S.q,leg=S.legs.length?2:1;const j=await api('ticket/search',{dep:q.dep,arr:q.arr,date:q.date,ret:q.trip==='round'?q.ret:null,trip:q.trip,pax:{ad:q.ad,ch:q.ch,se:q.se},leg,filt:S.filt||'all'});if(j.ok){LIST=j.data.trains;SEARCHMETA=j.data}else{LIST=[];if(j.error)toast(j.error.message)}return j}
+async function doSearch(){const q=S.q,leg=S.legs.length?2:1;const j=await api('ticket/search',{dep:q.dep,arr:q.arr,date:q.date,ret:q.trip==='round'?q.ret:null,trip:q.trip,pax:{ad:q.ad,ch:q.ch,se:q.se},leg,filt:S.filt||'all'});if(j.ok){LIST=j.data.trains;SEARCHMETA=j.data;SEARCHERR=''}else{LIST=[];SEARCHERR=(j.error&&j.error.message)||'열차를 조회하지 못했어요.';toast(SEARCHERR)}return j}
 async function hydrate(v){
  if(v==='home'||v==='notice'){await loadNotices();return}
  if(v==='faq'){await loadFaqs();return}
@@ -686,12 +726,12 @@ function buildNav(){
  const sli=x=>`<li><a href="#${x.id}">${x.t}</a></li>`,scat=m=>`<section class="cat"><h3>${m.t}</h3>${m.c.map(g=>g.id?`<a class="solo" href="#${g.id}">${g.t}</a>`:`<h4>${g.t}</h4><ul>${g.c.map(sli).join('')}</ul>`).join('')}</section>`;
  $('#smapc').innerHTML=`<div class="col">${scat(MENU[0])}</div><div class="col">${scat(MENU[1])}<section class="cat"><h3>바로가기</h3><ul><li><a href="#cs">고객센터</a></li><li><a href="#biz">기업전용</a></li><li><a href="#travel">기차여행</a></li><li><a href="#about">한빛철도 소개</a></li></ul></section></div><div class="col">${scat(MENU[2])}</div><div class="col">${scat(MENU[3])}<section class="cat"><h3>마이페이지</h3><ul>${MY.map(sli).join('')}</ul></section></div>`}
 function util(){const me=getMe(),cart=(ME&&ME.counts?ME.counts.cart:CART.length);$('#util').innerHTML=(me?`<span>${esc(me.name)} 님</span><button data-act="logout">로그아웃</button>`:`<a href="#login">로그인</a><a href="#signup">회원가입</a>`)+`<a href="#cart">장바구니${cart?` (${cart})`:''}</a><a href="#mypage">마이페이지</a><a href="#cs">고객센터</a><a href="#biz">기업전용</a>`;
- const isHome=CUR==='home';
- $('#hd').classList.toggle('hb-front',isHome);
+ $('#hd').classList.add('hb-front');
  const menu=$('#hb-account-menu');
- if('showPopover' in menu)menu.toggleAttribute('popover',isHome);
+ if('showPopover' in menu)menu.setAttribute('popover','auto');
  const site=CUR==='about'||CUR==='travel'?CUR:'home';document.querySelectorAll('.sites a[data-site]').forEach(a=>{const on=a.dataset.site===site;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- document.querySelectorAll('.gnb [data-top]').forEach(a=>a.classList.toggle('on',!!(PG[CUR]&&PG[CUR].top===+a.dataset.top)))}
+ const activeTop=['search','seat','pay','done'].includes(CUR)?0:PG[CUR]?.top;
+ document.querySelectorAll('.gnb [data-top]').forEach(a=>a.classList.toggle('on',activeTop===+a.dataset.top))}
 
 /* ---------- 예매 폼 ---------- */
 function bookForm(cls){const q=S.q||{dep:'서울',arr:'부산',date:TODAY,ret:addD(TODAY,1),trip:'one',ad:1,ch:0,se:0};
@@ -786,7 +826,7 @@ V.home=()=>`<section class="hero hb-home" aria-label="승차권 예매">
 </details>`;
 const discCard=p=>`<article>${art(p.k,p.c[0],p.c[1])}<div class="bd"><small class="mute">${p.s}</small><h3>${p.t}</h3><p>${p.d}</p><a class="btn ghost sm" href="#book">예매하러 가기</a></div></article>`;
 
-V.book=()=>`<div class="box" style="background:linear-gradient(90deg,#0b6fae,#078eb9);border:0;padding:20px">${bookForm('card')}</div>`+sec2('빠른 이용 안내',`<div class="cards">${[['reserved','예약승차권 조회·취소','예약만 해 둔 승차권을 결제하거나 취소해요.'],['myticket','승차권 확인','발권한 승차권을 확인해요.'],['refund','승차권 반환','발권한 승차권을 반환해요.'],['guest-ticket','비회원 승차권 확인','예약번호와 비밀번호로 확인해요.']].map(([h,t,d])=>`<a class="box" href="#${h}"><b>${t}</b><p class="mute" style="margin:6px 0 0">${d}</p></a>`).join('')}</div>`);
+V.book=()=>`<div class="box book-stage">${bookForm('card')}</div>`+sec2('빠른 이용 안내',`<div class="cards">${[['reserved','예약승차권 조회·취소','예약만 해 둔 승차권을 결제하거나 취소해요.'],['myticket','승차권 확인','발권한 승차권을 확인해요.'],['refund','승차권 반환','발권한 승차권을 반환해요.'],['guest-ticket','비회원 승차권 확인','예약번호와 비밀번호로 확인해요.']].map(([h,t,d])=>`<a class="box" href="#${h}"><b>${t}</b><p class="mute" style="margin:6px 0 0">${d}</p></a>`).join('')}</div>`);
 /* 접수 한 건을 카드로: 제목·상태를 한 줄로 보여 주고, 펼치면 내가 남긴 내용과 답변이 대화처럼 나온다.
    o.reply=답변을 받는 양식(고객의 소리), o.open=펼친 채로, o.other=접수번호로 조회한 남의 건(본문·답변 없음) */
 const vocCard=(x,o)=>{o=o||{};const wait=o.reply&&!x.reply&&x.status!=='답변 완료';
@@ -807,7 +847,7 @@ V.search=()=>{const q=S.q,md=SEARCHMETA||{dep:q.dep,arr:q.arr,date:q.date},N=pax
  <div class="sumbar"><span class="rt">${md.dep} → ${md.arr}</span><span>${fmtD(md.date)}</span><span class="mute">${paxTxt(q)}</span><a class="btn ghost sm" href="#book">조건 변경</a></div>
  <div class="days" role="group" aria-label="날짜 선택">${days.map(d=>{const w=pd(d).getDay();return `<button data-act="day" data-v="${d}" aria-pressed="${d===md.date}"><span class="${w===0||w===6?'we':''}">${DOW[w]}</span><br><b>${pd(d).getMonth()+1}.${pd(d).getDate()}</b></button>`}).join('')}</div>
  <div class="chips" role="group" aria-label="열차 종류">${[['all','전체'],['HX','HX 한빛고속'],['SB','새빛'],['DS','다솜']].map(([k,l])=>`<button class="chip" data-act="filt" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
- <div class="tlist">${rows||'<div class="box empty">조건에 맞는 열차가 없어요. 다른 열차 종류를 선택해 보세요.</div>'}</div>
+  <div class="tlist">${SEARCHERR?`<div class="box empty" role="alert"><h3>열차를 불러오지 못했어요</h3><p class="mute">${esc(SEARCHERR)}</p><button class="btn" data-act="retrySearch">다시 조회</button></div>`:rows||'<div class="box empty">조건에 맞는 열차가 없어요. 다른 열차 종류를 선택해 보세요.</div>'}</div>
  <p class="mute" style="margin-top:14px"><small>표시 운임은 선택한 승객 전체 합계이며, 시간표와 잔여석은 실습용 가상 데이터예요.</small></p>`};
 
 const seatGrid=(cur,view)=>{const L=cur.layout,left=L.cols.slice(0,L.aisle),right=L.cols.slice(L.aisle),gc=`28px repeat(${left.length},44px) 22px repeat(${right.length},44px)`,tk=new Set(cur.taken||[]);
@@ -827,13 +867,13 @@ V.pay=()=>{const me=getMe(),q=S.q;let normal=0,total=0;
  return `<div class="pgrid"><div>
  <div class="box"><h3>여정 확인</h3>${legs}</div>
  <form id="payf" data-form="pay" novalidate>
- <div class="box"><h3>예매자 정보</h3>${me?`<p><b>${esc(me.name)}</b> 님 (${esc(me.id)}) · ${esc(fmtP(me.phone))}</p><p class="mute"><small>철도회원은 "예약만 하기"로 20분 동안 좌석을 확보해 둘 수 있어요.</small></p>`:`<p class="mute"><small>비회원으로 예매합니다. <a class="lnk" href="#login" data-act="after" data-v="pay">로그인</a>하면 마일리지와 쿠폰을 쓸 수 있어요.</small></p>
+ <div class="box"><h3>예매자 정보</h3>${S.checkoutKey?`<p class="note" role="status">선택한 좌석을 결제 화면에 들어온 시점부터 5분간 선점했어요. ${S.checkoutDeadline?`만료 시각 ${new Date(S.checkoutDeadline).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`:''}</p>`:''}${me?`<p><b>${esc(me.name)}</b> 님 (${esc(me.id)}) · ${esc(fmtP(me.phone))}</p><p class="mute"><small>철도회원은 "예약만 하기"로 20분 동안 좌석을 확보해 둘 수 있어요.</small></p>`:`<p class="mute"><small>비회원으로 예매합니다. <a class="lnk" href="#login" data-act="after" data-v="pay">로그인</a>하면 마일리지와 쿠폰을 쓸 수 있어요.</small></p>
   <div class="two"><div><label class="f" for="gn">이름</label><input class="in" id="gn" name="gn" maxlength="20" autocomplete="name"></div><div><label class="f" for="gp">휴대폰 번호</label><input class="in" id="gp" name="gp" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel"></div>
   <div><label class="f" for="gw">비밀번호 (숫자 4자리)</label><input class="in" id="gw" name="gw" type="password" inputmode="numeric" maxlength="4"></div><div><label class="f" for="gw2">비밀번호 확인</label><input class="in" id="gw2" name="gw2" type="password" inputmode="numeric" maxlength="4"></div></div>`}</div>
  ${me?`<div class="box"><h3>할인쿠폰</h3><select class="in" id="cpsel" aria-label="할인쿠폰 선택"><option value="">사용 안 함</option>${cps.map(c=>`<option value="${esc(c.id)}"${c.id===S.coupon?' selected':''}>${esc(c.name)}</option>`).join('')}</select>${cps.length?'':'<p class="mute" style="margin-top:8px"><small>사용할 수 있는 쿠폰이 없어요.</small></p>'}</div>`:''}
  <div class="box"><h3>결제 수단</h3><div class="radio">${['신용·체크카드','간편결제','계좌이체'].map((m,i)=>`<label><input type="radio" name="method" value="${m}"${i?'':' checked'}>${m}</label>`).join('')}</div>
   <div id="cardf"><div class="two"><div><label class="f" for="cn">카드 번호</label><input class="in" id="cn" name="cn" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="off"></div><div><label class="f" for="ce">유효기간</label><input class="in" id="ce" name="ce" placeholder="MM/YY" maxlength="5" autocomplete="off"></div></div></div>
-  <p class="demo">실습용 데모 화면이에요. 실제 결제가 이뤄지지 않으며 카드 정보는 저장하지 않아요. 실제 카드 번호는 입력하지 마세요.</p></div>
+   <p class="demo">실습용 데모 화면이에요. 실제 결제는 이뤄지지 않습니다. 입력한 카드번호의 끝 4자리는 기록될 수 있으니 실제 카드 번호는 입력하지 마세요.</p></div>
  <div class="box"><label class="chk"><input type="checkbox" name="agree"><span>여객운송약관 및 개인정보 수집·이용에 동의합니다. (필수)</span></label><div class="err" id="perr" role="alert"></div></div>
  </form></div>
  <aside class="box side"><h3>결제 금액</h3><div class="kv"><span>승객</span><span>${paxTxt(q)}</span></div><div class="kv"><span>정상 운임</span><span>${won(normal)}</span></div><div class="kv"><span>승객 할인</span><span>−${won(normal-total)}</span></div>${cp?`<div class="kv"><span>쿠폰 할인</span><span>−${won(cpOff)}</span></div>`:''}
@@ -847,15 +887,16 @@ const resCard=(r,acts=[])=>{const off=r.status==='반환완료'||r.status==='취
  return `<div class="res"><div class="resh"><div><b>예약번호 ${esc(r.id)}</b> <span class="stt${sttCls(r.status)}">${esc(r.status)}</span>${left?` <small class="mute">${left}분 안에 결제</small>`:''}${r.cancelReason?` <small class="mute">(${esc(r.cancelReason)})</small>`:''}</div><div class="row"><b>${won(r.total)}</b>${r.refund!=null?` <small class="mute">환불 ${won(r.refund)}</small>`:''}${acts.map(a=>A[a]).join('')}</div></div>
  ${r.legs.map(l=>`<article class="tk${off?' cx':''}"><div class="m"><div class="mute">${badge(l.tr.k)}${esc(l.tr.no)}열차 · ${fmtD(l.tr.date)} · ${l.cls==='특실'?'특실':'일반실'}</div><div class="rt"><span>${esc(l.tr.dep)} <small>${hm(l.tr.t)}</small></span><span aria-hidden="true">→</span><span>${esc(l.tr.arr)} <small>${hm(l.tr.t+l.tr.dm)}</small></span></div><div>${esc(seatTxt(l.seats))} · ${esc(paxTxt(r.pax))}</div></div><div class="s">${barcode(r.id+l.tr.id)}<small class="mute">${esc(r.id)}</small></div></article>`).join('')}</div>`};
 const resList=(list,acts,emptyMsg)=>list.length?list.map(r=>resCard(r,acts)).join(''):`<div class="box empty"><h3>${emptyMsg}</h3><p class="mute">가고 싶은 곳으로 열차를 예매해 보세요.</p>${btnTo('book','승차권 예매하기')}</div>`;
+const resLoadError=()=>`<div class="box empty" role="alert"><h3>예약 내역을 불러오지 못했어요</h3><p class="mute">${esc(RESERR)}</p><button class="btn" data-act="retryRes">다시 조회</button></div>`;
 const firstDep=r=>Math.min(...r.legs.map(l=>pd(l.tr.date).getTime()+l.tr.t*6e4));
 
-V.done=()=>{const r=findRes(S.last);if(!r)return `<div class="box empty"><h3>예약 정보를 불러오지 못했어요</h3>${btnTo('home','홈으로')}</div>`;const hold=r.status==='결제대기';return `<div class="box" style="border-color:var(--hi)"><h2>${hold?'예약이 완료되었어요':'예매가 완료되었어요'}</h2><p class="mute" style="margin-top:8px">${hold?'20분 안에 예약승차권 조회·취소 메뉴에서 결제해야 발권돼요.':r.owner?'승차권 확인 메뉴에서 언제든 확인·반환할 수 있어요.':'비회원 승차권은 예약번호와 비밀번호로 확인해요. 예약번호를 꼭 기억해 두세요.'}</p></div>${resCard(r,[])}<div class="row">${hold?btnTo('reserved','예약승차권 조회·결제'):r.owner?btnTo('myticket','승차권 확인'):btnTo('guest-ticket','비회원 승차권 확인')}${btnTo('home','홈으로',1)}</div>`};
+V.done=()=>{const r=findRes(S.last);if(!r)return `<div class="box empty" role="alert"><h3>예약 결과를 확인하지 못했어요</h3><p class="mute">결제를 다시 시도하기 전에 예약번호 ${esc(S.last||'')}의 상태를 조회해 주세요.</p>${getMe()?`${btnTo('reserved','결제 대기 예약 조회')}${btnTo('myticket','발권 승차권 확인',1)}`:btnTo('guest-ticket','비회원 승차권 확인')}</div>`;const hold=r.status==='결제대기';return `<div class="box" style="border-color:var(--hi)"><h2>${hold?'예약이 완료되었어요':'예매가 완료되었어요'}</h2><p class="mute" style="margin-top:8px">${hold?'20분 안에 예약승차권 조회·취소 메뉴에서 결제해야 발권돼요.':r.owner?'승차권 확인 메뉴에서 언제든 확인·반환할 수 있어요.':'비회원 승차권은 예약번호와 비밀번호로 확인해요. 예약번호를 꼭 기억해 두세요.'}</p></div>${resCard(r,[])}<div class="row">${hold?btnTo('reserved','예약승차권 조회·결제'):r.owner?btnTo('myticket','승차권 확인'):btnTo('guest-ticket','비회원 승차권 확인')}${btnTo('home','홈으로',1)}</div>`};
 
-V.myticket=()=>{const me=getMe();if(!me)return needLogin('myticket');const list=allRes().filter(r=>r.owner===me.id&&r.status==='발권완료'&&firstDep(r)>Date.now()-864e5).sort((a,b)=>firstDep(a)-firstDep(b));return `<p class="mute">발권한 승차권 가운데 아직 이용하지 않은 승차권이에요.</p>${resList(list,['refund','receipt'],'확인할 승차권이 없어요')}`};
-V.reserved=()=>{const me=getMe();if(!me)return needLogin('reserved');const list=allRes().filter(r=>r.owner===me.id&&r.status==='결제대기');return `<p class="mute">예약만 해 둔 승차권이에요. 결제 기한(예약 후 20분)이 지나면 자동으로 취소돼요.</p>${resList(list,['pay','cancel'],'결제를 기다리는 예약이 없어요')}`};
-V.history=()=>{const me=getMe();if(!me)return needLogin('history');const per=S.per||'all',lim={'1m':30,'3m':90}[per];const list=allRes().filter(r=>r.owner===me.id&&(!lim||Date.now()-new Date(r.created)<lim*864e5)).reverse();
+V.myticket=()=>{const me=getMe();if(!me)return needLogin('myticket');if(RESERR)return resLoadError();const list=allRes().filter(r=>r.owner===me.id&&r.status==='발권완료'&&firstDep(r)>Date.now()-864e5).sort((a,b)=>firstDep(a)-firstDep(b));return `<p class="mute">발권한 승차권 가운데 아직 이용하지 않은 승차권이에요.</p>${resList(list,['refund','receipt'],'확인할 승차권이 없어요')}`};
+V.reserved=()=>{const me=getMe();if(!me)return needLogin('reserved');if(RESERR)return resLoadError();const list=allRes().filter(r=>r.owner===me.id&&r.status==='결제대기');return `<p class="mute">예약 후 20분 안에 결제해 주세요. 기한이 지나면 결제할 수 없습니다.</p>${resList(list,['pay','cancel'],'결제를 기다리는 예약이 없어요')}`};
+V.history=()=>{const me=getMe();if(!me)return needLogin('history');if(RESERR)return resLoadError();const per=S.per||'all',lim={'1m':30,'3m':90}[per];const list=allRes().filter(r=>r.owner===me.id&&(!lim||Date.now()-new Date(r.created)<lim*864e5)).reverse();
  return `<div class="chips" role="group" aria-label="조회 기간">${[['1m','1개월'],['3m','3개월'],['all','전체']].map(([k,l])=>`<button class="chip" data-act="per" data-v="${k}" aria-pressed="${per===k}">${l}</button>`).join('')}</div>${resList(list,['receipt'],'이용내역이 없어요')}`};
-V.refund=()=>{const me=getMe();if(!me)return needLogin('refund');const list=allRes().filter(r=>r.owner===me.id&&r.status==='발권완료');return `${tbl(['반환 시점','위약금'],REFUND_TBL)}<div style="margin-top:20px">${resList(list,['refund'],'반환할 수 있는 승차권이 없어요')}</div>`};
+V.refund=()=>{const me=getMe();if(!me)return needLogin('refund');if(RESERR)return resLoadError();const list=allRes().filter(r=>r.owner===me.id&&r.status==='발권완료');return `${tbl(['반환 시점','위약금'],REFUND_TBL)}<div style="margin-top:20px">${resList(list,['refund'],'반환할 수 있는 승차권이 없어요')}</div>`};
 
 V['guest-ticket']=()=>{const by=S.gby||'id',list=(S.glist||[]).map(findRes).filter(Boolean);
  return `<div class="box narrow"><div class="tabs" role="group" aria-label="조회 방법"><button type="button" data-act="gby" data-v="id" aria-pressed="${by==='id'}">예약번호로</button><button type="button" data-act="gby" data-v="ph" aria-pressed="${by==='ph'}">휴대폰 번호로</button></div>
@@ -941,7 +982,7 @@ V.cart=()=>{const c=CART;return `<p class="mute">장바구니는 좌석을 확�
 V.mypage=()=>{const me=getMe();if(!me)return needLogin('mypage');const recent=allRes().filter(r=>r.owner===me.id),counts=me.counts;
  return `<div class="box" style="background:var(--navy);color:#fff;border:0"><h2>${esc(me.name)} 님, 반가워요</h2><p style="color:#c9dbef;margin-top:6px">${esc(me.id)} · ${esc(fmtP(me.phone))} · ${esc(me.email)}</p></div>
  <div class="cards">${[['myticket','발권 승차권',counts.issued+'건'],['reserved','결제 대기',counts.holding+'건'],['cart','장바구니',counts.cart+'건'],['mileage','HX 마일리지',counts.mileage.toLocaleString()+'점']].map(([h,t,v])=>`<a class="box" href="#${h}"><small class="mute">${t}</small><div style="font-size:26px;font-weight:900">${v}</div></a>`).join('')}</div>
- ${sec2('최근 예매',resList(recent,['receipt'],'아직 예매 내역이 없어요'))}`};
+ ${sec2('최근 예매',RESERR?resLoadError():resList(recent,['receipt'],'아직 예매 내역이 없어요'))}`};
 V['member-edit']=()=>{const me=getMe();if(!me)return needLogin('member-edit');return `<form class="box narrow" data-form="medit" novalidate><label class="f">아이디</label><input class="in" value="${esc(me.id)}" disabled><label class="f" for="enm">이름</label><input class="in" id="enm" name="name" value="${esc(me.name)}"><label class="f" for="eph">휴대폰 번호</label><input class="in" id="eph" name="phone" value="${esc(fmtP(me.phone))}" inputmode="tel"><label class="f" for="eem">이메일</label><input class="in" id="eem" name="email" type="email" value="${esc(me.email)}"><label class="f" for="epw">현재 비밀번호 확인</label><input class="in" id="epw" name="pw" type="password" autocomplete="current-password"><div class="err" id="eerr" role="alert"></div><button class="btn block">정보 수정</button></form>`};
 V['pw-change']=()=>{const me=getMe();if(!me)return needLogin('pw-change');return `<form class="box narrow" data-form="pwc" novalidate><label class="f" for="op">현재 비밀번호</label><input class="in" id="op" name="op" type="password" autocomplete="current-password"><label class="f" for="np">새 비밀번호 (영문·숫자 포함 8자 이상)</label><input class="in" id="np" name="np" type="password" autocomplete="new-password"><label class="f" for="np2">새 비밀번호 확인</label><input class="in" id="np2" name="np2" type="password" autocomplete="new-password"><div class="err" id="pcerr" role="alert"></div><button class="btn block">비밀번호 변경</button></form>`};
 V.withdraw=()=>{const me=getMe();if(!me)return needLogin('withdraw');return `<div class="box narrow"><h3>탈퇴 전에 확인해 주세요</h3>${ul(['남은 마일리지와 쿠폰은 모두 사라져요.','발권한 승차권은 탈퇴 후에도 이용할 수 있지만, 마이페이지에서는 볼 수 없어요.','같은 아이디로는 다시 가입할 수 없어요.'])}<form data-form="withdraw" novalidate><label class="f" for="wpw">비밀번호 확인</label><input class="in" id="wpw" name="pw" type="password" autocomplete="current-password"><label class="chk" style="margin-top:14px"><input type="checkbox" name="agree"><span>안내 사항을 확인했고 탈퇴에 동의합니다.</span></label><div class="err" id="werr" role="alert"></div><button class="btn block" style="background:var(--red)">회원 탈퇴</button></form></div>`};
@@ -974,8 +1015,10 @@ function page(id){const p=PG[id];const body=V[id]?V[id]():C[id]?`<div class="doc
  if(L){const items=L.items||leaves(L.tree);
   lnb=`<nav class="lnb" aria-label="${L.h} 메뉴"><h2>${L.h}</h2><ul>${L.items?L.items.map(x=>`<li><a href="#${x.id}" class="${x.id===id?'on':''}">${x.t}</a></li>`).join(''):L.tree.map(g=>g.id?`<li><a href="#${g.id}" class="${g.id===id?'on':''}">${g.t}</a></li>`:`<li><span>${g.t}</span><ul>${g.c.map(x=>`<li><a href="#${x.id}" class="${x.id===id?'on':''}">${x.t}</a></li>`).join('')}</ul></li>`).join('')}</ul></nav>`;
   msel=`<select class="in msel" id="msel" aria-label="${L.h} 하위 메뉴">${items.map(x=>`<option value="${x.id}"${x.id===id?' selected':''}>${x.t}</option>`).join('')}</select>`}
- return `<section class="phd"><div class="wrap"><nav class="bc" aria-label="현재 위치"><a href="#home">홈</a>${p.trail.map(t=>`<span>›</span><span>${t}</span>`).join('')}<span>›</span>${ARG?`<a href="#${id}">${p.t}</a><span>›</span><b>상세 보기</b>`:`<b>${p.t}</b>`}</nav><h1>${p.t}</h1></div></section><section class="band"><div class="wrap${L?' sublay':''}">${lnb}<div>${msel}${body}</div></div></section>`}
-const GUARD={search:()=>S.q,seat:()=>S.cur&&S.q,pay:()=>S.q&&S.legs.length>=need(),done:()=>S.last};
+  const group=p.top!=null?MENU[p.top].t:p.mode==='flow'?'승차권 예매':p.mode==='my'?'마이페이지':'한빛철도';
+  const intro={book:'출발역과 날짜를 선택하고 원하는 열차를 찾아보세요.',search:'운행 시간과 잔여 좌석을 비교해 열차를 선택하세요.',seat:'원하는 좌석을 고른 뒤 여정을 확인하세요.',pay:'여정과 금액을 확인하고 예매를 마무리하세요.',done:'예약번호와 승차권 정보를 확인하세요.',voc:'철도 이용에 관한 의견과 불편 사항을 접수할 수 있어요.',reserved:'결제 대기 중인 예약을 확인하고 결제하거나 취소하세요.',myticket:'발권한 승차권과 이용 예정 여정을 확인하세요.'}[id]||'필요한 정보를 확인하고 서비스를 이용해 보세요.';
+  return `<section class="phd"><div class="wrap"><nav class="bc" aria-label="현재 위치"><a href="#home">홈</a>${p.trail.map(t=>`<span>›</span><span>${t}</span>`).join('')}<span>›</span>${ARG?`<a href="#${id}">${p.t}</a><span>›</span><b>상세 보기</b>`:`<b>${p.t}</b>`}</nav><p class="phd-kicker">${group}</p><h1>${p.t}</h1><p class="phd-desc">${intro}</p></div></section><section class="band"><div class="wrap${L?' sublay':''}">${lnb}<div>${msel}${body}</div></div></section>`}
+const GUARD={search:()=>S.q,seat:()=>S.cur&&S.q,pay:()=>S.q&&S.legs.length>=need()&&(S.payId||S.checkoutKey),done:()=>S.last};
 let slideIdx=0;
 function draw(){$('#app').innerHTML=CUR==='home'?V.home():page(CUR);document.title=(CUR==='home'?'':(ARG?'상세 보기 - ':'')+PG[CUR].t+' | ')+'한빛철도 승차권예매';
  if(CUR==='home'){const s=$('#slides');if(s)s.addEventListener('scroll',()=>{const i=Math.round(s.scrollLeft/s.clientWidth);const e=$('#sidx');if(e)e.textContent=`${i+1} / 3`},{passive:true})}}
@@ -1003,6 +1046,23 @@ async function route(){
  CUR=v;draw();util();$('#smap').hidden=true;closeM();window.scrollTo(0,0);
  if(S.focus&&(v==='home'||v==='book')){S.focus=0;setTimeout(()=>{const b=$('#book');if(b){b.scrollIntoView({block:'center'});$('#dep').focus()}},30)}}
 const go=v=>{save();location.assign(U(v))};
+async function startCheckout(){
+ const j=await api('ticket/checkout',{trip:S.q.trip,pax:{ad:S.q.ad,ch:S.q.ch,se:S.q.se},legs:S.legs.map(l=>({train:l.tr.id,cls:l.cls,seats:l.seats}))});
+ if(!j.ok){toast((j.error&&j.error.message)||'좌석을 선점하지 못했어요.');return false}
+ S.checkoutKey=j.data.key;S.checkoutDeadline=j.data.deadline;save();return true;
+}
+async function releaseCheckout(){
+ if(!S.checkoutKey)return;
+ const key=S.checkoutKey;S.checkoutKey=null;S.checkoutDeadline=null;save();
+ await api('ticket/checkout/release',{key});
+}
+window.addEventListener('pagehide',()=>{
+ if(CUR==='pay'&&S.checkoutKey){
+  const key=S.checkoutKey;
+  S.checkoutKey=null;S.checkoutDeadline=null;save();
+  navigator.sendBeacon(HB.base+'/api/ticket/checkout/release',new Blob([JSON.stringify({key})],{type:'application/json'}));
+ }
+});
 
 async function autoSeat(){const c=S.cur,N=paxN();const freeIn=(L,tk)=>{const out=[];for(let r=1;r<=L.rows;r++)for(const s of L.cols){if(out.length>=N)break;if(!tk.has(r+s))out.push(r+s)}return out};
  let tk=new Set(c.taken),free=freeIn(c.layout,tk);
@@ -1013,7 +1073,7 @@ const legOf=c=>({tr:c.tr,cls:c.cls,seats:c.seats.slice(),fare:c.unit});
 async function doRefund(id){const q=await api('ticket/reservations/'+encodeURIComponent(id)+'/refund-quote');
  if(!q.ok){if(q.error&&q.error.code==='DEPARTED'){modal('온라인 반환 불가',`<p class="mute">${esc(q.error.message)}</p>`,[{t:'닫기',g:1},{t:'전화반환 안내',fn:()=>go('refund-phone')}]);return}toast((q.error&&q.error.message)||'반환할 수 없어요');return}
  const d=q.data;modal('승차권을 반환할까요?',`<p class="mute">예약번호 ${esc(id)}</p><div class="kv"><span>결제 금액</span><span>${won(d.total)}</span></div><div class="kv"><span>반환 위약금 (${Math.round(d.rate*100)}%)</span><span>−${won(d.fee)}</span></div><div class="kv total"><span>환불 예정</span><span>${won(d.refund)}</span></div>`,
-  [{t:'닫기',g:1},{t:'반환하기',fn:async()=>{const j=await api('ticket/reservations/'+encodeURIComponent(id)+'/refund',{});if(j.ok){toast('반환이 완료되었어요');if(CUR==='myticket'||CUR==='refund')await loadRes(CUR);draw()}else toast((j.error&&j.error.message)||'반환하지 못했어요')}}])}
+   [{t:'닫기',g:1},{t:'반환하기',fn:async()=>{const j=await api('ticket/reservations/'+encodeURIComponent(id)+'/refund',{});if(j.ok){const update=r=>r.id===id?{...r,status:'반환완료',fee:j.data.fee,refund:j.data.refund}:r;RES=RES.map(update);GRES=GRES.map(update);if(LAST&&LAST.id===id)LAST=update(LAST);draw();modal('반환이 완료되었어요',`<p class="mute">예약번호 ${esc(id)}</p><div class="kv"><span>반환 위약금</span><span>${won(j.data.fee)}</span></div><div class="kv total"><span>환불 금액</span><span>${won(j.data.refund)}</span></div>`,[{t:'확인'}])}else toast((j.error&&j.error.message)||'반환하지 못했어요')}}])}
 async function receipt(id){let r=findRes(id);if(!r){const j=await api('ticket/reservations/'+encodeURIComponent(id));r=j.ok?j.data.reservation:null}if(!r)return;modal('승차권 영수증',`<div class="kv"><span>상호</span><span>(주)한빛철도</span></div><div class="kv"><span>예약번호</span><span>${esc(r.id)}</span></div><div class="kv"><span>결제 일시</span><span>${r.paidAt?fmtDT(r.paidAt):'-'}</span></div><div class="kv"><span>결제 수단</span><span>${esc(r.method||'-')}</span></div><div class="kv"><span>승인번호</span><span>${String(hash(r.id)).slice(0,8)}</span></div>${r.legs.map(l=>`<div class="kv"><span>${esc(l.tr.dep)}→${esc(l.tr.arr)} ${esc(l.tr.no)}</span><span>${won(legFare(l.fare,r.pax))}</span></div>`).join('')}${r.coupon?`<div class="kv"><span>쿠폰 할인</span><span>−${won(r.couponOff)}</span></div>`:''}<div class="kv total"><span>합계</span><span>${won(r.total)}</span></div>${r.refund!=null?`<div class="kv"><span>환불 금액</span><span>${won(r.refund)}</span></div>`:''}<p class="mute" style="margin-top:10px"><small>실습용 모의 영수증이에요.</small></p>`)}
 
 const shutMega=(li,keep)=>{if(!li)return;li.classList.add('shut');
@@ -1038,17 +1098,19 @@ document.addEventListener('click',e=>{
  case 'per':S.per=v;draw();break;
  case 'gby':S.gby=v;S.glist=null;draw();break;
  case 'day':{(async()=>{if(S.legs.length)S.q.ret=v;else{S.q.date=v;if(S.q.trip==='round'&&S.q.ret<v)S.q.ret=v}save();await doSearch();draw()})();break}
+ case 'retrySearch':{(async()=>{await doSearch();draw()})();break}
+ case 'retryRes':{(async()=>{await loadRes(CUR==='mypage'?'recent':CUR);draw()})();break}
  case 'filt':{S.filt=v;save();(async()=>{await doSearch();draw()})();break}
  case 'pick':{(async()=>{const tr=LIST[+v],cls=b.dataset.c,sd=await loadSeats(tr.id,cls);if(!sd.ok){toast('좌석 정보를 불러오지 못했어요');return}const md=SEARCHMETA;S.cur={tr:{id:tr.id,k:tr.k,no:tr.no,t:tr.t,dm:tr.dm,dep:md.dep,arr:md.arr,date:md.date},cls,unit:tr.fares[cls].unit,car:sd.data.car,cars:sd.data.cars,layout:sd.data.layout,taken:sd.data.taken,seats:[]};go('seat')})();break}
  case 'car':{(async()=>{const sd=await loadSeats(S.cur.tr.id,S.cur.cls,+v);if(sd.ok){S.cur.car=+v;S.cur.cars=sd.data.cars;S.cur.layout=sd.data.layout;S.cur.taken=sd.data.taken;save();draw()}})();break}
  case 'seat':{const c=S.cur,i=c.seats.findIndex(z=>z.car===c.car&&z.seat===v);if(i>=0)c.seats.splice(i,1);else if(c.seats.length<paxN())c.seats.push({car:c.car,seat:v});else{toast(`${paxN()}석까지 선택할 수 있어요. 다른 좌석을 먼저 해제하세요`);break}save();draw();break}
  case 'auto':autoSeat();break;
  case 'back':S.cur=null;go('search');break;
- case 'seatOk':S.legs.push(legOf(S.cur));S.cur=null;S.payId=null;S.cartId=null;S.coupon='';if(S.legs.length<need()){toast('이어서 오는 열차를 선택해 주세요');go('search')}else go('pay');break;
+ case 'seatOk':{(async()=>{const picked=S.cur;S.legs.push(legOf(picked));S.cur=null;S.payId=null;S.cartId=null;S.coupon='';if(S.legs.length<need()){toast('이어서 오는 열차를 선택해 주세요');go('search');return}if(await startCheckout())go('pay');else{S.legs.pop();S.cur=picked;save();draw()}})();break}
  case 'toCart':{(async()=>{const legs=[...S.legs,legOf(S.cur)].map(l=>({train:l.tr.id,cls:l.cls,seats:l.seats}));const j=await api('member/cart',{q:{...S.q},legs});if(j.ok){S.legs=[];S.cur=null;toast('장바구니에 담았어요');go('cart')}else toast((j.error&&j.error.message)||'담지 못했어요')})();break}
  case 'cartDel':{(async()=>{await api('member/cart/'+encodeURIComponent(v),null,'DELETE');await loadCart();util();draw()})();break}
- case 'cartPay':{const it=CART.find(x=>x.id===v);if(!it)break;S.q=it.q;S.legs=it.legs;S.cartId=it.id;S.payId=null;S.coupon='';go('pay');break}
- case 'reselect':if(S.payId){S.payId=null;S.legs=[];go('reserved')}else{S.legs=[];go('search')}break;
+ case 'cartPay':{(async()=>{const it=CART.find(x=>x.id===v);if(!it)return;S.q=it.q;S.legs=it.legs;S.cartId=it.id;S.payId=null;S.coupon='';if(await startCheckout())go('pay')})();break}
+ case 'reselect':{(async()=>{await releaseCheckout();if(S.payId){S.payId=null;S.legs=[];go('reserved')}else{S.legs=[];go('search')}})();break}
  case 'payRes':{const r=findRes(v);if(!r)break;S.q={ad:r.pax.ad,ch:r.pax.ch,se:r.pax.se,dep:r.legs[0].tr.dep,arr:r.legs[0].tr.arr,date:r.legs[0].tr.date,ret:r.legs[1]?r.legs[1].tr.date:r.legs[0].tr.date,trip:r.legs.length>1?'round':'one'};S.legs=r.legs;S.payId=r.id;S.cartId=null;S.coupon='';go('pay');break}
  case 'cancelRes':modal('예약을 취소할까요?','<p class="mute">결제 전 예약은 수수료 없이 취소돼요.</p>',[{t:'닫기',g:1},{t:'예약 취소',fn:async()=>{const j=await api('ticket/reservations/'+encodeURIComponent(v)+'/cancel',{});if(j.ok){toast('예약을 취소했어요');await loadRes('reserved');draw()}else toast((j.error&&j.error.message)||'취소하지 못했어요')}}]);break;
  case 'refund':doRefund(v);break;
@@ -1084,13 +1146,13 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
   if(mode==='pay'&&method==='신용·체크카드'){if(val('cn').replace(/\D/g,'').length!==16)return setErr('perr','카드 번호 16자리를 입력해 주세요.');const mm=val('ce').match(/^(0[1-9]|1[0-2])\/(\d{2})$/),nd=new Date();if(!mm||+mm[2]+2000<nd.getFullYear()||(+mm[2]+2000===nd.getFullYear()&&+mm[1]<nd.getMonth()+1))return setErr('perr','유효기간을 MM/YY 형식으로 확인해 주세요.')}
   if(!f.elements.agree.checked)return setErr('perr','필수 약관에 동의해 주세요.');
   const cardLast4=mode==='pay'&&method==='신용·체크카드'?val('cn').replace(/\D/g,'').slice(-4):null;
-  (async()=>{const payload={mode,trip:S.q.trip,method:mode==='pay'?method:null,pax:{ad:S.q.ad,ch:S.q.ch,se:S.q.se},legs:S.legs.map(l=>({train:l.tr.id,cls:l.cls,seats:l.seats})),agree:true,coupon:me&&mode==='pay'?(S.coupon||null):null,cartId:S.cartId||null,cardLast4};
+  (async()=>{const payload={mode,trip:S.q.trip,method:mode==='pay'?method:null,pax:{ad:S.q.ad,ch:S.q.ch,se:S.q.se},legs:S.legs.map(l=>({train:l.tr.id,cls:l.cls,seats:l.seats})),agree:true,coupon:me&&mode==='pay'?(S.coupon||null):null,cartId:S.cartId||null,cardLast4,checkoutKey:S.checkoutKey||null};
    if(me&&S.payId)payload.rid=S.payId;if(g)payload.guest=g;
    const j=await api('ticket/pay',payload);
-   if(!j.ok){const c=j.error&&j.error.code;if(c==='HOLD_EXPIRED'){S.payId=null;S.legs=[];save();modal('결제할 수 없어요',`<p class="mute">${esc(j.error.message)}</p>`,[{t:'확인',fn:()=>go('book')}]);return}if(c==='SEAT_TAKEN'){S.legs=[];save();modal('좌석이 이미 예약됐어요',`<p class="mute">${esc(j.error.message)}</p>`,[{t:'다시 선택',fn:()=>go('search')}]);return}return setErr('perr',(j.error&&j.error.message)||'결제에 실패했어요.')}
+   if(!j.ok){const c=j.error&&j.error.code;await releaseCheckout();if(c==='HOLD_EXPIRED'){S.payId=null;S.legs=[];save();modal('결제할 수 없어요',`<p class="mute">${esc(j.error.message)}</p>`,[{t:'확인',fn:()=>go('book')}]);return}S.legs=[];save();modal('결제를 완료하지 못했어요',`<p class="mute">${esc((j.error&&j.error.message)||'다시 좌석을 선택해 주세요.')}</p>`,[{t:'열차 다시 선택',fn:()=>go('search')}]);return}
    const rid=j.data.rid,det=await api('ticket/reservations/'+encodeURIComponent(rid));LAST=det.ok?det.data.reservation:null;
    if(me&&mode==='pay')await loadMileage();
-   S.last=rid;S.payId=null;S.cartId=null;S.legs=[];go('done')})()}
+   S.last=rid;S.payId=null;S.cartId=null;S.checkoutKey=null;S.checkoutDeadline=null;S.legs=[];go('done')})()}
  if(k==='guest'){(async()=>{const pw=val('lpw'),by=S.gby||'id',payload=by==='id'?{type:'guest',by:'id',rid:val('lid').toUpperCase(),pw}:{type:'guest',by:'phone',name:val('lnm'),phone:val('lph').replace(/\D/g,''),pw};
    const j=await api('guest/ticket',payload);if(!j.ok)return setErr('lerr',(j.error&&j.error.message)||'조회할 수 없어요.');
    GRES=j.data.reservations;S.glist=GRES.map(r=>r.id);setErr('lerr','');draw()})()}

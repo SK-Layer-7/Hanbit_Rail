@@ -24,7 +24,7 @@ function pay_held_reservation(string $mid, string $payRid, array $d, string $mod
         return;
     }
     $r = execute_query('SELECT * FROM hb_reservations WHERE reservation_id=?', [$payRid], true, true);
-    if (!$r || $r['member_id'] !== $mid || $r['status'] !== '결제대기') {
+    if (!$r || $r['member_id'] !== $mid || $r['status'] !== '결제대기' || (int) $r['checkout_pending'] !== 0) {
         fail('HOLD_EXPIRED', '결제 기한이 지나 예약이 취소되었어요. 다시 예매해 주세요.', null, 409);
         return;
     }
@@ -68,7 +68,7 @@ function pay_held_reservation(string $mid, string $payRid, array $d, string $mod
             $st = $pdo->prepare(
                 "UPDATE hb_reservations SET status='발권완료', pay_method=?, card_last4=?, "
                 . "paid_at=now(), total_amount=?, coupon_id=?, coupon_off=? "
-                . "WHERE reservation_id=? AND member_id=? AND status='결제대기'");
+                . "WHERE reservation_id=? AND member_id=? AND status='결제대기' AND checkout_pending=0 AND deadline_at>NOW()");
             $st->execute([$method, $cardLast4, $total, $couponId, $off, $payRid, $mid]);
             if ($st->rowCount() === 0) {
                 throw new HbTxAbort('HOLD_EXPIRED');
@@ -96,6 +96,117 @@ function pay_held_reservation(string $mid, string $payRid, array $d, string $mod
     ok(['rid' => $payRid, 'status' => '발권완료', 'total' => $total, 'couponOff' => $off]);
 }
 
+/** 결제창 진입 시 생성한 5분 선점을 결제 또는 회원의 20분 예약으로 확정한다. */
+function finish_checkout(array $d, string $mode): void {
+    $key = (string) ($d['checkoutKey'] ?? '');
+    if ($key === '' || !in_array($key, $_SESSION['checkout_keys'] ?? [], true)) {
+        fail('HOLD_EXPIRED', '좌석 선점이 끝났어요. 다시 선택해 주세요.', null, 409);
+        return;
+    }
+    $mid = current_member();
+    $method = $d['method'] ?? null;
+    if ($mode === 'hold' && !$mid) {
+        fail('LOGIN_REQUIRED', '예약만 하기는 회원만 이용할 수 있어요.', null, 401);
+        return;
+    }
+    if ($mode === 'pay' && !in_array($method, HB_PAY_METHODS, true)) {
+        fail('VALIDATION_ERROR', '결제 수단을 선택해 주세요.', 'method');
+        return;
+    }
+    $guest = null;
+    if (!$mid) {
+        $g = is_array($d['guest'] ?? null) ? $d['guest'] : [];
+        $name = trim((string) ($g['name'] ?? ''));
+        $phone = digits((string) ($g['phone'] ?? ''));
+        $pw = (string) ($g['pw'] ?? '');
+        if ($name === '' || !preg_match(RE_PHONE, $phone) || !preg_match(RE_PW4, $pw)
+            || $pw !== (string) ($g['pw2'] ?? '')) {
+            fail('VALIDATION_ERROR', '비회원 정보를 확인해 주세요.', 'guest');
+            return;
+        }
+        $guest = ['name' => $name, 'phone' => $phone, 'hash' => werkzeug_generate_password_hash($pw)];
+    }
+    $tail = $method === '신용·체크카드' ? substr(digits((string) ($d['cardLast4'] ?? '')), -4) : '';
+    $last4 = strlen($tail) === 4 ? $tail : null;
+    try {
+        $result = hb_run_tx(function (PDO $pdo) use ($key, $mid, $mode, $method, $guest, $last4, $d): array {
+            $st = $pdo->prepare('SELECT * FROM hb_reservations WHERE checkout_key=? AND checkout_pending=1 FOR UPDATE');
+            $st->execute([$key]);
+            $r = $st->fetch(PDO::FETCH_ASSOC);
+            if (!$r || $r['status'] !== '결제대기' || $r['deadline_at'] <= date('Y-m-d H:i:s')
+                || $r['member_id'] !== $mid) {
+                throw new HbTxAbort('HOLD_EXPIRED');
+            }
+            $st = $pdo->prepare('SELECT unit_fare FROM hb_reservation_legs WHERE reservation_id=?');
+            $st->execute([$r['reservation_id']]);
+            $pax = ['ad' => (int) $r['pax_adult'], 'ch' => (int) $r['pax_child'], 'se' => (int) $r['pax_senior']];
+            $base = 0;
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $leg) {
+                $base += hb_leg_fare((int) $leg['unit_fare'], $pax);
+            }
+            if ($base < 1) {
+                throw new HbTxAbort('HOLD_EXPIRED');
+            }
+            $coupon = null;
+            $off = 0;
+            if ($mid && $mode === 'pay' && !empty($d['coupon'])) {
+                $st = $pdo->prepare('SELECT c.rate FROM hb_member_coupons uc JOIN hb_coupons c ON c.coupon_id=uc.coupon_id '
+                    . 'WHERE uc.member_id=? AND uc.coupon_id=? AND uc.used=0');
+                $st->execute([$mid, $d['coupon']]);
+                $rate = $st->fetchColumn();
+                if ($rate === false) {
+                    throw new HbTxAbort('COUPON_USED');
+                }
+                $coupon = (string) $d['coupon'];
+                $off = r100($base * (float) $rate);
+            }
+            $total = $base - $off;
+            if (isset($d['amount']) && (int) $d['amount'] !== $total) {
+                throw new HbTxAbort('AMOUNT_MISMATCH');
+            }
+            $st = $pdo->prepare("UPDATE hb_reservations SET checkout_pending=0, checkout_key=NULL, "
+                . "guest_name=?, guest_phone=?, guest_pw_hash=?, total_amount=?, coupon_id=?, coupon_off=?, "
+                . "pay_method=?, card_last4=?, status=?, paid_at=?, deadline_at=? "
+                . "WHERE reservation_id=? AND checkout_pending=1 AND deadline_at>NOW()");
+            $st->execute([$guest['name'] ?? null, $guest['phone'] ?? null, $guest['hash'] ?? null,
+                $total, $coupon, $off, $mode === 'pay' ? $method : null, $last4,
+                $mode === 'pay' ? '발권완료' : '결제대기', $mode === 'pay' ? date('Y-m-d H:i:s') : null,
+                $mode === 'hold' ? date('Y-m-d H:i:s', time() + 1200) : $r['deadline_at'], $r['reservation_id']]);
+            if ($st->rowCount() !== 1) {
+                throw new HbTxAbort('HOLD_EXPIRED');
+            }
+            if ($coupon) {
+                $st = $pdo->prepare(SQL_USE_COUPON);
+                $st->execute([$mid, $coupon]);
+                if ($st->rowCount() !== 1) {
+                    throw new HbTxAbort('COUPON_USED');
+                }
+            }
+            return ['rid' => $r['reservation_id'], 'status' => $mode === 'pay' ? '발권완료' : '결제대기',
+                'total' => $total, 'couponOff' => $off];
+        });
+    } catch (HbTxAbort $e) {
+        $messages = ['HOLD_EXPIRED' => '좌석 선점이 끝났어요. 다시 선택해 주세요.',
+            'COUPON_USED' => '이미 사용한 쿠폰이에요.', 'AMOUNT_MISMATCH' => '결제 금액을 다시 확인해 주세요.'];
+        fail($e->abortCode, $messages[$e->abortCode] ?? '결제하지 못했어요.', null, 409);
+        return;
+    } catch (Throwable $e) {
+        fail('SERVER_ERROR', '결제 처리 중 오류가 발생했어요.', null, 500);
+        return;
+    }
+    $_SESSION['checkout_keys'] = array_values(array_diff($_SESSION['checkout_keys'] ?? [], [$key]));
+    if (!empty($d['cartId'])) {
+        [$clause, $params] = cart_owner_clause();
+        execute_query('DELETE FROM hb_cart_items WHERE cart_id=? AND ' . $clause,
+            array_merge([(string) $d['cartId']], $params));
+    }
+    if (!$mid) {
+        $_SESSION['guest_rids'] = array_values(array_unique(array_merge(guest_rids(), [$result['rid']])));
+    }
+    hb_access_note(['checkout' => 'completed', 'mode' => $mode, 'rid' => $result['rid']]);
+    ok($result, 201);
+}
+
 hb_route('POST', '/ticket/pay', function (): void {
     expire_holds();
     $d = body();
@@ -106,6 +217,10 @@ hb_route('POST', '/ticket/pay', function (): void {
     }
     if (empty($d['agree'])) {
         fail('VALIDATION_ERROR', '필수 약관에 동의해 주세요.', 'agree');
+        return;
+    }
+    if (!empty($d['checkoutKey'])) {
+        finish_checkout($d, $mode);
         return;
     }
     // 예약승차권 결제전환은 요청의 legs/pax 를 보지 않고 따로 처리.
