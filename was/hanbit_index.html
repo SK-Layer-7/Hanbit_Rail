@@ -867,7 +867,7 @@ V.pay=()=>{const me=getMe(),q=S.q;let normal=0,total=0;
  return `<div class="pgrid"><div>
  <div class="box"><h3>여정 확인</h3>${legs}</div>
  <form id="payf" data-form="pay" novalidate>
- <div class="box"><h3>예매자 정보</h3>${me?`<p><b>${esc(me.name)}</b> 님 (${esc(me.id)}) · ${esc(fmtP(me.phone))}</p><p class="mute"><small>철도회원은 "예약만 하기"로 20분 동안 좌석을 확보해 둘 수 있어요.</small></p>`:`<p class="mute"><small>비회원으로 예매합니다. <a class="lnk" href="#login" data-act="after" data-v="pay">로그인</a>하면 마일리지와 쿠폰을 쓸 수 있어요.</small></p>
+ <div class="box"><h3>예매자 정보</h3>${me?`<p><b>${esc(me.name)}</b> 님 (${esc(me.id)}) · ${esc(fmtP(me.phone))}</p><p class="mute"><small>철도회원은 "예약만 하기"로 20분 동안 좌석을 확보해 둘 수 있어요.</small></p>`:`<p class="mute"><small>비회원으로 예매합니다.</small></p>
   <div class="two"><div><label class="f" for="gn">이름</label><input class="in" id="gn" name="gn" maxlength="20" autocomplete="name"></div><div><label class="f" for="gp">휴대폰 번호</label><input class="in" id="gp" name="gp" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel"></div>
   <div><label class="f" for="gw">비밀번호 (숫자 4자리)</label><input class="in" id="gw" name="gw" type="password" inputmode="numeric" maxlength="4"></div><div><label class="f" for="gw2">비밀번호 확인</label><input class="in" id="gw2" name="gw2" type="password" inputmode="numeric" maxlength="4"></div></div>`}</div>
  ${me?`<div class="box"><h3>할인쿠폰</h3><select class="in" id="cpsel" aria-label="할인쿠폰 선택"><option value="">사용 안 함</option>${cps.map(c=>`<option value="${esc(c.id)}"${c.id===S.coupon?' selected':''}>${esc(c.name)}</option>`).join('')}</select>${cps.length?'':'<p class="mute" style="margin-top:8px"><small>사용할 수 있는 쿠폰이 없어요.</small></p>'}</div>`:''}
@@ -1056,13 +1056,8 @@ async function releaseCheckout(){
  const key=S.checkoutKey;S.checkoutKey=null;S.checkoutDeadline=null;save();
  await api('ticket/checkout/release',{key});
 }
-window.addEventListener('pagehide',()=>{
- if(CUR==='pay'&&S.checkoutKey){
-  const key=S.checkoutKey;
-  S.checkoutKey=null;S.checkoutDeadline=null;save();
-  navigator.sendBeacon(HB.base+'/api/ticket/checkout/release',new Blob([JSON.stringify({key})],{type:'application/json'}));
- }
-});
+// 화면 새로고침 중에는 선점을 유지한다. 만료는 서버가 처리하고,
+// 열차 다시 선택은 releaseCheckout()으로 즉시 해제한다.
 
 async function autoSeat(){const c=S.cur,N=paxN();const freeIn=(L,tk)=>{const out=[];for(let r=1;r<=L.rows;r++)for(const s of L.cols){if(out.length>=N)break;if(!tk.has(r+s))out.push(r+s)}return out};
  let tk=new Set(c.taken),free=freeIn(c.layout,tk);
