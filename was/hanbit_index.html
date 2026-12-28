@@ -152,6 +152,8 @@ table{width:100%;border-collapse:collapse;font-size:15px;border-top:2px solid va
 .step{font-size:14px;font-weight:700;color:var(--hi);margin-bottom:8px}
 .days{display:flex;gap:8px;overflow-x:auto;margin:16px 0;padding-bottom:4px}
 .days button{flex:none;min-width:84px;min-height:56px;border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;line-height:1.25;font-size:14px}.days button[aria-pressed=true]{background:var(--btn);color:#fff;border-color:var(--btn)}.days .we{color:var(--red)}.days [aria-pressed=true] .we{color:#fff}
+.result-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;margin:4px 0 16px}.result-count{margin:0;font-size:14px;color:var(--mute)}.result-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.result-controls label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;white-space:nowrap}.result-controls select{width:auto;min-width:135px;min-height:40px;padding:0 12px;font-size:14px}.result-controls select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media(max-width:600px){.result-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.result-controls label{display:block}.result-controls select{width:100%;min-width:0;margin-top:5px}}@media(max-width:400px){.result-controls{grid-template-columns:1fr}}
 .tlist{display:grid;gap:10px}
 .trow{display:grid;grid-template-columns:130px 70px minmax(0,1fr) 70px 150px 150px;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
 .ttime b{font-size:22px;display:block;line-height:1.1;font-variant-numeric:tabular-nums}.ttime small{color:var(--mute)}.ttime.e{text-align:right}
@@ -882,16 +884,20 @@ V['discount-items']=()=>`<p>철도회원이라면 누구나 쓸 수 있는 한�
 
 V.search=()=>{const q=S.q,md=SEARCHMETA||{dep:q.dep,arr:q.arr,date:q.date},N=paxN();
  const lo=S.legs.length?q.date:TODAY;let st=addD(md.date,-3);if(st<lo)st=lo;const days=[];for(let i=0;i<7;i++){const d=addD(st,i);if(d<=MAXD)days.push(d)}
- const f=S.filt||'all';
+ const f=S.filt||'all',after=[0,6,9,12,15,18,21].includes(+S.departAfter)?+S.departAfter:0,sort=['departure','arrival','duration','price'].includes(S.trainSort)?S.trainSort:'departure';
+ const cheapest=tr=>Math.min(...Object.values(tr.fares||{}).filter(fa=>fa&&fa.status==='OK').map(fa=>+fa.total));
+ const metric=tr=>sort==='arrival'?tr.t+tr.dm:sort==='duration'?tr.dm:sort==='price'?cheapest(tr):tr.t;
+ const shown=LIST.map((tr,i)=>({tr,i})).filter(({tr})=>tr.t>=after*60).sort((a,b)=>metric(a.tr)-metric(b.tr)||a.tr.t-b.tr.t);
  const fb=(tr,i,c)=>{const fa=tr.fares[c];if(!fa)return `<span class="fare na">${c==='특실'?'특실':'일반실'}<b>-</b></span>`;
   const ok=fa.status==='OK',lbl=fa.status==='DEPARTED'?'출발함':fa.status==='SOLD_OUT'?'매진':fa.status==='INSUFFICIENT'?'잔여 부족':won(fa.total),sub=fa.status==='DEPARTED'?'예매 마감':`잔여 ${fa.remain}석`;
   return `<button class="fare${ok?'':' so'}" data-act="pick" data-v="${i}" data-c="${c}"${ok?'':' disabled'}><span>${c==='특실'?'특실':'일반실'}</span><b>${lbl}</b><small>${sub}</small></button>`};
- const rows=LIST.map((tr,i)=>`<div class="trow"><div class="ti">${badge(tr.k)}<b>${tr.no}</b><br><small class="mute">${TT[tr.k].name}</small></div><div class="ttime"><b>${hm(tr.t)}</b><small>${md.dep}</small></div><div class="tdur">${dur(tr.dm)}<i></i></div><div class="ttime e"><b>${hm(tr.t+tr.dm)}</b><small>${md.arr}</small></div>${fb(tr,i,'일반')}${fb(tr,i,'특실')}</div>`).join('');
+ const rows=shown.map(({tr,i})=>`<div class="trow"><div class="ti">${badge(tr.k)}<b>${tr.no}</b><br><small class="mute">${TT[tr.k].name}</small></div><div class="ttime"><b>${hm(tr.t)}</b><small>${md.dep}</small></div><div class="tdur">${dur(tr.dm)}<i></i></div><div class="ttime e"><b>${hm(tr.t+tr.dm)}</b><small>${md.arr}</small></div>${fb(tr,i,'일반')}${fb(tr,i,'특실')}</div>`).join('');
  return `${q.trip==='round'?`<div class="step">왕복 ${S.legs.length+1}/2 · ${S.legs.length?'오는 열차':'가는 열차'} 선택</div>`:''}
  <div class="sumbar"><span class="rt">${md.dep} → ${md.arr}</span><span>${fmtD(md.date)}</span><span class="mute">${paxTxt(q)}</span><a class="btn ghost sm" href="#book">조건 변경</a></div>
  <div class="days" role="group" aria-label="날짜 선택">${days.map(d=>{const w=pd(d).getDay();return `<button data-act="day" data-v="${d}" aria-pressed="${d===md.date}"><span class="${w===0||w===6?'we':''}">${DOW[w]}</span><br><b>${pd(d).getMonth()+1}.${pd(d).getDate()}</b></button>`}).join('')}</div>
  <div class="chips" role="group" aria-label="열차 종류">${[['all','전체'],['HX','HX 한빛고속'],['SB','새빛'],['DS','다솜']].map(([k,l])=>`<button class="chip" data-act="filt" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
-  <div class="tlist">${SEARCHERR?`<div class="box empty" role="alert"><h3>열차를 불러오지 못했어요</h3><p class="mute">${esc(SEARCHERR)}</p><button class="btn" data-act="retrySearch">다시 조회</button></div>`:rows||'<div class="box empty">조건에 맞는 열차가 없어요. 다른 열차 종류를 선택해 보세요.</div>'}</div>
+ <div class="result-tools"><p class="result-count" role="status">${LIST.length}편 중 ${shown.length}편 표시</p><div class="result-controls"><label for="depart-after">출발 시간 <select class="in" id="depart-after">${[[0,'전체 시간'],[6,'06:00 이후'],[9,'09:00 이후'],[12,'12:00 이후'],[15,'15:00 이후'],[18,'18:00 이후'],[21,'21:00 이후']].map(([h,label])=>`<option value="${h}"${h===after?' selected':''}>${label}</option>`).join('')}</select></label><label for="train-sort">정렬 <select class="in" id="train-sort">${[['departure','출발 빠른 순'],['arrival','도착 빠른 순'],['duration','소요 시간 짧은 순'],['price','예약 가능 최저가 순']].map(([key,label])=>`<option value="${key}"${key===sort?' selected':''}>${label}</option>`).join('')}</select></label></div></div>
+  <div class="tlist">${SEARCHERR?`<div class="box empty" role="alert"><h3>열차를 불러오지 못했어요</h3><p class="mute">${esc(SEARCHERR)}</p><button class="btn" data-act="retrySearch">다시 조회</button></div>`:rows||`<div class="box empty">조건에 맞는 열차가 없어요. 출발 시간이나 열차 종류를 바꿔 보세요.${after||f!=='all'?'<br><button class="btn ghost sm" data-act="resetSearchFilters" style="margin-top:12px">필터 초기화</button>':''}</div>`}</div>
  <p class="mute" style="margin-top:14px"><small>표시 운임은 선택한 승객 전체 합계이며, 시간표와 잔여석은 실습용 가상 데이터예요.</small></p>`};
 
 const seatGrid=(cur,view)=>{const L=cur.layout,left=L.cols.slice(0,L.aisle),right=L.cols.slice(L.aisle),gc=`28px repeat(${left.length},44px) 22px repeat(${right.length},44px)`,tk=new Set(cur.taken||[]);
@@ -1149,9 +1155,10 @@ document.addEventListener('click',e=>{
  case 'gby':S.gby=v;S.glist=null;draw();break;
  case 'day':{(async()=>{if(S.legs.length)S.q.ret=v;else{S.q.date=v;if(S.q.trip==='round'&&S.q.ret<v)S.q.ret=v}save();await doSearch();draw()})();break}
  case 'retrySearch':{(async()=>{await doSearch();draw()})();break}
- case 'ttBook':{const t=S.tt||{dep:'서울',arr:'부산',date:TODAY};if(t.dep===t.arr||t.date<TODAY||t.date>MAXD){toast('출발역, 도착역과 날짜를 다시 확인해 주세요.');break}S.q={dep:t.dep,arr:t.arr,date:t.date,ret:t.date,trip:'one',ad:1,ch:0,se:0};S.legs=[];S.filt='all';S.cur=null;S.payId=null;S.cartId=null;go('search');break}
+ case 'ttBook':{const t=S.tt||{dep:'서울',arr:'부산',date:TODAY};if(t.dep===t.arr||t.date<TODAY||t.date>MAXD){toast('출발역, 도착역과 날짜를 다시 확인해 주세요.');break}S.q={dep:t.dep,arr:t.arr,date:t.date,ret:t.date,trip:'one',ad:1,ch:0,se:0};S.legs=[];S.filt='all';S.departAfter=0;S.trainSort='departure';S.cur=null;S.payId=null;S.cartId=null;go('search');break}
  case 'retryRes':{(async()=>{await loadRes(CUR==='mypage'?'recent':CUR);draw()})();break}
  case 'filt':{S.filt=v;save();(async()=>{await doSearch();draw()})();break}
+ case 'resetSearchFilters':{S.filt='all';S.departAfter=0;S.trainSort='departure';save();(async()=>{await doSearch();draw()})();break}
  case 'pick':{(async()=>{const tr=LIST[+v],cls=b.dataset.c,sd=await loadSeats(tr.id,cls);if(!sd.ok){toast('좌석 정보를 불러오지 못했어요');return}const md=SEARCHMETA;S.cur={tr:{id:tr.id,k:tr.k,no:tr.no,t:tr.t,dm:tr.dm,dep:md.dep,arr:md.arr,date:md.date},cls,unit:tr.fares[cls].unit,car:sd.data.car,cars:sd.data.cars,layout:sd.data.layout,taken:sd.data.taken,seats:[]};go('seat')})();break}
  case 'car':{(async()=>{const c=S.cur,sd=await loadSeats(c.tr.id,c.cls,+v);if(sd.ok&&S.cur===c)applySeatAvailability(c,sd);else if(!sd.ok)toast('좌석 현황을 불러오지 못했어요')})();break}
  case 'seat':{const c=S.cur,car=c.car,i=c.seats.findIndex(z=>z.car===car&&z.seat===v);if(i>=0){c.seats.splice(i,1);save();draw();break}
@@ -1189,6 +1196,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const gl=e.target.c
  if(e.target.id==='slides'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();e.target.scrollBy({left:e.target.clientWidth*(e.key==='ArrowLeft'?-1:1),behavior:'smooth'})}
  if(e.key==='Enter'&&['stq','nq','fq','vq'].includes(e.target.id)){e.preventDefault();({stq:()=>{S.stq=e.target.value;draw()},nq:()=>{S.nq=e.target.value;draw()},fq:()=>{S.fq=e.target.value;draw()},vq:()=>document.querySelector('[data-act=vlook]').click()})[e.target.id]()}});
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='depart-after'){S.departAfter=+t.value;save();draw();$('#depart-after')?.focus();return}
+ if(t.id==='train-sort'){S.trainSort=t.value;save();draw();$('#train-sort')?.focus();return}
  if(t.name==='method'){const c=$('#cardf');if(c)c.hidden=t.value!=='신용·체크카드'}
  if(t.id==='msel'||t.id==='related'){const v=t.value;if(t.id==='related')t.value='';if(v)go(v)}
  if(t.id==='cpsel'){S.coupon=t.value;save();const tmp=document.createElement('div');tmp.innerHTML=V.pay();const na=tmp.querySelector('.pgrid>aside'),oa=document.querySelector('.pgrid>aside');if(na&&oa)oa.replaceWith(na)}
@@ -1198,7 +1207,7 @@ document.addEventListener('input',e=>{if(e.target.id==='station-query')renderSta
 document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();const val=n=>(f.elements[n]?f.elements[n].value:'').trim();
  if(k==='book'){const P=n=>+$('#p-'+n).textContent;const q={dep:val('dep'),arr:val('arr'),date:val('date'),ret:val('ret'),trip:val('trip'),ad:P('ad'),ch:P('ch'),se:P('se')};
   const m=q.dep===q.arr?'출발역과 도착역이 같아요.':!q.date||q.date<TODAY||q.date>MAXD?'가는 날은 오늘부터 30일 이내로 골라 주세요.':q.trip==='round'&&(!q.ret||q.ret<q.date||q.ret>MAXD)?'오는 날은 가는 날 이후, 30일 이내로 골라 주세요.':q.ad+q.se<1?'어른 또는 경로 승객이 1명 이상 있어야 해요.':'';
-  if(m)return setErr('berr',m);S.q=q;S.legs=[];S.filt='all';S.cur=null;S.payId=null;S.cartId=null;go('search')}
+  if(m)return setErr('berr',m);S.q=q;S.legs=[];S.filt='all';S.departAfter=0;S.trainSort='departure';S.cur=null;S.payId=null;S.cartId=null;go('search')}
  if(k==='pay'){const me=getMe(),mode=(e.submitter&&e.submitter.dataset.mode)||'pay';let g=null;
   if(!me){g={name:val('gn'),phone:val('gp').replace(/\D/g,''),pw:val('gw'),pw2:val('gw2')};if(!g.name)return setErr('perr','예매자 이름을 입력해 주세요.');if(!PHONE.test(g.phone))return setErr('perr','휴대폰 번호를 확인해 주세요.');if(!/^\d{4}$/.test(g.pw))return setErr('perr','비밀번호는 숫자 4자리로 입력해 주세요.');if(g.pw!==g.pw2)return setErr('perr','비밀번호 확인이 일치하지 않아요.')}
   const method=(f.querySelector('[name=method]:checked')||{}).value;
