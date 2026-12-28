@@ -436,7 +436,8 @@ details.vc{border:1px solid var(--line);border-radius:14px;background:var(--card
 .tk .m{border-left-color:#1685c8}.tk.cx{opacity:.72}
 .radio label{background:#fff}.radio label:has(input:checked){background:#e8f4ff}
 .empty{padding:48px 22px}.empty h3{margin-bottom:8px}
-.hb-loading{min-height:45vh;display:grid;place-content:center;text-align:center;gap:8px;color:#315e89;padding:36px}.hb-loading strong{font-size:20px}
+.hb-loading{min-height:45vh;display:grid;place-content:center;text-align:center;gap:8px;color:#315e89;padding:36px;visibility:hidden;animation:hb-loading-show 0s .8s forwards}.hb-loading strong{font-size:20px}
+@keyframes hb-loading-show{to{visibility:visible}}
 table{border-top-color:#176bb3;background:#fff}th{background:#edf5fc;color:#173e67}
 .cards .box{transition:transform .18s,box-shadow .18s}.cards a.box:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgb(20 76 132/.11)}
 details.q{background:#fff;border:1px solid #dce8f4;border-radius:12px;margin-bottom:8px;padding:0 14px}details.q summary{padding:14px 4px}
@@ -461,6 +462,9 @@ details.q{background:#fff;border:1px solid #dce8f4;border-radius:12px;margin-bot
 </header>
 <div class="smap" id="smap" hidden role="dialog" aria-modal="true" aria-label="전체 메뉴"><div class="wrap"><div class="hdr"><h2>전체 메뉴</h2><button class="allbtn" data-act="smapx" aria-label="전체 메뉴 닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="cols" id="smapc"></div></div></div>
 <main id="app"><div class="hb-loading" role="status"><strong>한빛철도 화면을 준비하고 있어요</strong><span>잠시만 기다려 주세요.</span></div><noscript><style>.hb-loading{display:none}</style><p class="wrap band">이 사이트는 JavaScript가 필요해요.</p></noscript></main>
+<script>
+setTimeout(()=>{const box=document.querySelector('#app > .hb-loading');if(!box)return;box.setAttribute('role','alert');box.innerHTML='<strong>화면을 불러오는 데 시간이 걸리고 있어요</strong><a href="">새로고침</a>'},10000);
+</script>
 <footer class="ft"><svg class="hb-logo-filter" aria-hidden="true" focusable="false" width="0" height="0">
   <defs><filter id="hb-on-light" color-interpolation-filters="sRGB">
    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 3 0 -1.8" result="mark"/>
