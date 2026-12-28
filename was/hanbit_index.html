@@ -907,7 +907,7 @@ V['guest-history']=()=>{const list=(S.ghist||[]).map(findRes).filter(Boolean);re
 
 V.timetable=()=>{const t=S.tt||{dep:'서울',arr:'부산',date:TODAY};const list=t.dep===t.arr?[]:trains(t.dep,t.arr,t.date);
  return `<form class="box" data-form="tt" novalidate><div class="two"><div><label class="f" for="tdep">출발역</label><select class="in" id="tdep" name="dep">${NAMES.map(n=>`<option${n===t.dep?' selected':''}>${n}</option>`).join('')}</select></div><div><label class="f" for="tarr">도착역</label><select class="in" id="tarr" name="arr">${NAMES.map(n=>`<option${n===t.arr?' selected':''}>${n}</option>`).join('')}</select></div><div><label class="f" for="tdate">날짜</label><input class="in" type="date" id="tdate" name="date" value="${t.date}" min="${TODAY}" max="${MAXD}"></div></div><div class="row" style="margin-top:14px"><button class="btn">시간표 조회</button></div></form>
- ${list.length?`<p><b>${t.dep} → ${t.arr}</b> · ${fmtD(t.date)} · 거리 약 ${km(t.dep,t.arr)}km · ${list.length}편</p>${tbl(['열차','출발','도착','소요 시간','일반실 (어른)','특실 (어른)'],list.map(tr=>[`${badge(tr.k)}${tr.no}`,hm(tr.t),hm(tr.t+tr.dm),dur(tr.dm),won(fare(tr,'일반')),TT[tr.k].cars.some(c=>c[1]==='특실')?won(fare(tr,'특실')):'-']),[4,5])}`:'<div class="box empty">출발역과 도착역을 다르게 골라 주세요.</div>'}`};
+ ${list.length?`<div class="row" style="justify-content:space-between;align-items:center;margin:18px 0 12px;gap:12px"><div><b>${t.dep} → ${t.arr}</b> · ${fmtD(t.date)} · 거리 약 ${km(t.dep,t.arr)}km · ${list.length}편<br><small class="mute">이 표는 운행 시간과 어른 1명 기준 운임 안내예요. 예매 화면에서 잔여 좌석을 확인하고 열차를 선택하세요.</small></div><button class="btn" type="button" data-act="ttBook">잔여석 확인·열차 선택</button></div>${tbl(['열차','출발','도착','소요 시간','일반실 (어른)','특실 (어른)'],list.map(tr=>[`${badge(tr.k)}${tr.no}`,hm(tr.t),hm(tr.t+tr.dm),dur(tr.dm),won(fare(tr,'일반')),TT[tr.k].cars.some(c=>c[1]==='특실')?won(fare(tr,'특실')):'-']),[4,5])}`:'<div class="box empty">출발역과 도착역을 다르게 골라 주세요.</div>'}`};
 
 const stFac=n=>FAC.filter((x,i)=>((hash(n)>>i)&1)||['서울','대전','부산','동대구'].includes(n));
 const stStop=n=>['서울','대전','동대구','부산','광주송정','오송','익산'].includes(n)?'HX · 새빛 · 다솜':'새빛 · 다솜';
@@ -1099,6 +1099,7 @@ document.addEventListener('click',e=>{
  case 'gby':S.gby=v;S.glist=null;draw();break;
  case 'day':{(async()=>{if(S.legs.length)S.q.ret=v;else{S.q.date=v;if(S.q.trip==='round'&&S.q.ret<v)S.q.ret=v}save();await doSearch();draw()})();break}
  case 'retrySearch':{(async()=>{await doSearch();draw()})();break}
+ case 'ttBook':{const t=S.tt||{dep:'서울',arr:'부산',date:TODAY};if(t.dep===t.arr||t.date<TODAY||t.date>MAXD){toast('출발역, 도착역과 날짜를 다시 확인해 주세요.');break}S.q={dep:t.dep,arr:t.arr,date:t.date,ret:t.date,trip:'one',ad:1,ch:0,se:0};S.legs=[];S.filt='all';S.cur=null;S.payId=null;S.cartId=null;go('search');break}
  case 'retryRes':{(async()=>{await loadRes(CUR==='mypage'?'recent':CUR);draw()})();break}
  case 'filt':{S.filt=v;save();(async()=>{await doSearch();draw()})();break}
  case 'pick':{(async()=>{const tr=LIST[+v],cls=b.dataset.c,sd=await loadSeats(tr.id,cls);if(!sd.ok){toast('좌석 정보를 불러오지 못했어요');return}const md=SEARCHMETA;S.cur={tr:{id:tr.id,k:tr.k,no:tr.no,t:tr.t,dm:tr.dm,dep:md.dep,arr:md.arr,date:md.date},cls,unit:tr.fares[cls].unit,car:sd.data.car,cars:sd.data.cars,layout:sd.data.layout,taken:sd.data.taken,seats:[]};go('seat')})();break}
