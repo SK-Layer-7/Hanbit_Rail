@@ -1106,7 +1106,12 @@ document.addEventListener('click',e=>{
  case 'filt':{S.filt=v;save();(async()=>{await doSearch();draw()})();break}
  case 'pick':{(async()=>{const tr=LIST[+v],cls=b.dataset.c,sd=await loadSeats(tr.id,cls);if(!sd.ok){toast('좌석 정보를 불러오지 못했어요');return}const md=SEARCHMETA;S.cur={tr:{id:tr.id,k:tr.k,no:tr.no,t:tr.t,dm:tr.dm,dep:md.dep,arr:md.arr,date:md.date},cls,unit:tr.fares[cls].unit,car:sd.data.car,cars:sd.data.cars,layout:sd.data.layout,taken:sd.data.taken,seats:[]};go('seat')})();break}
  case 'car':{(async()=>{const c=S.cur,sd=await loadSeats(c.tr.id,c.cls,+v);if(sd.ok&&S.cur===c)applySeatAvailability(c,sd);else if(!sd.ok)toast('좌석 현황을 불러오지 못했어요')})();break}
- case 'seat':{const c=S.cur,i=c.seats.findIndex(z=>z.car===c.car&&z.seat===v);if(i>=0)c.seats.splice(i,1);else if(c.seats.length<paxN())c.seats.push({car:c.car,seat:v});else{toast(`${paxN()}석까지 선택할 수 있어요. 다른 좌석을 먼저 해제하세요`);break}save();draw();break}
+ case 'seat':{const c=S.cur,car=c.car,i=c.seats.findIndex(z=>z.car===car&&z.seat===v);if(i>=0){c.seats.splice(i,1);save();draw();break}
+  (async()=>{const sd=await loadSeats(c.tr.id,c.cls,car);if(S.cur!==c||CUR!=='seat'||c.car!==car)return;if(!sd.ok){toast('좌석 현황을 불러오지 못했어요');return}applySeatAvailability(c,sd);
+   if(c.taken.includes(v)){toast('다른 이용자가 먼저 예약한 좌석이에요. 다른 좌석을 선택해 주세요.');return}
+   if(c.seats.some(z=>z.car===car&&z.seat===v))return;
+   if(c.seats.length>=paxN()){toast(`${paxN()}석까지 선택할 수 있어요. 다른 좌석을 먼저 해제하세요`);return}
+   c.seats.push({car,seat:v});save();draw()})();break}
  case 'unseat':{const c=S.cur,[car,seat]=v.split('|');c.seats=c.seats.filter(z=>z.car!==+car||z.seat!==seat);save();draw();break}
  case 'auto':autoSeat();break;
  case 'back':S.cur=null;go('search');break;
