@@ -79,8 +79,22 @@ label.f{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:14
 .bk.card{background:var(--card);border-radius:20px;padding:22px;box-shadow:0 20px 50px rgb(0 0 0/.18);color:var(--ink)}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
 .tabs button{min-height:40px;border:0;border-radius:9px;background:none;font-weight:700;cursor:pointer;color:var(--mute)}.tabs button[aria-pressed=true]{background:var(--card);color:var(--hi);box-shadow:0 1px 4px rgb(0 0 0/.12)}
-.stn select{font-size:20px;font-weight:800;border:0;border-bottom:2px solid var(--line);border-radius:0;background:transparent;min-height:48px;width:100%;padding:0;appearance:none;cursor:pointer}
-.bk .stn select option{font-size:16px;font-weight:500;letter-spacing:normal;color:var(--ink);background:#fff}
+.station-trigger{position:relative;display:block;width:100%;min-height:48px;padding:0 30px 0 8px;border:0;border-bottom:2px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-size:20px;font-weight:800;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.station-trigger::after{content:"";position:absolute;right:9px;top:50%;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);opacity:.55}
+.station-trigger:focus-visible,.station-choice:focus-visible,.station-tab:focus-visible,.station-close:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.station-trigger.in{padding:0 36px 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;font-weight:600}
+.station-modal{width:min(840px,calc(100vw - 32px));max-width:none;max-height:min(90dvh,880px);padding:0;border:0;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 28px 80px rgb(5 25 50/.32);overflow:hidden}
+.station-modal::backdrop{background:rgb(8 29 53/.6)}
+.station-shell{display:flex;flex-direction:column;max-height:min(90dvh,880px)}
+.station-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 28px;border-bottom:1px solid var(--line)}
+.station-head h2{margin:0;font-size:24px}.station-close{width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:30px;line-height:1;cursor:pointer}.station-close:hover{background:var(--soft)}
+.station-body{flex:1;min-height:0;padding:24px 28px 28px;overflow-y:auto;overscroll-behavior:contain}
+.station-search{position:relative}.station-search input{width:100%;height:54px;padding:0 56px 0 18px;border:1px solid #cbddeb;border-radius:12px;background:#e9f4fd;color:var(--ink);font-size:17px}.station-search input:focus{outline:3px solid #1aa3e850;border-color:var(--hi)}
+.station-search svg{position:absolute;right:18px;top:15px;color:var(--hi);pointer-events:none}
+.station-tabs{display:flex;margin:24px 0 18px;border-bottom:1px solid var(--line)}.station-tab{min-width:140px;padding:10px 22px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--mute);font-size:17px;font-weight:700;cursor:pointer}.station-tab[aria-pressed=true]{border-bottom-color:var(--hi);color:var(--hi)}
+.station-count{margin:0 0 12px;color:var(--mute);font-size:14px}.station-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.station-choice{min-height:48px;padding:7px 10px;border:1px solid #cbd6e2;border-radius:999px;background:var(--card);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}.station-choice:hover{border-color:var(--hi);background:var(--sel);color:var(--hi)}.station-choice[aria-pressed=true]{border-color:var(--hi);background:var(--sel);color:var(--hi)}
+.station-region{margin:20px 0 10px;font-size:16px;color:var(--navy)}.station-region:first-child{margin-top:0}.station-empty{padding:36px 12px;text-align:center;color:var(--mute)}body.station-dialog-open{overflow:hidden}
+@media(max-width:600px){.station-modal{width:100vw;height:100dvh;max-height:none;border-radius:0}.station-shell{height:100dvh;max-height:none}.station-head{padding:16px 20px}.station-head h2{font-size:20px}.station-body{padding:18px 20px 24px}.station-tabs{margin-top:18px}.station-tab{flex:1;min-width:0;font-size:16px}.station-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.station-choice{font-size:15px}}
 .swap{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;color:var(--hi);flex:none}
 .paxd{position:relative}.paxd summary{list-style:none;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;display:flex;align-items:center;cursor:pointer;background:var(--card);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.paxd summary::-webkit-details-marker{display:none}
 .paxp{position:absolute;z-index:5;top:calc(100% + 6px);right:0;width:min(320px,86vw);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 14px 34px rgb(0 0 0/.18);display:grid;gap:6px}
@@ -256,8 +270,8 @@ details.vc{border:1px solid var(--line);border-radius:14px;background:var(--card
 .hb-card .err {grid-column:1/-1}
 .hb-card .err:empty {display:none}
 .hb-card label {display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500;color:#55677e;margin:0}
-.hb-card .stn select {border:0;text-align:center;text-align-last:center;color:#122540;font-size:clamp(18px,1.5vw,20px);font-weight:800;letter-spacing:-.04em}
-.hb-card .stn select:has(option:checked:nth-child(17)) {font-size:18px}
+.hb-card .stn .station-trigger {border:0;text-align:center;color:#122540;font-size:clamp(18px,1.5vw,20px);font-weight:800;letter-spacing:-.04em}
+.hb-card .stn .station-trigger.long {font-size:18px}
 .hb-card .swap {margin-top:10px;color:#105bd4;box-shadow:0 2px 5px #1037630a}
 .hb-card .swap svg {width:26px;height:26px}
 .hb-card .fld {border-left:1px solid #dce5ef;padding:0 8px}
@@ -341,7 +355,7 @@ details.vc{border:1px solid var(--line);border-radius:14px;background:var(--card
  .hb-card #book,.hb-card #book:has(#retw:not([hidden])) {grid-template-columns:repeat(12,minmax(0,1fr));gap:14px 0;padding:20px 24px 24px}
  .hb-card .stn {grid-column:span 2}
  .hb-card .swap {grid-column:span 2;justify-self:center}
- .hb-card .stn select {font-size:20px}
+ .hb-card .stn .station-trigger {font-size:20px}
  .hb-card .fld,.hb-card .go {grid-column:span 6}
  .hb-card .fld:has(.paxd) {border-left:0}
  .hb-card #book:has(#retw:not([hidden])) .stn {grid-column:span 5}
@@ -400,7 +414,7 @@ details.vc{border:1px solid var(--line);border-radius:14px;background:var(--card
  .hb-card .paxp {width:calc(100vw - 72px)}
  .hb-card .paxp .pr {flex-wrap:wrap}
  .hb-card .cnt button {height:36px;width:36px}
- .hb-card .stn select:has(option:checked:nth-child(17)) {font-size:17px}
+ .hb-card .stn .station-trigger.long {font-size:17px}
  .hb-home .qm>a,.hb-security summary {font-size:13px}
  .hb-promo .slide {grid-template-columns:1.65fr 1fr}
 }
@@ -485,6 +499,13 @@ setTimeout(()=>{const box=document.querySelector('#app > .hb-loading');if(!box)r
   </div>
 </div></footer>
 <div id="modal" class="mdl" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt"><div id="mbody"></div><div class="mact" id="mact"></div></div></div>
+<dialog id="station-picker" class="station-modal" aria-labelledby="station-title"><div class="station-shell">
+  <div class="station-head"><h2 id="station-title">기차역 조회</h2><button type="button" class="station-close" data-act="stationClose" aria-label="역 선택 닫기">×</button></div>
+  <div class="station-body"><div class="station-search"><input id="station-query" type="search" placeholder="역 이름 또는 초성 검색 (서울: ㅅㅇ)" aria-label="역 이름 또는 초성 검색" autocomplete="off"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></div>
+    <div class="station-tabs" role="group" aria-label="역 목록 보기"><button type="button" class="station-tab" data-act="stationTab" data-v="all" aria-pressed="true">주요역</button><button type="button" class="station-tab" data-act="stationTab" data-v="region" aria-pressed="false">지역별</button></div>
+    <p id="station-count" class="station-count" role="status" aria-live="polite"></p><div id="station-results"></div>
+  </div>
+</div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="/static/md.js"></script>
 <!--HB_BOOT-->
@@ -564,6 +585,7 @@ const leaves=items=>items.flatMap(it=>it.id?[it]:leaves(it.c));
 const ST={서울:[37.556,126.972],용산:[37.530,126.965],광명:[37.416,126.885],수원:[37.266,127.000],천안아산:[36.794,127.104],오송:[36.620,127.327],대전:[36.332,127.434],김천구미:[36.114,128.181],동대구:[35.879,128.628],신경주:[35.798,129.139],울산:[35.552,129.139],부산:[35.115,129.042],익산:[35.940,126.946],전주:[35.850,127.162],광주송정:[35.138,126.791],목포:[34.791,126.386],여수엑스포:[34.753,127.749],청량리:[37.580,127.047],강릉:[37.764,128.900],포항:[36.072,129.343]};
 const NAMES=Object.keys(ST);
 const LINES=[{n:'경부축',c:'#0b5fb0',s:['서울','광명','수원','천안아산','오송','대전','김천구미','동대구','신경주','울산','부산']},{n:'호남축',c:'#1a9fd6',s:['용산','광명','천안아산','오송','익산','광주송정','목포']},{n:'전라축',c:'#e0803a',s:['익산','전주','여수엑스포']},{n:'동해축',c:'#2f9e8f',s:['청량리','강릉']},{n:'동남축',c:'#8a5cc4',s:['동대구','포항']}];
+const ST_REGIONS=[['수도권',['서울','용산','광명','수원','청량리']],['충청권',['천안아산','오송','대전']],['호남권',['익산','전주','광주송정','목포','여수엑스포']],['영남권',['김천구미','동대구','신경주','울산','부산','포항']],['강원권',['강릉']]];
 const FAC=['수유실','물품보관함','편의점','카페','렌터카','주차장','휠체어 대여','관광안내소'];
 const km=(a,b)=>{const[x1,y1]=ST[a],[x2,y2]=ST[b],r=Math.PI/180;const h=Math.sin((x2-x1)*r/2)**2+Math.cos(x1*r)*Math.cos(x2*r)*Math.sin((y2-y1)*r/2)**2;return Math.round(2*6371*Math.asin(Math.sqrt(h))*1.28+8)};
 const TT={
@@ -739,15 +761,32 @@ function util(){const me=getMe(),cart=(ME&&ME.counts?ME.counts.cart:CART.length)
  document.querySelectorAll('.gnb [data-top]').forEach(a=>a.classList.toggle('on',activeTop===+a.dataset.top))}
 
 /* ---------- 예매 폼 ---------- */
+const stationFieldMarkup=(id,name,label,value,extra='')=>`<button type="button" id="${id}-trigger" class="station-trigger${extra?' '+extra:''}${value.length>=5?' long':''}" data-act="stationOpen" data-v="${id}" data-label="${label}" aria-haspopup="dialog" aria-expanded="false" aria-controls="station-picker" aria-label="${label} ${esc(value)}, 역 변경">${esc(value)}</button><input type="hidden" id="${id}" name="${name}" value="${esc(value)}">`;
+const ST_CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const stationInitials=name=>Array.from(name,c=>{const n=c.charCodeAt(0)-0xac00;return n>=0&&n<11172?ST_CHO[Math.floor(n/588)]:c}).join('');
+let stationTargetId=null,stationReturnFocus=null,stationView='all';
+function renderStationChoices(){const raw=$('#station-query').value.trim().replace(/\s+/g,'').toLowerCase(),query=raw.endsWith('역')?raw.slice(0,-1):raw;
+ const matches=n=>!query||n.toLowerCase().includes(query)||stationInitials(n).includes(query);
+ const selected=stationTargetId?$('#'+stationTargetId)?.value:'';
+ const choice=n=>`<button type="button" class="station-choice" data-act="stationPick" data-v="${esc(n)}" aria-pressed="${n===selected}" aria-label="${esc(n)}역 선택">${esc(n)}</button>`;
+ const found=NAMES.filter(matches);$('#station-count').textContent=`${found.length}개 역`;
+ $('#station-results').innerHTML=!found.length?'<p class="station-empty">일치하는 역이 없어요. 다른 이름이나 초성을 입력해 주세요.</p>':stationView==='region'
+  ?ST_REGIONS.map(([title,names])=>{const items=names.filter(matches);return items.length?`<section><h3 class="station-region">${title}</h3><div class="station-grid">${items.map(choice).join('')}</div></section>`:''}).join('')
+  :`<div class="station-grid">${found.map(choice).join('')}</div>`}
+function setStationField(id,value){if(!NAMES.includes(value))return;const input=$('#'+id),trigger=$('#'+id+'-trigger');if(!input||!trigger)return;
+ input.value=value;trigger.textContent=value;trigger.classList.toggle('long',value.length>=5);trigger.setAttribute('aria-label',`${trigger.dataset.label} ${value}, 역 변경`)}
+function openStationPicker(id){const input=$('#'+id),trigger=$('#'+id+'-trigger'),dialog=$('#station-picker');if(!input||!trigger||!dialog)return;
+ stationTargetId=id;stationReturnFocus=trigger;stationView='all';$('#station-query').value='';document.querySelectorAll('.station-tab').forEach(tab=>tab.setAttribute('aria-pressed',tab.dataset.v==='all'));
+ renderStationChoices();dialog.showModal();trigger.setAttribute('aria-expanded','true');document.body.classList.add('station-dialog-open');$('#station-query').focus()}
+function closeStationPicker(){const dialog=$('#station-picker');if(dialog.open)dialog.close()}
 function bookForm(cls){const q=S.q||{dep:'서울',arr:'부산',date:TODAY,ret:addD(TODAY,1),trip:'one',ad:1,ch:0,se:0};
- const opts=v=>NAMES.map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('');
  const P=[['ad','어른','만 13세 이상'],['ch','어린이','만 6~12세 · 50%'],['se','경로','만 65세 이상 · 30%']];
  return `<form class="bk ${cls}" id="book" data-form="book" novalidate aria-label="승차권 예매">
  <div class="tabs" role="group" aria-label="여정 선택"><button type="button" data-act="trip" data-v="one" aria-pressed="${q.trip!=='round'}">편도</button><button type="button" data-act="trip" data-v="round" aria-pressed="${q.trip==='round'}">왕복</button></div>
  <input type="hidden" name="trip" value="${q.trip==='round'?'round':'one'}">
- <div class="stn"><label for="dep">출발역</label><select id="dep" name="dep">${opts(q.dep)}</select></div>
+ <div class="stn"><label for="dep-trigger">출발역</label>${stationFieldMarkup('dep','dep','출발역',q.dep)}</div>
  <button type="button" class="swap" data-act="swap" aria-label="출발역과 도착역 바꾸기">${icon('<path d="M7 7h11l-3-3M17 17H6l3 3"/>',22)}</button>
- <div class="stn"><label for="arr">도착역</label><select id="arr" name="arr">${opts(q.arr)}</select></div>
+ <div class="stn"><label for="arr-trigger">도착역</label>${stationFieldMarkup('arr','arr','도착역',q.arr)}</div>
  <div class="fld"><label for="date">가는 날</label><input class="in" type="date" id="date" name="date" value="${q.date<TODAY?TODAY:q.date}" min="${TODAY}" max="${MAXD}"></div>
  <div class="fld" id="retw"${q.trip==='round'?'':' hidden'}><label for="ret">오는 날</label><input class="in" type="date" id="ret" name="ret" value="${q.ret<TODAY?addD(TODAY,1):q.ret}" min="${TODAY}" max="${MAXD}"></div>
  <div class="fld"><label>승객</label><details class="paxd"><summary id="paxs">${paxTxt(q)}</summary><div class="paxp">${P.map(([k,l,d])=>`<div class="pr"><div><b>${l}</b><br><small class="mute">${d}</small></div><div class="cnt"><button type="button" data-act="pax" data-k="${k}" data-v="-1" aria-label="${l} 줄이기">−</button><output id="p-${k}">${q[k]}</output><button type="button" data-act="pax" data-k="${k}" data-v="1" aria-label="${l} 늘리기">+</button></div></div>`).join('')}<small class="mute">최대 9명까지 예매할 수 있어요.</small></div></details></div>
@@ -911,7 +950,7 @@ V['guest-history']=()=>{const list=(S.ghist||[]).map(findRes).filter(Boolean);re
 
 
 V.timetable=()=>{const t=S.tt||{dep:'서울',arr:'부산',date:TODAY};const list=t.dep===t.arr?[]:trains(t.dep,t.arr,t.date);
- return `<form class="box" data-form="tt" novalidate><div class="two"><div><label class="f" for="tdep">출발역</label><select class="in" id="tdep" name="dep">${NAMES.map(n=>`<option${n===t.dep?' selected':''}>${n}</option>`).join('')}</select></div><div><label class="f" for="tarr">도착역</label><select class="in" id="tarr" name="arr">${NAMES.map(n=>`<option${n===t.arr?' selected':''}>${n}</option>`).join('')}</select></div><div><label class="f" for="tdate">날짜</label><input class="in" type="date" id="tdate" name="date" value="${t.date}" min="${TODAY}" max="${MAXD}"></div></div><div class="row" style="margin-top:14px"><button class="btn">시간표 조회</button></div></form>
+ return `<form class="box" data-form="tt" novalidate><div class="two"><div><label class="f" for="tdep-trigger">출발역</label>${stationFieldMarkup('tdep','dep','출발역',t.dep,'in')}</div><div><label class="f" for="tarr-trigger">도착역</label>${stationFieldMarkup('tarr','arr','도착역',t.arr,'in')}</div><div><label class="f" for="tdate">날짜</label><input class="in" type="date" id="tdate" name="date" value="${t.date}" min="${TODAY}" max="${MAXD}"></div></div><div class="row" style="margin-top:14px"><button class="btn">시간표 조회</button></div></form>
  ${list.length?`<div class="row" style="justify-content:space-between;align-items:center;margin:18px 0 12px;gap:12px"><div><b>${t.dep} → ${t.arr}</b> · ${fmtD(t.date)} · 거리 약 ${km(t.dep,t.arr)}km · ${list.length}편<br><small class="mute">이 표는 운행 시간과 어른 1명 기준 운임 안내예요. 예매 화면에서 잔여 좌석을 확인하고 열차를 선택하세요.</small></div><button class="btn" type="button" data-act="ttBook">잔여석 확인·열차 선택</button></div>${tbl(['열차','출발','도착','소요 시간','일반실 (어른)','특실 (어른)'],list.map(tr=>[`${badge(tr.k)}${tr.no}`,hm(tr.t),hm(tr.t+tr.dm),dur(tr.dm),won(fare(tr,'일반')),TT[tr.k].cars.some(c=>c[1]==='특실')?won(fare(tr,'특실')):'-']),[4,5])}`:'<div class="box empty">출발역과 도착역을 다르게 골라 주세요.</div>'}`};
 
 const stFac=n=>FAC.filter((x,i)=>((hash(n)>>i)&1)||['서울','대전','부산','동대구'].includes(n));
@@ -1049,7 +1088,7 @@ async function route(){
  try{await hydrate(v)}catch(e){}
  if(ARG)api('content/view',{type:v,id:ARG});
  CUR=v;draw();util();$('#smap').hidden=true;closeM();window.scrollTo(0,0);
- if(S.focus&&(v==='home'||v==='book')){S.focus=0;setTimeout(()=>{const b=$('#book');if(b){b.scrollIntoView({block:'center'});$('#dep').focus()}},30)}}
+ if(S.focus&&(v==='home'||v==='book')){S.focus=0;setTimeout(()=>{const b=$('#book');if(b){b.scrollIntoView({block:'center'});$('#dep-trigger').focus()}},30)}}
 const go=v=>{save();location.assign(U(v))};
 async function startCheckout(){
  const j=await api('ticket/checkout',{trip:S.q.trip,pax:{ad:S.q.ad,ch:S.q.ch,se:S.q.se},legs:S.legs.map(l=>({train:l.tr.id,cls:l.cls,seats:l.seats}))});
@@ -1094,8 +1133,12 @@ document.addEventListener('click',e=>{
  switch(a){
  case 'smap':$('#smap').hidden=false;break;
  case 'smapx':$('#smap').hidden=true;break;
+ case 'stationOpen':openStationPicker(v);break;
+ case 'stationClose':closeStationPicker();break;
+ case 'stationTab':stationView=v;document.querySelectorAll('.station-tab').forEach(tab=>tab.setAttribute('aria-pressed',tab.dataset.v===v));renderStationChoices();break;
+ case 'stationPick':if(stationTargetId)setStationField(stationTargetId,v);closeStationPicker();break;
  case 'trip':{const f=$('#book');f.elements.trip.value=v;f.querySelectorAll('[data-act=trip]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));$('#retw').hidden=v!=='round';break}
- case 'swap':{const d=$('#dep'),r=$('#arr'),t=d.value;d.value=r.value;r.value=t;break}
+ case 'swap':{const d=$('#dep'),r=$('#arr'),t=d.value;setStationField('dep',r.value);setStationField('arr',t);break}
  case 'pax':{const o=$('#p-'+b.dataset.k),P=k=>+$('#p-'+k).textContent,tot=P('ad')+P('ch')+P('se'),n=+o.textContent+ +v;if(n<0)break;if(+v>0&&tot>=9){toast('한 번에 9명까지 예매할 수 있어요');break}o.textContent=n;$('#paxs').textContent=paxTxt({ad:P('ad'),ch:P('ch'),se:P('se')})||'승객을 선택하세요';break}
  case 'pv':{const s=$('#slides');s.scrollBy({left:s.clientWidth*+v,behavior:'smooth'});break}
  case 'nf':S.nf=v;draw();break;
@@ -1140,6 +1183,8 @@ document.addEventListener('click',e=>{
  case 'busbook':modal('공항버스 예매','<p>공항버스 예매는 연계 운송사 시스템에서 진행돼요.</p><p class="mute">실습 환경에서는 외부 연계가 준비되지 않았어요.</p>');break;
  case 'mb':{const f=MB[+v]&&MB[+v].fn;closeM();if(f)f();break}}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+$('#station-picker').addEventListener('click',e=>{if(e.target.id==='station-picker')closeStationPicker()});
+$('#station-picker').addEventListener('close',()=>{document.body.classList.remove('station-dialog-open');const target=stationReturnFocus;stationTargetId=null;stationReturnFocus=null;if(target&&target.isConnected){target.setAttribute('aria-expanded','false');target.focus()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const gl=e.target.closest&&e.target.closest('.gnb>ul>li');if(gl)shutMega(gl,1);if(!$('#modal').hidden)closeM();else if(!$('#smap').hidden)$('#smap').hidden=true}
  if(e.target.id==='slides'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();e.target.scrollBy({left:e.target.clientWidth*(e.key==='ArrowLeft'?-1:1),behavior:'smooth'})}
  if(e.key==='Enter'&&['stq','nq','fq','vq'].includes(e.target.id)){e.preventDefault();({stq:()=>{S.stq=e.target.value;draw()},nq:()=>{S.nq=e.target.value;draw()},fq:()=>{S.fq=e.target.value;draw()},vq:()=>document.querySelector('[data-act=vlook]').click()})[e.target.id]()}});
@@ -1148,7 +1193,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='msel'||t.id==='related'){const v=t.value;if(t.id==='related')t.value='';if(v)go(v)}
  if(t.id==='cpsel'){S.coupon=t.value;save();const tmp=document.createElement('div');tmp.innerHTML=V.pay();const na=tmp.querySelector('.pgrid>aside'),oa=document.querySelector('.pgrid>aside');if(na&&oa)oa.replaceWith(na)}
  });
-document.addEventListener('input',e=>{if(e.target.id==='cn'){const d=e.target.value.replace(/\D/g,'').slice(0,16);e.target.value=d.replace(/(\d{4})(?=\d)/g,'$1 ')}if(e.target.id==='ce'){let d=e.target.value.replace(/\D/g,'').slice(0,4);if(d.length>2)d=d.slice(0,2)+'/'+d.slice(2);e.target.value=d}});
+document.addEventListener('input',e=>{if(e.target.id==='station-query')renderStationChoices();if(e.target.id==='cn'){const d=e.target.value.replace(/\D/g,'').slice(0,16);e.target.value=d.replace(/(\d{4})(?=\d)/g,'$1 ')}if(e.target.id==='ce'){let d=e.target.value.replace(/\D/g,'').slice(0,4);if(d.length>2)d=d.slice(0,2)+'/'+d.slice(2);e.target.value=d}});
 
 document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();const val=n=>(f.elements[n]?f.elements[n].value:'').trim();
  if(k==='book'){const P=n=>+$('#p-'+n).textContent;const q={dep:val('dep'),arr:val('arr'),date:val('date'),ret:val('ret'),trip:val('trip'),ad:P('ad'),ch:P('ch'),se:P('se')};
